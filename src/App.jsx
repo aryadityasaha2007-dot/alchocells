@@ -928,6 +928,23 @@ function getAppMetrics(application, ev, perDay, money) {
 export default function App() {
   const [activeTab, setActiveTab] = useState('workbench');
   const [copySuccess, setCopySuccess] = useState('');
+  const [showWelcomeGuide, setShowWelcomeGuide] = useState(() => {
+    try {
+      return localStorage.getItem('alchocells_hide_welcome_v1') !== 'true';
+    } catch {
+      return true;
+    }
+  });
+  const [dontShowAgain, setDontShowAgain] = useState(false);
+
+  const closeWelcomeGuide = () => {
+    if (dontShowAgain) {
+      try {
+        localStorage.setItem('alchocells_hide_welcome_v1', 'true');
+      } catch {}
+    }
+    setShowWelcomeGuide(false);
+  };
   // Load shared configuration from URL hash if present (#cfg=...)
   React.useEffect(() => {
     try {
@@ -1925,6 +1942,13 @@ const exportSummary = () => {
           >
             Share Link
           </button>
+          <button
+  type="button"
+  onClick={() => setShowWelcomeGuide(true)}
+  className="px-3 py-1.5 rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-700 transition"
+>
+  ? Quick Guide
+</button>
           <button
             onClick={exportSummary}
             className="bg-cyan-600 hover:bg-cyan-500 text-slate-950 px-4 py-2 rounded flex items-center transition-colors text-sm font-bold shadow-sm"
@@ -3361,6 +3385,118 @@ const exportSummary = () => {
             <pre className="flex-1 overflow-y-auto bg-slate-950 border border-slate-800 rounded p-4 text-xs font-mono text-slate-200 whitespace-pre-wrap">
               {buildStructuredReportText()}
             </pre>
+          </div>
+        </div>
+      )}
+      {showWelcomeGuide && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/60 backdrop-blur-xs p-4"
+          onClick={closeWelcomeGuide}
+        >
+          <div
+            className="w-full max-w-2xl rounded-2xl border border-stone-200 dark:border-stone-700 bg-[#FAF8F5] dark:bg-stone-900 shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="flex items-start justify-between gap-4 px-6 py-5 border-b border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900">
+              <div>
+                <span className="inline-block text-[11px] font-semibold uppercase tracking-wider text-teal-700 dark:text-teal-400">
+                  AlchoCells • Quick Start Guide
+                </span>
+                <h2 className="mt-1 text-xl font-bold text-stone-900 dark:text-stone-100">
+                  How to Design &amp; Validate Your Battery Pack
+                </h2>
+                <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                  Follow the 5 tabs from left to right to configure, compare, simulate, and export a compliant pack.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={closeWelcomeGuide}
+                aria-label="Close guide"
+                className="rounded-lg px-2.5 py-1 text-sm font-medium text-stone-500 hover:bg-stone-100 dark:hover:bg-stone-800"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Body: 5-Tab Workflow */}
+            <div className="px-6 py-5 space-y-3 max-h-[65vh] overflow-y-auto text-sm">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="p-3.5 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-800/60">
+                  <div className="font-semibold text-stone-900 dark:text-stone-100">
+                    1. Design — Build &amp; Fix Rules
+                  </div>
+                  <p className="mt-1 text-xs text-stone-600 dark:text-stone-300 leading-relaxed">
+                    Pick your target vehicle, cell chemistry, Series/Parallel count, busbars, cooling, and BMS. Watch the top KPI strip and fix any red/amber rule alerts.
+                  </p>
+                </div>
+
+                <div className="p-3.5 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-800/60">
+                  <div className="font-semibold text-stone-900 dark:text-stone-100">
+                    2. Compare — Trade-Offs &amp; Pareto
+                  </div>
+                  <p className="mt-1 text-xs text-stone-600 dark:text-stone-300 leading-relaxed">
+                    Place your Baseline next to Option A and Option B to weigh energy, peak temperature, mass, charge time, and pack cost side by side.
+                  </p>
+                </div>
+
+                <div className="p-3.5 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-800/60">
+                  <div className="font-semibold text-stone-900 dark:text-stone-100">
+                    3. Simulate — Thermal &amp; Drive Cycles
+                  </div>
+                  <p className="mt-1 text-xs text-stone-600 dark:text-stone-300 leading-relaxed">
+                    Run transient discharge, WMTC urban drive cycles, and fast-charge profiles to verify cell hotspot temperatures stay below trip limits.
+                  </p>
+                </div>
+
+                <div className="p-3.5 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-800/60">
+                  <div className="font-semibold text-stone-900 dark:text-stone-100">
+                    4. Evidence — Standards &amp; Datasheets
+                  </div>
+                  <p className="mt-1 text-xs text-stone-600 dark:text-stone-300 leading-relaxed">
+                    Inspect the AIS-156 / NITI Aayog compliance matrix, cell datasheet parameters, and physics assumptions behind every calculation.
+                  </p>
+                </div>
+
+                <div className="sm:col-span-2 p-3.5 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-800/60">
+                  <div className="font-semibold text-stone-900 dark:text-stone-100">
+                    5. Lifetime — Degradation &amp; Fleet Economics
+                  </div>
+                  <p className="mt-1 text-xs text-stone-600 dark:text-stone-300 leading-relaxed">
+                    Adjust daily swaps/cycles to project State-of-Health (SOH) fade, cycle life, and total cost per kWh over fleet operation.
+                  </p>
+                </div>
+              </div>
+
+              <div className="p-3 rounded-xl bg-teal-50/80 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800 text-xs text-teal-900 dark:text-teal-200">
+                <strong>Tip:</strong> Use the top bar to switch between <strong>Physics-Corrected</strong> vs. <strong>Legacy</strong> models, toggle <strong>INR / $ USD</strong>, or click <strong>Export Report</strong> anytime to download a full PDF engineering summary.
+              </div>
+            </div>
+
+            {/* Footer */}
+            <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-t border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900">
+              <label className="flex items-center gap-2 text-xs text-stone-600 dark:text-stone-400 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={dontShowAgain}
+                  onChange={(e) => setDontShowAgain(e.target.checked)}
+                  className="rounded border-stone-300 text-teal-700 focus:ring-teal-600"
+                />
+                Don&apos;t show automatically on startup
+              </label>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('workbench');
+                  closeWelcomeGuide();
+                }}
+                className="px-4 py-2 rounded-lg bg-stone-900 dark:bg-teal-600 text-white text-xs font-semibold hover:bg-stone-800 dark:hover:bg-teal-500 transition"
+              >
+                Start Designing →
+              </button>
+            </div>
           </div>
         </div>
       )}
