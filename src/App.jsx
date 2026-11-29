@@ -3577,8 +3577,7 @@ const exportSummary = () => {
               </div>
             );
           })()}
-        </div>
-      </main>
+      
 
       {/* FOOTER */}
       <footer className="px-6 py-4 text-center text-[11px] text-slate-500 border-t border-slate-800">
