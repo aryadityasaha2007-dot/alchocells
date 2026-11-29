@@ -2619,7 +2619,7 @@ const exportSummary = () => {
                   })()}
                 </div>
               </div>
-      }
+      )}
              
               {/* DESIGN CONTRACT CHECKS (failures first, passing rows collapsible) */}
               <div className="bg-slate-900 rounded-xl border border-slate-800 shadow-sm overflow-hidden">
