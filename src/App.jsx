@@ -3751,7 +3751,7 @@ const exportSummary = () => {
                   onChange={(e) => setDontShowAgain(e.target.checked)}
                   className="rounded border-stone-300 text-teal-700 focus:ring-teal-600"
                 />
-                Don&apos;t show automatically on startup
+                Don't show automatically on startup
               </label>
 
               <button
@@ -3767,7 +3767,7 @@ const exportSummary = () => {
             </div>
           </div>
         </div>
-      )}
+      </main>
     </div>
   );
 }
