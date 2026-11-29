@@ -3388,25 +3388,47 @@ const exportSummary = () => {
           </div>
         </div>
       )}
-      {showWelcomeGuide && (
+    {showWelcomeGuide && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/60 backdrop-blur-md p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-md p-4"
           onClick={closeWelcomeGuide}
         >
           <div
-            className="w-full max-w-2xl rounded-2xl border border-stone-200 dark:border-stone-700 bg-[#FAF8F5] dark:bg-stone-900 shadow-2xl overflow-hidden"
+            className={`w-full max-w-2xl rounded-2xl border shadow-2xl overflow-hidden ${
+              lightMode
+                ? 'border-stone-200 bg-[#FAF8F5] text-stone-900'
+                : 'border-slate-700 bg-slate-900 text-slate-100'
+            }`}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
-            <div className="flex items-start justify-between gap-4 px-6 py-5 border-b border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900">
+            <div
+              className={`flex items-start justify-between gap-4 px-6 py-5 border-b ${
+                lightMode
+                  ? 'border-stone-200 bg-white'
+                  : 'border-slate-800 bg-slate-900'
+              }`}
+            >
               <div>
-                <span className="inline-block text-[11px] font-semibold uppercase tracking-wider text-teal-700 dark:text-teal-400">
+                <span
+                  className={`inline-block text-[11px] font-semibold uppercase tracking-wider ${
+                    lightMode ? 'text-teal-700' : 'text-cyan-400'
+                  }`}
+                >
                   AlchoCells • Quick Start Guide
                 </span>
-                <h2 className="mt-1 text-xl font-bold text-stone-900 dark:text-stone-100">
+                <h2
+                  className={`mt-1 text-xl font-bold ${
+                    lightMode ? 'text-stone-900' : 'text-white'
+                  }`}
+                >
                   How to Design &amp; Validate Your Battery Pack
                 </h2>
-                <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                <p
+                  className={`mt-1 text-xs ${
+                    lightMode ? 'text-stone-500' : 'text-slate-400'
+                  }`}
+                >
                   Follow the 5 tabs from left to right to configure, compare, simulate, and export a compliant pack.
                 </p>
               </div>
@@ -3414,7 +3436,11 @@ const exportSummary = () => {
                 type="button"
                 onClick={closeWelcomeGuide}
                 aria-label="Close guide"
-                className="rounded-lg px-2.5 py-1 text-sm font-medium text-stone-500 hover:bg-stone-100 dark:hover:bg-stone-800"
+                className={`rounded-lg px-2.5 py-1 text-sm font-medium transition ${
+                  lightMode
+                    ? 'text-stone-500 hover:bg-stone-100'
+                    : 'text-slate-400 hover:bg-slate-800 hover:text-white'
+                }`}
               >
                 ✕
               </button>
@@ -3423,65 +3449,102 @@ const exportSummary = () => {
             {/* Body: 5-Tab Workflow */}
             <div className="px-6 py-5 space-y-3 max-h-[65vh] overflow-y-auto text-sm">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="p-3.5 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-800/60">
-                  <div className="font-semibold text-stone-900 dark:text-stone-100">
-                    1. Design — Build &amp; Fix Rules
+                {[
+                  [
+                    '1. Design — Build & Fix Rules',
+                    'Pick your target vehicle, cell chemistry, Series/Parallel count, busbars, cooling, and BMS. Watch the top KPI strip and fix any red/amber rule alerts.',
+                  ],
+                  [
+                    '2. Compare — Trade-Offs & Pareto',
+                    'Place your Baseline next to Option A and Option B to weigh energy, peak temperature, mass, charge time, and pack cost side by side.',
+                  ],
+                  [
+                    '3. Simulate — Thermal & Drive Cycles',
+                    'Run transient discharge, WMTC urban drive cycles, and fast-charge profiles to verify cell hotspot temperatures stay below trip limits.',
+                  ],
+                  [
+                    '4. Evidence — Standards & Datasheets',
+                    'Inspect the AIS-156 / NITI Aayog compliance matrix, cell datasheet parameters, and physics assumptions behind every calculation.',
+                  ],
+                ].map(([title, body]) => (
+                  <div
+                    key={title}
+                    className={`p-3.5 rounded-xl border ${
+                      lightMode
+                        ? 'border-stone-200 bg-white'
+                        : 'border-slate-800 bg-slate-950/70'
+                    }`}
+                  >
+                    <div
+                      className={`font-semibold ${
+                        lightMode ? 'text-stone-900' : 'text-slate-100'
+                      }`}
+                    >
+                      {title}
+                    </div>
+                    <p
+                      className={`mt-1 text-xs leading-relaxed ${
+                        lightMode ? 'text-stone-600' : 'text-slate-400'
+                      }`}
+                    >
+                      {body}
+                    </p>
                   </div>
-                  <p className="mt-1 text-xs text-stone-600 dark:text-stone-300 leading-relaxed">
-                    Pick your target vehicle, cell chemistry, Series/Parallel count, busbars, cooling, and BMS. Watch the top KPI strip and fix any red/amber rule alerts.
-                  </p>
-                </div>
+                ))}
 
-                <div className="p-3.5 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-800/60">
-                  <div className="font-semibold text-stone-900 dark:text-stone-100">
-                    2. Compare — Trade-Offs &amp; Pareto
-                  </div>
-                  <p className="mt-1 text-xs text-stone-600 dark:text-stone-300 leading-relaxed">
-                    Place your Baseline next to Option A and Option B to weigh energy, peak temperature, mass, charge time, and pack cost side by side.
-                  </p>
-                </div>
-
-                <div className="p-3.5 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-800/60">
-                  <div className="font-semibold text-stone-900 dark:text-stone-100">
-                    3. Simulate — Thermal &amp; Drive Cycles
-                  </div>
-                  <p className="mt-1 text-xs text-stone-600 dark:text-stone-300 leading-relaxed">
-                    Run transient discharge, WMTC urban drive cycles, and fast-charge profiles to verify cell hotspot temperatures stay below trip limits.
-                  </p>
-                </div>
-
-                <div className="p-3.5 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-800/60">
-                  <div className="font-semibold text-stone-900 dark:text-stone-100">
-                    4. Evidence — Standards &amp; Datasheets
-                  </div>
-                  <p className="mt-1 text-xs text-stone-600 dark:text-stone-300 leading-relaxed">
-                    Inspect the AIS-156 / NITI Aayog compliance matrix, cell datasheet parameters, and physics assumptions behind every calculation.
-                  </p>
-                </div>
-
-                <div className="sm:col-span-2 p-3.5 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-800/60">
-                  <div className="font-semibold text-stone-900 dark:text-stone-100">
+                <div
+                  className={`sm:col-span-2 p-3.5 rounded-xl border ${
+                    lightMode
+                      ? 'border-stone-200 bg-white'
+                      : 'border-slate-800 bg-slate-950/70'
+                  }`}
+                >
+                  <div
+                    className={`font-semibold ${
+                      lightMode ? 'text-stone-900' : 'text-slate-100'
+                    }`}
+                  >
                     5. Lifetime — Degradation &amp; Fleet Economics
                   </div>
-                  <p className="mt-1 text-xs text-stone-600 dark:text-stone-300 leading-relaxed">
+                  <p
+                    className={`mt-1 text-xs leading-relaxed ${
+                      lightMode ? 'text-stone-600' : 'text-slate-400'
+                    }`}
+                  >
                     Adjust daily swaps/cycles to project State-of-Health (SOH) fade, cycle life, and total cost per kWh over fleet operation.
                   </p>
                 </div>
               </div>
 
-              <div className="p-3 rounded-xl bg-teal-50/80 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800 text-xs text-teal-900 dark:text-teal-200">
+              <div
+                className={`p-3 rounded-xl border text-xs ${
+                  lightMode
+                    ? 'bg-teal-50/80 border-teal-200 text-teal-900'
+                    : 'bg-cyan-950/40 border-cyan-800/60 text-cyan-200'
+                }`}
+              >
                 <strong>Tip:</strong> Use the top bar to switch between <strong>Physics-Corrected</strong> vs. <strong>Legacy</strong> models, toggle <strong>INR / $ USD</strong>, or click <strong>Export Report</strong> anytime to download a full PDF engineering summary.
               </div>
             </div>
 
             {/* Footer */}
-            <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-t border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900">
-              <label className="flex items-center gap-2 text-xs text-stone-600 dark:text-stone-400 cursor-pointer select-none">
+            <div
+              className={`flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-t ${
+                lightMode
+                  ? 'border-stone-200 bg-white'
+                  : 'border-slate-800 bg-slate-900'
+              }`}
+            >
+              <label
+                className={`flex items-center gap-2 text-xs cursor-pointer select-none ${
+                  lightMode ? 'text-stone-600' : 'text-slate-400'
+                }`}
+              >
                 <input
                   type="checkbox"
                   checked={dontShowAgain}
                   onChange={(e) => setDontShowAgain(e.target.checked)}
-                  className="rounded border-stone-300 text-teal-700 focus:ring-teal-600"
+                  className="rounded border-slate-600 text-cyan-600 focus:ring-cyan-500"
                 />
                 Don&apos;t show automatically on startup
               </label>
@@ -3492,7 +3555,7 @@ const exportSummary = () => {
                   setActiveTab('workbench');
                   closeWelcomeGuide();
                 }}
-                className="px-4 py-2 rounded-lg bg-stone-900 dark:bg-teal-600 text-white text-xs font-semibold hover:bg-stone-800 dark:hover:bg-teal-500 transition"
+                className="px-4 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-slate-950 text-xs font-bold transition"
               >
                 Start Designing →
               </button>
