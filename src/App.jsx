@@ -923,218 +923,6 @@ function getAppMetrics(application, ev, perDay, money) {
     }
   };
 }
-function Pack3DViewer({
-  seriesCount = 14,
-  parallelCount = 8,
-  peakTempC = 52.2,
-  tempLimitC = 58,
-  packCurrentA = 30,
-  cellForm = 'cylindrical', // 'cylindrical' or 'prismatic'
-}) {
-  const [rot, setRot] = React.useState({ yaw: -0.62, pitch: 0.52 });
-  const [dragging, setDragging] = React.useState(false);
-  const [lastPos, setLastPos] = React.useState({ x: 0, y: 0 });
-  const [hovered, setHovered] = React.useState(null);
-
-  const ambientC = 28;
-  const cellR = cellForm === 'prismatic' ? 9 : 7.5;
-  const cellH = 38;
-  const pitchX = cellR * 2.35;
-  const pitchZ = cellR * 2.35;
-
-  const project = (x, y, z) => {
-    const cy = Math.cos(rot.yaw);
-    const sy = Math.sin(rot.yaw);
-    const cp = Math.cos(rot.pitch);
-    const sp = Math.sin(rot.pitch);
-
-    const x1 = x * cy - z * sy;
-    const z1 = x * sy + z * cy;
-    const y2 = y * cp - z1 * sp;
-    const z2 = y * sp + z1 * cp;
-
-    return { sx: 210 + x1, sy: 125 - y2, depth: z2 };
-  };
-
-  // Build cells with 3D thermal gradient & depth sorting (painter's algorithm)
-  const cells = [];
-  const offsetX = ((seriesCount - 1) * pitchX) / 2;
-  const offsetZ = ((parallelCount - 1) * pitchZ) / 2;
-
-  for (let s = 0; s < seriesCount; s++) {
-    for (let p = 0; p < parallelCount; p++) {
-      const normS = seriesCount > 1 ? Math.abs((s / (seriesCount - 1)) * 2 - 1) : 0;
-      const normP = parallelCount > 1 ? Math.abs((p / (parallelCount - 1)) * 2 - 1) : 0;
-      const coreFactor = 1 - 0.5 * (normS + normP);
-
-      const localTempC = ambientC + (peakTempC - ambientC) * (0.55 + 0.45 * coreFactor);
-      const cellCurrentA = parallelCount > 0 ? packCurrentA / parallelCount : 0;
-      const ratio = Math.max(0, Math.min(1, (localTempC - ambientC) / Math.max(1, tempLimitC - ambientC)));
-
-      // Teal -> Amber -> Coral
-      let fill = '#14b8a6';
-      if (ratio < 0.5) {
-        const k = ratio * 2;
-        fill = `rgb(${Math.round(20 + k * 225)}, ${Math.round(184 - k * 26)}, ${Math.round(166 - k * 155)})`;
-      } else {
-        const k = (ratio - 0.5) * 2;
-        fill = `rgb(${Math.round(245 - k * 6)}, ${Math.round(158 - k * 90)}, ${Math.round(11 + k * 57)})`;
-      }
-
-      const wx = s * pitchX - offsetX;
-      const wz = p * pitchZ - offsetZ;
-      const top = project(wx, cellH / 2, wz);
-      const bot = project(wx, -cellH / 2, wz);
-
-      cells.push({
-        s,
-        p,
-        top,
-        bot,
-        fill,
-        localTempC,
-        cellCurrentA,
-        depth: (top.depth + bot.depth) / 2,
-      });
-    }
-  }
-
-  cells.sort((a, b) => a.depth - b.depth);
-
-  // Enclosure wireframe corners
-  const padX = offsetX + pitchX * 0.85;
-  const padZ = offsetZ + pitchZ * 0.85;
-  const hHalf = cellH / 2 + 4;
-  const boxPts = [
-    [-padX, -hHalf, -padZ],
-    [padX, -hHalf, -padZ],
-    [padX, -hHalf, padZ],
-    [-padX, -hHalf, padZ],
-    [-padX, hHalf, -padZ],
-    [padX, hHalf, -padZ],
-    [padX, hHalf, padZ],
-    [-padX, hHalf, padZ],
-  ].map(([x, y, z]) => project(x, y, z));
-
-  const edges = [
-    [0, 1], [1, 2], [2, 3], [3, 0],
-    [4, 5], [5, 6], [6, 7], [7, 4],
-    [0, 4], [1, 5], [2, 6], [3, 7],
-  ];
-
-  const onPointerDown = (e) => {
-    setDragging(true);
-    setLastPos({ x: e.clientX, y: e.clientY });
-  };
-  const onPointerMove = (e) => {
-    if (!dragging) return;
-    const dx = e.clientX - lastPos.x;
-    const dy = e.clientY - lastPos.y;
-    setRot((r) => ({
-      yaw: r.yaw + dx * 0.01,
-      pitch: Math.max(0.15, Math.min(1.25, r.pitch + dy * 0.01)),
-    }));
-    setLastPos({ x: e.clientX, y: e.clientY });
-  };
-
-  return (
-    <div
-      className="relative select-none cursor-grab active:cursor-grabbing"
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={() => setDragging(false)}
-      onPointerLeave={() => {
-        setDragging(false);
-        setHovered(null);
-      }}
-    >
-      <svg viewBox="0 0 420 245" className="w-full h-56 overflow-visible">
-        {/* Translucent Enclosure Wireframe */}
-        {edges.map(([i, j], idx) => (
-          <line
-            key={idx}
-            x1={boxPts[i].sx}
-            y1={boxPts[i].sy}
-            x2={boxPts[j].sx}
-            y2={boxPts[j].sy}
-            stroke="currentColor"
-            className="text-stone-300 dark:text-stone-700"
-            strokeWidth="1"
-            strokeDasharray={i < 4 && j < 4 ? '3 3' : undefined}
-          />
-        ))}
-
-        {/* Depth-Sorted 3D Cylindrical Cells */}
-        {cells.map((c) => {
-          const isHov = hovered && hovered.s === c.s && hovered.p === c.p;
-          const rx = cellR * 0.92;
-          const ry = cellR * 0.52;
-          return (
-            <g
-              key={`${c.s}-${c.p}`}
-              onMouseEnter={() => setHovered(c)}
-              className="transition-opacity"
-            >
-              {/* Cell body cylinder */}
-              <polygon
-                points={`${c.top.sx - rx},${c.top.sy} ${c.top.sx + rx},${c.top.sy} ${c.bot.sx + rx},${c.bot.sy} ${c.bot.sx - rx},${c.bot.sy}`}
-                fill={c.fill}
-                fillOpacity={isHov ? 1 : 0.86}
-              />
-              {/* Bottom cap */}
-              <ellipse
-                cx={c.bot.sx}
-                cy={c.bot.sy}
-                rx={rx}
-                ry={ry}
-                fill={c.fill}
-                fillOpacity="0.95"
-              />
-              {/* Top terminal cap */}
-              <ellipse
-                cx={c.top.sx}
-                cy={c.top.sy}
-                rx={rx}
-                ry={ry}
-                fill={isHov ? '#ffffff' : c.fill}
-                stroke="#1c1917"
-                strokeOpacity="0.35"
-                strokeWidth={isHov ? '1.5' : '0.7'}
-              />
-              {/* Positive terminal button */}
-              <ellipse
-                cx={c.top.sx}
-                cy={c.top.sy}
-                rx={rx * 0.38}
-                ry={ry * 0.38}
-                fill="#e7e5e4"
-                fillOpacity="0.85"
-              />
-            </g>
-          );
-        })}
-      </svg>
-
-      {/* Subtle drag hint */}
-      <div className="absolute bottom-1 left-2 text-[10px] text-stone-400 dark:text-stone-500">
-        Drag to rotate 3D pack • {seriesCount}S{parallelCount}P
-      </div>
-
-      {/* Hover telemetry pill */}
-      {hovered && (
-        <div className="pointer-events-none absolute top-1 right-2 px-2.5 py-1 rounded-lg bg-stone-900/95 text-stone-100 text-[11px] font-mono shadow-md border border-stone-700">
-          <span className="font-semibold text-teal-300">
-            S{hovered.s + 1} · P{hovered.p + 1}
-          </span>
-          {' · '}
-          <span>{hovered.localTempC.toFixed(1)} °C</span>
-          {' · '}
-          <span>{hovered.cellCurrentA.toFixed(2)} A</span>
-        </div>
-      )}
-    </div>
-  );
-}
 // MAIN REACT COMPONENT
 // ============================================================================
 export default function App() {
@@ -1148,7 +936,6 @@ export default function App() {
     }
   });
   const [dontShowAgain, setDontShowAgain] = useState(false);
-  const [packViewMode, setPackViewMode] = useState('3d');
 
   const closeWelcomeGuide = () => {
     if (dontShowAgain) {
@@ -2024,11 +1811,6 @@ const exportSummary = () => {
   const gridCols = gridRows > 0 ? cellVariationStats.grid[0].length : 0;
   const dotPx = Math.max(gridRows, gridCols) > 22 ? 10 : Math.max(gridRows, gridCols) > 14 ? 13 : 16;
   const dotGap = dotPx < 14 ? 4 : 6;
-  const packPeakTempC = simLast?.temperature ?? simTempLimit;
-  const packCurrentA = params?.dischargeCurrentA ?? params?.loadCurrentA ?? 30;
-  const packCellForm = /prismatic/i.test(String(params?.cellFormat || params?.cellType || ''))
-    ? 'prismatic'
-    : 'cylindrical';
 
   // ---- Simulation chart helpers (axes, limits, result cards, stop reason) ----
   const simLast = simData.length > 0 ? simData[simData.length - 1] : null;
@@ -2443,59 +2225,9 @@ const exportSummary = () => {
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                     <p className="text-[11px] uppercase tracking-widest text-slate-500 font-semibold">Pack layout</p>
                     <span className="text-[11px] font-mono text-slate-400">{lengthMm} × {widthMm} × {heightMm} mm · {packVolumeLiters.toFixed(1)} L</span>
-                    <div className="inline-flex rounded-lg border border-slate-700 p-0.5 text-[10px] bg-slate-900">
-  <button
-    type="button"
-    onClick={() => setPackViewMode('2d')}
-    className={`px-2 py-0.5 rounded-md font-medium transition ${
-      packViewMode === '2d'
-        ? 'bg-slate-700 text-slate-100'
-        : 'text-slate-400 hover:text-slate-200'
-    }`}
-  >
-    2D
-  </button>
-  <button
-    type="button"
-    onClick={() => setPackViewMode('3d')}
-    className={`px-2 py-0.5 rounded-md font-medium transition ${
-      packViewMode === '3d'
-        ? 'bg-teal-700 text-white'
-        : 'text-slate-400 hover:text-slate-200'
-    }`}
-  >
-    3D
-  </button>
-</div>
                   </div>
 
-               <div className="p-4 bg-slate-950 rounded-lg overflow-x-auto flex flex-col items-center" style={{ gap: dotGap }}>
-        {packViewMode === '3d' ? (
-          <Pack3DViewer
-            seriesCount={gridRows || 14}
-            parallelCount={gridCols || 8}
-            peakTempC={Math.max(
-              simTempLimit,
-              ...cellVariationStats.grid.flat().map((n) => n.cellTempC)
-            )}
-            tempLimitC={simTempLimit}
-            packCurrentA={
-              cellVariationStats.grid[0]
-                ? cellVariationStats.grid[0].reduce((sum, n) => sum + (n.cellAmp || 0), 0)
-                : 30
-            }
-            cellForm={config.cellChemistry === 'EVE LF50K' ? 'prismatic' : 'cylindrical'}
-          />
-        ) : (
-          cellVariationStats.grid.map((row, rIdx) => (
-            <div key={rIdx} className="flex items-center" style={{ gap: dotGap }}>
-              {row.map((cellNode, cIdx) => {
-                /* ...your exact existing cellNode logic & return ( <div ... /> )... */
-              })}
-            </div>
-          ))
-        )}
-      </div>
+                  <div className="p-4 bg-slate-950 rounded-lg overflow-x-auto flex flex-col items-center" style={{ gap: dotGap }}>
                     {cellVariationStats.grid.map((row, rIdx) => (
                       <div key={rIdx} className="flex items-center" style={{ gap: dotGap }}>
                         {row.map((cellNode, cIdx) => {
@@ -2619,7 +2351,6 @@ const exportSummary = () => {
                   })()}
                 </div>
               </div>
-      )}
              
               {/* DESIGN CONTRACT CHECKS (failures first, passing rows collapsible) */}
               <div className="bg-slate-900 rounded-xl border border-slate-800 shadow-sm overflow-hidden">
@@ -3577,7 +3308,8 @@ const exportSummary = () => {
               </div>
             );
           })()}
-      
+        </div>
+      </main>
 
       {/* FOOTER */}
       <footer className="px-6 py-4 text-center text-[11px] text-slate-500 border-t border-slate-800">
@@ -3751,7 +3483,7 @@ const exportSummary = () => {
                   onChange={(e) => setDontShowAgain(e.target.checked)}
                   className="rounded border-stone-300 text-teal-700 focus:ring-teal-600"
                 />
-                Don't show automatically on startup
+                Don&apos;t show automatically on startup
               </label>
 
               <button
@@ -3767,7 +3499,7 @@ const exportSummary = () => {
             </div>
           </div>
         </div>
-      </main>
+      )}
     </div>
   );
 }
