@@ -945,26 +945,6 @@ export default function App() {
     }
     setShowWelcomeGuide(false);
   };
-  React.useEffect(() => {
-    const tabOrder = ['workbench', 'compare', 'simulate', 'evidence', 'lifetime'];
-    const handleKeyDown = (e) => {
-      const tag = e.target?.tagName;
-      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
-
-      if (e.key === 'Escape') {
-        setShowWelcomeGuide(false);
-        if (typeof setShowReportModal === 'function') setShowReportModal(false);
-        return;
-      }
-
-      const idx = Number(e.key) - 1;
-      if (idx >= 0 && idx < tabOrder.length) {
-        setActiveTab(tabOrder[idx]);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
   // Load shared configuration from URL hash if present (#cfg=...)
   React.useEffect(() => {
     try {
