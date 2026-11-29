@@ -3390,7 +3390,7 @@ const exportSummary = () => {
       )}
       {showWelcomeGuide && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/60 backdrop-blur-xs p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/60 backdrop-blur-md p-4"
           onClick={closeWelcomeGuide}
         >
           <div
