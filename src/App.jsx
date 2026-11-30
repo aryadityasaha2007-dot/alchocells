@@ -511,7 +511,7 @@ function evaluatePack(design, conditions, options = {}) {
   const cellIrMohm = modelMode === 'legacy' ? cell.irAcMohm : cell.irDcMohm;
   const interconnectMohm = modelMode === 'legacy'
     ? conditions.busbarResistance
-    : (seriesCount * busbar.resMohmPerStage / Math.max(1, Math.pow(parallelCount, 0.75))) + conditions.busbarResistance * 0.4;
+    : (seriesCount * busbar.resMohmPerStage / Math.max(1, Math.pow(parallelCount, 0.75))) + conditions.busbarResistance ;
 
   const totalResistance = (cellIrMohm / parallelCount) * seriesCount + interconnectMohm; // mOhm
   const I_load = conditions.cRate * packCapacity;
@@ -555,13 +555,14 @@ function evaluatePack(design, conditions, options = {}) {
     ? rawSteadyTempActive
     : applyPcmClamp(rawTransientEndTempActive, qGen, 3600 / Math.max(0.2, conditions.cRate));
 
-  const tempAtStated1C = modelMode === 'legacy'
-    ? 25 + (qGen1C * rTh)
-    : applyPcmClamp(
-        25 + (qGen1C * rTh) * (1 - Math.exp(-dischargeDuration1CSec / tauSec)),
-        qGen1C,
-        dischargeDuration1CSec
-      );
+ const ambientRef = conditions?.ambientTemp ?? 25;
+const tempAtStated1C = modelMode === 'legacy'
+  ? ambientRef + (qGen1C * rTh)
+  : applyPcmClamp(
+      ambientRef + (qGen1C * rTh) * (1 - Math.exp(-dischargedDuration1CSec / tauSec)),
+      qGen1C,
+      dischargedDuration1CSec
+    );
 
   // Usable Energy Calculation (Fixes D4, D5: Rate capability, DoD, cutoff, efficiency)
   const voltageDropAtLoad = I_load * (totalResistance / 1000);
