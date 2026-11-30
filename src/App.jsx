@@ -1573,7 +1573,7 @@ const exportSummary = () => {
       y -= 5;
       line(L, y, R, y, 1.0, '0.10');
 
-      const rIntVal = cell?.internalResMOhm ?? cell?.rIntMOhm ?? cell?.internalRes ?? ev.cell?.internalResMOhm ?? '';
+const rIntVal = cell?.irDcMohm ?? cell?.irAcMohm ?? ev?.cell?.irDcMohm ?? ev?.cell?.irAcMohm ?? cell?.internalResMOhm ?? cell?.rIntMOhm ?? cell?.internalRes ?? ev?.cell?.internalResMOhm ?? '';
       const bomRows = [
         ['Cell Chemistry', `${cell?.fullName || config.cellChemistry}  -  ${cell?.voltage ?? ''} V nominal, ${cell?.capacity ?? ''} Ah${rIntVal ? `, ${rIntVal} mOhm DCIR` : ''}`],
         ['Interconnect Busbars', `${config.busbars}${ev.busbar?.ampLimitPerBranch ? `  (Continuous branch rating: ${ev.busbar.ampLimitPerBranch} A)` : ''}`],
