@@ -747,22 +747,33 @@ function evaluateDesignContracts(ctx) {
         }
       }
     },
-    {
-      id: 'CON-AIS-03',
-      title: 'AIS-156 Rev 3 Thermal Propagation & Cell Gap',
-      passed: spacing.ais156Pass && bms.ais156Compliant,
-      severity: design.application.includes('Scooter') ? 'CRITICAL' : 'WARNING',
-      measured: `${spacing.gapMm}mm gap • ${bms.ntcCount} NTC • CAN=${bms.hasCanTelemetry ? 'Yes' : 'No'}`,
-      limit: '≥ 2.0mm cell gap + ≥ 4 NTC sensors + CAN BMS',
-      source: 'MoRTH / ARAI AIS-156 Amendment 3 (L-Category EV Traction Packs)',
-      fixHint: 'Select ≥2mm Cylindrical Holders and Advanced (Active Balancing, CAN bus) BMS tier.',
-      fixPatch: {
-        design: {
-          ...(spacing.ais156Pass ? {} : { spacing: '2mm Cylindrical Holders' }),
-          ...(bms.ais156Compliant ? {} : { bmsTier: 'Advanced (Active Balancing, CAN bus)' })
-        }
-      }
+(() => {
+  const app = String(design?.application ?? '');
+  const isScooter = app.includes('Scooter');
+  const isMedical = /medical/i.test(app);
+  const standard = isMedical ? 'IEC 62133-2' : 'IEC 62619';
+
+  return {
+    id: 'CON-AIS-03',
+    title: isScooter
+      ? 'AIS-156 Rev 3 Thermal Propagation & Cell Gap'
+      : `${standard} Thermal Propagation & Cell Gap`,
+    passed: spacing.ais156Pass && bms.ais156Compliant,
+    severity: isScooter ? 'CRITICAL' : 'WARNING',
+    measured: `${spacing.gapMm}mm gap • ${bms.ntcCount} NTC • CAN=${bms.hasCanTelemetry ? 'Yes' : 'No'}`,
+    limit: '≥ 2.0mm cell gap + ≥ 4 NTC sensors + CAN BMS',
+    source: isScooter
+      ? 'MoRTH / ARAI AIS-156 Amendment 3 (L-Category EV Traction Packs)'
+      : standard,
+    fixHint: 'Select ≥2mm Cylindrical Holders and Advanced (Active Balancing, CAN bus) BMS tier.',
+    fixPatch: {
+      design: {
+        ...(spacing.ais156Pass ? {} : { spacing: '2mm Cylindrical Holders' }),
+        ...(bms.ais156Compliant ? {} : { bmsTier: 'Advanced (Active Balancing, CAN bus)' }),
+},
     },
+  };
+})(),
     {
       id: 'CON-THM-04',
       title: 'Active Operating Thermal Ceiling',
@@ -827,14 +838,16 @@ function evaluateDesignContracts(ctx) {
 // 8.WMTC MISSION PROFILE DUTY CYCLE GENERATOR (Concept C / I2)
 // ============================================================================
 function generateWmtcDutyFactor(stepIdx, totalSteps) {
-  // Approximates UNECE GTR No. 2 (WMTC Part 1 Urban Scooter Cycle: stop-and-go peaks + regen coasting)
+  // Approximates UNECE GTR No. 2 (WMTC Part 1 Urban Scooter Cycle: stop-and-go peaks + brief regen coasting)
   const phase = (stepIdx / totalSteps) * Math.PI * 6;
   const baseCruise = 0.65;
   const accelBurst = 0.55 * Math.pow(Math.sin(phase), 2) + 0.35 * Math.max(0, Math.sin(phase * 2.3));
   const stopIdling = (stepIdx % 12 === 0) ? 0.12 : 1.0;
-  return Math.max(0.1, (baseCruise + accelBurst) * stopIdling);
+  const rawDuty = (baseCruise + accelBurst) * stopIdling;
+  const isDecel = Math.cos(phase) < -0.75 && rawDuty < 0.25;
+  const minDuty = isDecel ? -0.15 : 0.1;
+  return Math.max(minDuty, rawDuty);
 }
-
 // ============================================================================
 const APP_USAGE = {
   'Swappable 48V E-Scooter Module': {
