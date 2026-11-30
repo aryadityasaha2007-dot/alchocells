@@ -555,14 +555,14 @@ function evaluatePack(design, conditions, options = {}) {
     ? rawSteadyTempActive
     : applyPcmClamp(rawTransientEndTempActive, qGen, 3600 / Math.max(0.2, conditions.cRate));
 
- const ambientRef = conditions?.ambientTemp ?? 25;
-  const duration1CSec = typeof dischargedDuration1CSec === 'number' ? dischargedDuration1CSec : 3600;
+const ambientRef = conditions?.ambientTemp ?? 25;
+const duration1CSec = typeof dischargedDuration1CSec === 'number' ? dischargedDuration1CSec : 3600;
 const tempAtStated1C = modelMode === 'legacy'
   ? ambientRef + (qGen1C * rTh)
   : applyPcmClamp(
-      ambientRef + (qGen1C * rTh) * (1 - Math.exp(-dischargedDuration1CSec / tauSec)),
+      ambientRef + (qGen1C * rTh) * (1 - Math.exp(-duration1CSec / tauSec)),
       qGen1C,
-      dischargedDuration1CSec
+      duration1CSec
     );
 
   // Usable Energy Calculation (Fixes D4, D5: Rate capability, DoD, cutoff, efficiency)
