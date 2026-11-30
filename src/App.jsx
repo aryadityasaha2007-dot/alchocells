@@ -2344,7 +2344,7 @@ const rIntVal = cell?.irDcMohm ?? cell?.irAcMohm ?? ev?.cell?.irDcMohm ?? ev?.ce
                     const totalGapBudgetMm = (seriesCount - 1) * currentEval.spacing.gapMm;
                     const expansionOk = thermalExpMm <= totalGapBudgetMm * 0.65;
 
-                    const safeguardActive = currentEval.spacing.ais156Pass && currentEval.bms.ais156Compliant;candidates.push
+                    const safeguardActive = currentEval.spacing.ais156Pass && currentEval.bms.ais156Compliant;
                     return (
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-slate-800 mt-4 pt-4">
                         <div className="p-3 bg-slate-950 border border-slate-800 rounded-lg">
