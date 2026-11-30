@@ -556,6 +556,7 @@ function evaluatePack(design, conditions, options = {}) {
     : applyPcmClamp(rawTransientEndTempActive, qGen, 3600 / Math.max(0.2, conditions.cRate));
 
  const ambientRef = conditions?.ambientTemp ?? 25;
+  const duration1CSec = typeof dischargedDuration1CSec === 'number' ? dischargedDuration1CSec : 3600;
 const tempAtStated1C = modelMode === 'legacy'
   ? ambientRef + (qGen1C * rTh)
   : applyPcmClamp(
