@@ -1230,18 +1230,34 @@ const applyRuleFix = (rule) => {
   }, [evalBaseline, evalOptionA, evalOptionB, currency]);
 
   // Concept B (H2): Pareto Frontier & Monte Carlo Risk Sweeper
-  const paretoAnalysis = useMemo(() => {
-    const candidates = [];
-    const sMid = Math.round((appProfile.vMinReq + appProfile.vMaxReq) / (2 * 3.5));
-    const chemistries = Object.keys(CELL_LIBRARY);
-    const coolings = Object.keys(COOLING_SPECS);
 
-    chemistries.forEach(chemKey => {
-      const cSpec = CELL_LIBRARY[chemKey];
-      const sNom = Math.max(4, Math.round(((appProfile.vMinReq + appProfile.vMaxReq) / 2) / cSpec.voltage));
-      const pCandidates = cSpec.capacity >= 25 ? [1, 2, 3] : [4, 6, 8, 10, 12, 14];
-      pCandidates.forEach(pVal => {
-        coolings.forEach(coolKey => {
+const paretoAnalysis = useMemo(() => {
+  const candidates = [];
+  const sMid = Math.round((appProfile.vMinReq + appProfile.vMaxReq) / (2 * 3.5));
+  const chemistries = Object.keys(CELL_LIBRARY);
+  const coolings = Object.keys(COOLING_SPECS);
+  const isCompactOrDrone =
+    appProfile?.id === 'drone' ||
+    application === 'drone' ||
+    /drone|compact|micro/i.test(appProfile?.name ?? '');
+  const spacingCandidates = isCompactOrDrone
+    ? ['2mm AIS-156 Thermal Gap', '3.5mm AIS-156 Thermal Gap']
+    : ['3.5mm AIS-156 Thermal Gap'];
+  const selectedBmsTier =
+    params?.bmsTier ||
+    appProfile?.bmsTier ||
+    'Advanced (Active Balancing, CAN bus)';
+
+  chemistries.forEach(chemKey => {
+    const cSpec = CELL_LIBRARY[chemKey];
+    const sNom = Math.max(4, Math.round(((appProfile.vMinReq + appProfile.vMaxReq) / 2) / cSpec.voltage));
+    const pCandidates = cSpec.capacity >= 25
+      ? [1, 2, 3]
+      : [4, 5, 6, 7, 8, 9, 10, 11, 12, 14];
+
+    pCandidates.forEach(pVal => {
+      coolings.forEach(coolKey => {
+        spacingCandidates.forEach(spacingVal => {
           const candDesign = {
             application,
             cellChemistry: chemKey,
@@ -1249,8 +1265,8 @@ const applyRuleFix = (rule) => {
             parallel: pVal,
             busbars: cSpec.capacity >= 25 ? 'Heavy Copper Busbars (Prismatic)' : 'Copper-Nickel Sandwich (0.2mm)',
             cooling: coolKey,
-            spacing: '3.5mm AIS-156 Thermal Gap',
-            bmsTier: 'Advanced (Active Balancing, CAN bus)'
+            spacing: spacingVal,
+            bmsTier: selectedBmsTier
           };
           const ev = evaluatePack(candDesign, params, evalOptions);
           const checks = [
@@ -1263,29 +1279,16 @@ const applyRuleFix = (rule) => {
           const isFeasible = checks.every(Boolean);
           const failCount = checks.filter(ok => !ok).length;
 
-          // Monte Carlo thermal/current violation risk under +-5°C ambient & +-4% IR spread
-          const tempMargin = appProfile.maxTemp1CCelsius - ev.tempAtStated1C;
-          const riskPct = Math.round(Math.max(1, Math.min(99, 50 * Math.exp(-tempMargin / 4.5))));
-
           candidates.push({
-            label: `${sNom}S${pVal}P ${chemKey} (${coolKey.split(' ')[0]})`,
-            chemKey,
-            coolKey,
-            sNom,
-            pVal,
-            massKg: parseFloat(ev.totalMassEst.toFixed(2)),
-            usableWh: Math.round(ev.usableEnergyAt1CWh),
-            costUsd: Math.round(ev.totalCostEst),
-            tempC: parseFloat(ev.tempAtStated1C.toFixed(1)),
-            chargeMin: ev.chargeTimeMinutes,
-            riskPct,
+            ...candDesign,
+            ev,
             isFeasible,
-            failCount,
-            designObj: candDesign
+            failCount
           });
         });
       });
     });
+  });
 
     // Identify Pareto non-dominated frontier (maximize usableWh, minimize massKg and costUsd)
     const feasibleList = candidates.filter(c => c.isFeasible);
@@ -1548,7 +1551,7 @@ const exportSummary = () => {
       const tempLimit = Math.min(params.bmsTempTrip, (appProfile?.maxTemp1CCelsius ?? 55) + 3);
       const perfRows = [
         ['Nominal Bus Voltage', `${Number(packVoltage || 0).toFixed(1)} V`, 'Rated Pack Capacity', `${Number(packCapacity || 0).toFixed(1)} Ah (${totalCells} cells)`],
-        ['Usable Energy (1C)', `${Math.round(usableEnergyAt1CWh || 0).toLocaleString()} Wh (Target >= ${appProfile?.usableEnergyMinWh ?? '-'} Wh)`, 'Peak Cell Temp (1C)', `${Number(steadyPeakTemp || 0).toFixed(1)}°C (Limit <= ${tempLimit}°C)`],
+       ['Usable Energy (1C)', `${Math.round(usableEnergyAt1CWh || 0).toLocaleString()} Wh (Target >= ${appProfile?.usableEnergyMinWh ?? '-'} Wh)`, 'Peak Cell Temp (1C)', `${Number(tempAtStated1C || 0).toFixed(1)}°C (Limit <= ${tempLimit}°C)`],
         ['Total Pack Mass', `${Number(totalMassEst || 0).toFixed(2)} kg (Limit <= ${appProfile?.maxMassKg ?? '-'} kg)`, 'Envelope & Volume', `${lengthMm} x ${widthMm} x ${heightMm} mm (${Number(packVolumeLiters || 0).toFixed(1)} L)`],
         ['CC-CV Charge (10-90%)', `${chargeTimeMinutes} min (Limit <= ${appProfile?.maxChargeTimeMin ?? '-'} min)`, 'Cycle Life (80% SOH)', `${Number(effectiveCycles || 0).toLocaleString()} cycles`],
         ['Estimated BOM Cost', `${money(totalCostEst)} (${money(packCostPerKWh)}/kWh)`, 'Levelized Cost (LCOS)', `${money(fullLcosPerKWh, 2)} / kWh`]
