@@ -2305,18 +2305,17 @@ const exportSummary = () => {
 
                   {/* Thermal Stability, Expansion & Thermal Safeguard */}
                   {(() => {
-                    const tempMargin = simTempLimit - cellVariationStats.hottestCellTempC;
+             const tempMargin = simTempLimit - cellVariationStats.hottestCellTempC;
                     const stabilityLabel = tempMargin >= 10 ? 'Stable' : tempMargin >= 3 ? 'Marginal' : 'Critical';
                     const stabilityColor = tempMargin >= 10 ? 'text-emerald-400' : tempMargin >= 3 ? 'text-amber-400' : 'text-rose-400';
 
                     const swellPct = config.cellChemistry === 'EVE LF50K' ? 3.5 : cell.family === 'LFP' ? 1.2 : 0.8;
                     const deltaT = Math.max(0, steadyPeakTemp - params.ambientTemp);
-                    const thermalExpMm = (lengthMm * 23e-6 * deltaT) + (config.cellChemistry === 'EVE LF50K' ? seriesCount * cell.diameterMm * 0.015 : 0);
+                    const thermalExpMm = (lengthMm * 23e-6 * deltaT) + (seriesCount * cell.diameterMm * (swellPct / 100));
                     const totalGapBudgetMm = (seriesCount - 1) * currentEval.spacing.gapMm;
                     const expansionOk = thermalExpMm <= totalGapBudgetMm * 0.65;
 
-                    const safeguardActive = currentEval.spacing.ais156Pass && currentEval.bms.ais156Compliant && cellVariationStats.hottestCellTempC < params.bmsTempTrip;
-
+                    const safeguardActive = currentEval.spacing.ais156Pass && currentEval.bms.ais156Com
                     return (
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-slate-800 mt-4 pt-4">
                         <div className="p-3 bg-slate-950 border border-slate-800 rounded-lg">
