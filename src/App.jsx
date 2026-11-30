@@ -1286,7 +1286,7 @@ const paretoAnalysis = useMemo(() => {
           const isFeasible = checks.every(Boolean);
           const failCount = checks.filter(ok => !ok).length;
           candidates.push({
-            ...canDesign,
+            ...candDesign,
             ev,
             isFeasible,
             failCount
