@@ -2534,7 +2534,7 @@ const rIntVal = cell?.irDcMohm ?? cell?.irAcMohm ?? ev?.cell?.irDcMohm ?? ev?.ce
                 <div className="bg-slate-900 rounded-md border border-slate-800 shadow-sm p-6">
                   <h2 className="text-base font-semibold text-slate-100 mb-1">Pareto Design-Space Explorer (Usable Wh vs Mass kg)</h2>
                   <p className="text-xs text-slate-400 mb-3">Enumerates candidate packs across chemistries & cooling; green = best feasible trade-offs, blue = feasible, red = fails at least one requirement</p>
-                  <div className="h-72 w-full">
+                  <div className="w-full h-80 min-h-[320px]">
                     <ResponsiveContainer width="100%" height="100%">
                       <ScatterChart margin={{ top: 15, right: 20, left: 0, bottom: 10 }}>
                         <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
