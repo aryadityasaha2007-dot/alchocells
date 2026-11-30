@@ -1285,11 +1285,31 @@ const paretoAnalysis = useMemo(() => {
           ];
           const isFeasible = checks.every(Boolean);
           const failCount = checks.filter(ok => !ok).length;
+          const riskPct = Math.max(
+            0,
+            Math.min(
+              100,
+              Math.round(
+                ((ev.tempAtStated1C - (appProfile.maxTemp1CCelsius - 10)) / 15) * 40 +
+                (ev.cellCurrentA > cSpec.maxContDischargeA ? 50 : 0)
+              )
+            )
+          );
+
           candidates.push({
             ...candDesign,
+            designObj: candDesign,
+            label: `${sNom}S${pVal}P ${chemKey} (${coolKey.split(' (')[0]})`,
             ev,
+            usableWh: Math.round(ev.usableEnergyAt1CWh),
+            massKg: parseFloat(ev.totalMassEst.toFixed(2)),
+            costUsd: Math.round(ev.totalCostEst),
+            tempC: parseFloat(ev.tempAtStated1C.toFixed(1)),
+            chargeMin: ev.chargeTimeMinutes,
+            riskPct,
             isFeasible,
-            failCount
+            failCount,
+            isPareto: false
           });
         });
       });
