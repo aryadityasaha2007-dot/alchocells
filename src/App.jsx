@@ -683,8 +683,15 @@ function computeCellVariation(seriesCount, parallelCount, cell, nominalCellCurre
       if (b.capMultiplier < minCapRatio) minCapRatio = b.capMultiplier;
 
       // Place NTC sensors evenly across array
-      const isNtcSensor = ((c * maxRows + r) % Math.max(1, Math.floor((maxCols * maxRows) / bms.ntcCount))) === 0;
-
+    
+const gridSlots = maxCols * maxRows;
+const ntcSlots = Math.max(0, Math.min(gridSlots, bms.ntcCount ?? 0));
+const ntcIndices = new Set(
+  Array.from({ length: ntcSlots }, (_, k) =>
+    Math.min(gridSlots - 1, Math.floor(((k + 0.5) * gridSlots) / ntcSlots))
+  )
+);
+const isNtcSensor = ntcIndices.has(c * maxRows + r);
       grid[r][c] = {
         id: `S${c + 1}-P${r + 1}`,
         cellTempC,
@@ -1867,7 +1874,7 @@ const rIntVal = cell?.irDcMohm ?? cell?.irAcMohm ?? ev?.cell?.irDcMohm ?? ev?.ce
     if (params.simMode !== 'charge' && simLast.voltage <= simCutoffV + 0.05) {
       return { tone: 'volt', text: `Stopped at ${mins} min: the pack reached the ${simCutoffV.toFixed(1)} V under-voltage cutoff with ${simLast.soc.toFixed(1)}% charge left.` };
     }
-    if (params.simMode !== 'charge' && modelMode !== 'legacy' && simLast.soc <= (1 - currentEval.bms.dodWindow) * 100 + 5) {
+    if (params.simMode !== 'charge' && modelMode !== 'legacy' && simLast.soc <= (1 - currentEval.bms.dodWindow) * 100 + 0.5) {
       return { tone: 'ok', text: `Stopped at ${mins} min: the usable-energy limit was reached (${(currentEval.bms.dodWindow * 100).toFixed(0)}% depth of discharge).` };
     }
     if (params.simMode === 'charge') {
