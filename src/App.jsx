@@ -1286,11 +1286,31 @@ const paretoAnalysis = useMemo(() => {
           const isFeasible = checks.every(Boolean);
           const failCount = checks.filter(ok => !ok).length;
 
+          const riskPct = Math.max(
+            0,
+            Math.min(
+              100,
+              Math.round(
+                ((ev.tempAtStated1C - (appProfile.maxTemp1CCelsius - 10)) / 15) * 40 +
+                (ev.cellCurrentA > cSpec.maxContDischargeA ? 50 : 0)
+              )
+            )
+          );
+
           candidates.push({
             ...candDesign,
+            designObj: candDesign,
+            label: `${sNom}S${pVal}P ${chemKey} (${coolKey.split(' (')[0]})`,
             ev,
+            usableWh: Math.round(ev.usableEnergyAt1CWh),
+            massKg: parseFloat(ev.totalMassEst.toFixed(2)),
+            costUsd: Math.round(ev.totalCostEst),
+            tempC: parseFloat(ev.tempAtStated1C.toFixed(1)),
+            chargeMin: ev.chargeTimeMinutes,
+            riskPct,
             isFeasible,
-            failCount
+            failCount,
+            isPareto: false
           });
         });
       });
@@ -2325,7 +2345,7 @@ const rIntVal = cell?.irDcMohm ?? cell?.irAcMohm ?? ev?.cell?.irDcMohm ?? ev?.ce
                     const totalGapBudgetMm = (seriesCount - 1) * currentEval.spacing.gapMm;
                     const expansionOk = thermalExpMm <= totalGapBudgetMm * 0.65;
 
-                    const safeguardActive = currentEval.spacing.ais156Pass && currentEval.bms.ais156Com
+                    const safeguardActive = currentEval.spacing.ais156Pass && currentEval.bms.ais156Compliant;candidates.push
                     return (
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-slate-800 mt-4 pt-4">
                         <div className="p-3 bg-slate-950 border border-slate-800 rounded-lg">
