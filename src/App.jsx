@@ -2115,15 +2115,7 @@ const t = i * dt;
                 </div>
               )}
 
-            {/* ITEM 3: TOP VERDICT BANNER WITH JUMP-TO-FIXES */}
-              <div className={`rounded-xl border px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 ${
-                failingRules.length === 0
-                  ? 'bg-emerald-950/40 border-emerald-800/70 text-emerald-300'
-                  : contracts.criticalCount > 0
-                  ? 'bg-rose-950/40 border-rose-800/70 text-rose-300'
-                  : 'bg-amber-950/40 border-amber-800/70 text-amber-300'
-              }`}>
-             
+        
 
               {/* HEADLINE: design name + contract status */}
               <div className="flex flex-wrap items-end justify-between gap-3">
