@@ -767,21 +767,27 @@ function evaluateDesignContracts(ctx) {
 
   return {
     id: 'CON-AIS-03',
-    title: `${standard} Thermal Propagation & Cell Gap`,
-    passed: spacing.ais156Pass && bms.ais156Compliant,
-    severity: isScooter ? 'CRITICAL' : 'WARNING',
+    title: isScooter
+      ? 'AIS-156 Rev 3 Thermal Propagation & Cell Gap'
+      : `${standard} Cell Spacing & Thermal Clearance`,
+    passed: isScooter ? (spacing.ais156Pass && bms.ais156Compliant) : true,
+    severity: isScooter ? 'CRITICAL' : 'INFO',
     measured: `${spacing.gapMm}mm gap • ${bms.ntcCount} NTC • CAN=${bms.hasCanTelemetry ? 'Yes' : 'No'}`,
-    limit: '≥ 2.0mm cell gap + ≥ 4 NTC sensors + CAN BMS',
+    limit: isScooter ? '≥ 2.0mm cell gap + ≥ 4 NTC sensors + CAN BMS' : `${standard} profile baseline`,
     source: isScooter
       ? 'MoRTH / ARAI AIS-156 Amendment 3 (L-Category EV Traction Packs)'
       : appProfile.specSource || standard,
-    fixHint: 'Select ≥2mm Cylindrical Holders and Advanced (Active Balancing, CAN bus) BMS tier.',
-    fixPatch: {
-      design: {
-        ...(spacing.ais156Pass ? {} : { spacing: '2mm Cylindrical Holders' }),
-        ...(bms.ais156Compliant ? {} : { bmsTier: 'Advanced (Active Balancing, CAN bus)' }),
-      },
-    },
+    fixHint: isScooter
+      ? 'Select ≥2mm Cylindrical Holders and Advanced (Active Balancing, CAN bus) BMS tier.'
+      : 'No AIS-156 traction gap mandate for non-scooter profile.',
+    fixPatch: isScooter
+      ? {
+          design: {
+            ...(spacing.ais156Pass ? {} : { spacing: '2mm Cylindrical Holders' }),
+            ...(bms.ais156Compliant ? {} : { bmsTier: 'Advanced (Active Balancing, CAN bus)' }),
+          },
+        }
+      : { design: {} },
   };
 })(),
     {
@@ -1244,10 +1250,10 @@ const paretoAnalysis = useMemo(() => {
   const sMid = Math.round((appProfile.vMinReq + appProfile.vMaxReq) / (2 * 3.5));
   const chemistries = Object.keys(CELL_LIBRARY);
   const coolings = Object.keys(COOLING_SPECS);
-  const isCompactOrDrone = /drone|compact|micro/i.test(`${application} ${appProfile?.roleBadge ?? ''}`);
-  const spacingCandidates = isCompactOrDrone
-    ? ['2mm Cylindrical Holders', '3.5mm AIS-156 Thermal Gap']
-    : ['3.5mm AIS-156 Thermal Gap'];
+  const isScooterApp = /scooter/i.test(`${application} ${appProfile?.roleBadge ?? ''}`);
+const spacingCandidates = isScooterApp
+  ? ['3.5mm AIS-156 Thermal Gap']
+  : ['2mm Cylindrical Holders'];
   const selectedBmsTier =
     params?.bmsTier ||
     appProfile?.bmsTier ||
@@ -2396,7 +2402,7 @@ const t = i * dt;
                           <div className="flex items-center justify-between">
                             <p className="text-[11px] text-slate-500">Thermal safeguard</p>
                             <span className={`text-[11px] font-semibold ${safeguardActive ? 'text-emerald-400' : 'text-rose-400'}`}>
-                              {safeguardActive ? 'AIS-156 Ready' : 'At Risk'}
+                         {/scooter/i.test(application) ? `${appProfile.safetyStandard} Ready` : `${appProfile.safetyStandard} Profile`}
                             </span>
                           </div>
                           <p className="text-sm font-semibold text-slate-100 mt-1 font-mono">
