@@ -1404,10 +1404,29 @@ const spacingCandidates = isScooterApp
   const handleConfigChange = (e) => {
     const { name, value } = e.target;
     if (name === 'application') {
-      setApplication(value);
-      setSimData([]);
-      return;
-    }
+    const isScooter = /scooter/i.test(value);
+    setApplication(value);
+    setAllAppDesigns(prev => {
+      const appSlots = prev[value];
+      if (!appSlots) return prev;
+      const updatedSlots = Object.fromEntries(
+        Object.entries(appSlots).map(([slotKey, slotCfg]) => [
+          slotKey,
+          {
+            ...slotCfg,
+            spacing: isScooter
+              ? '3.5mm AIS-156 Thermal Gap'
+              : /ais-156/i.test(slotCfg.spacing)
+              ? '2mm Cylindrical Holders'
+              : slotCfg.spacing,
+          },
+        ])
+      );
+      return { ...prev, [value]: updatedSlots };
+    });
+    setSimData([]);
+    return;
+  }
     if (name === 'designSelection') {
       setDesignSelection(value);
       setSimData([]);
@@ -2252,12 +2271,22 @@ const t = i * dt;
                       </div>
                       <div>
                         <label htmlFor="select-spacing" className="block text-[11px] text-slate-500 mb-1">Cell holder spacing</label>
-                        <select id="select-spacing" name="spacing" value={config.spacing} onChange={handleConfigChange} className="w-full p-2 bg-slate-800 border border-slate-700 text-slate-200 rounded focus:ring-2 focus:ring-cyan-500 outline-none text-sm">
-                          <option>1.5mm Compact Holders</option>
-                          <option>2mm Cylindrical Holders</option>
-                          <option>3.5mm AIS-156 Thermal Gap</option>
-                          <option>5mm High-Airflow Matrix</option>
-                        </select>
+                       <select
+  id="select-spacing"
+  name="spacing"
+  value={
+    !/scooter/i.test(config.application) && /ais-156/i.test(config.spacing)
+      ? '2mm Cylindrical Holders'
+      : config.spacing
+  }
+  onChange={handleConfigChange}
+  className="w-full p-2 bg-slate-800 border border-slate-700 text-slate-200 rounded focus:ring-2 focus:ring-cyan-500 outline-none text-sm"
+>
+  <option>1.5mm Compact Holders</option>
+  <option>2mm Cylindrical Holders</option>
+  {/scooter/i.test(config.application) && <option>3.5mm AIS-156 Thermal Gap</option>}
+  <option>5mm High-Airflow Matrix</option>
+</select>
                       </div>
                       <div>
                         <label htmlFor="select-bmsTier" className="block text-[11px] text-slate-500 mb-1">BMS tier</label>
