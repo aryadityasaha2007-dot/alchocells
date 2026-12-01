@@ -556,7 +556,7 @@ function evaluatePack(design, conditions, options = {}) {
     : applyPcmClamp(rawTransientEndTempActive, qGen, 3600 / Math.max(0.2, conditions.cRate));
 
 const ambientRef = conditions?.ambientTemp ?? 25;
-const duration1CSec = typeof dischargedDuration1CSec === 'number' ? dischargedDuration1CSec : 3600;
+const duration1CSec = typeof dischargeDuration1CSec === 'number' ? dischargeDuration1CSec : 3600;
 const tempAtStated1C = modelMode === 'legacy'
   ? ambientRef + (qGen1C * rTh)
   : applyPcmClamp(
@@ -564,7 +564,6 @@ const tempAtStated1C = modelMode === 'legacy'
       qGen1C,
       duration1CSec
     );
-
   // Usable Energy Calculation (Fixes D4, D5: Rate capability, DoD, cutoff, efficiency)
   const voltageDropAtLoad = I_load * (totalResistance / 1000);
   const dischargeEff = Math.max(0.72, Math.min(0.99, (packVoltage - voltageDropAtLoad) / packVoltage));
@@ -758,28 +757,30 @@ function evaluateDesignContracts(ctx) {
     },
 (() => {
   const app = String(design?.application ?? '');
-  const isScooter = app.includes('Scooter');
-  const isMedical = /medical/i.test(app);
-  const standard = isMedical ? 'IEC 62133-2' : 'IEC 62619';
+  const isScooter = /scooter/i.test(app);
+  const isMedicalOrDrone = /medical|drone|uav|compact/i.test(app);
+  const standard = isScooter
+    ? 'AIS-156 Rev 3'
+    : isMedicalOrDrone
+    ? 'IEC 62133-2'
+    : 'IEC 62619';
 
   return {
     id: 'CON-AIS-03',
-    title: isScooter
-      ? 'AIS-156 Rev 3 Thermal Propagation & Cell Gap'
-      : `${standard} Thermal Propagation & Cell Gap`,
+    title: `${standard} Thermal Propagation & Cell Gap`,
     passed: spacing.ais156Pass && bms.ais156Compliant,
     severity: isScooter ? 'CRITICAL' : 'WARNING',
     measured: `${spacing.gapMm}mm gap • ${bms.ntcCount} NTC • CAN=${bms.hasCanTelemetry ? 'Yes' : 'No'}`,
     limit: '≥ 2.0mm cell gap + ≥ 4 NTC sensors + CAN BMS',
     source: isScooter
       ? 'MoRTH / ARAI AIS-156 Amendment 3 (L-Category EV Traction Packs)'
-      : standard,
+      : appProfile.specSource || standard,
     fixHint: 'Select ≥2mm Cylindrical Holders and Advanced (Active Balancing, CAN bus) BMS tier.',
     fixPatch: {
       design: {
         ...(spacing.ais156Pass ? {} : { spacing: '2mm Cylindrical Holders' }),
         ...(bms.ais156Compliant ? {} : { bmsTier: 'Advanced (Active Balancing, CAN bus)' }),
-},
+      },
     },
   };
 })(),
@@ -847,15 +848,15 @@ function evaluateDesignContracts(ctx) {
 // 8.WMTC MISSION PROFILE DUTY CYCLE GENERATOR (Concept C / I2)
 // ============================================================================
 function generateWmtcDutyFactor(stepIdx, totalSteps) {
-  // Approximates UNECE GTR No. 2 (WMTC Part 1 Urban Scooter Cycle: stop-and-go peaks + brief regen coasting)
+  // Approximates UNECE GTR No. 2 (WMTC Part 1 Urban Scooter Cycle: stop-and-go peaks + regen braking)
   const phase = (stepIdx / totalSteps) * Math.PI * 6;
   const baseCruise = 0.65;
   const accelBurst = 0.55 * Math.pow(Math.sin(phase), 2) + 0.35 * Math.max(0, Math.sin(phase * 2.3));
   const stopIdling = (stepIdx % 12 === 0) ? 0.12 : 1.0;
   const rawDuty = (baseCruise + accelBurst) * stopIdling;
   const isDecel = Math.cos(phase) < -0.75 && rawDuty < 0.25;
-  const minDuty = isDecel ? -0.15 : 0.1;
-  return Math.max(minDuty, rawDuty);
+  if (isDecel) return -0.15;
+  return Math.max(0.1, rawDuty);
 }
 // ============================================================================
 const APP_USAGE = {
@@ -1243,17 +1244,23 @@ const paretoAnalysis = useMemo(() => {
   const sMid = Math.round((appProfile.vMinReq + appProfile.vMaxReq) / (2 * 3.5));
   const chemistries = Object.keys(CELL_LIBRARY);
   const coolings = Object.keys(COOLING_SPECS);
-  const isCompactOrDrone =
-    appProfile?.id === 'drone' ||
-    application === 'drone' ||
-    /drone|compact|micro/i.test(appProfile?.name ?? '');
+  const isCompactOrDrone = /drone|compact|micro/i.test(`${application} ${appProfile?.roleBadge ?? ''}`);
   const spacingCandidates = isCompactOrDrone
-    ? ['2mm AIS-156 Thermal Gap', '3.5mm AIS-156 Thermal Gap']
+    ? ['2mm Cylindrical Holders', '3.5mm AIS-156 Thermal Gap']
     : ['3.5mm AIS-156 Thermal Gap'];
   const selectedBmsTier =
     params?.bmsTier ||
     appProfile?.bmsTier ||
     'Advanced (Active Balancing, CAN bus)';
+
+  const trialOffsets = [
+    { dAmb: -5, dIr: -0.04 },
+    { dAmb: -5, dIr: 0.04 },
+    { dAmb: 0, dIr: -0.04 },
+    { dAmb: 0, dIr: 0.04 },
+    { dAmb: 5, dIr: -0.04 },
+    { dAmb: 5, dIr: 0.04 }
+  ];
 
   chemistries.forEach(chemKey => {
     const cSpec = CELL_LIBRARY[chemKey];
@@ -1285,16 +1292,23 @@ const paretoAnalysis = useMemo(() => {
           ];
           const isFeasible = checks.every(Boolean);
           const failCount = checks.filter(ok => !ok).length;
-          const riskPct = Math.max(
-            0,
-            Math.min(
-              100,
-              Math.round(
-                ((ev.tempAtStated1C - (appProfile.maxTemp1CCelsius - 10)) / 15) * 40 +
-                (ev.cellCurrentA > cSpec.maxContDischargeA ? 50 : 0)
-              )
-            )
-          );
+
+          const breaches = trialOffsets.filter(({ dAmb, dIr }) => {
+            const trialEv = evaluatePack(
+              candDesign,
+              {
+                ...params,
+                ambientTemp: (params.ambientTemp ?? 30) + dAmb,
+                busbarResistance: Math.max(0.1, (params.busbarResistance ?? 2.5) * (1 + dIr))
+              },
+              evalOptions
+            );
+            return (
+              trialEv.tempAtStated1C > appProfile.maxTemp1CCelsius ||
+              trialEv.cellCurrentA > cSpec.maxContDischargeA
+            );
+          }).length;
+          const riskPct = Math.round((breaches / trialOffsets.length) * 100);
 
           candidates.push({
             ...candDesign,
@@ -1316,36 +1330,33 @@ const paretoAnalysis = useMemo(() => {
     });
   });
 
-    // Identify Pareto non-dominated frontier (maximize usableWh, minimize massKg and costUsd)
-    const feasibleList = candidates.filter(c => c.isFeasible);
-    feasibleList.forEach(c => {
-      c.isPareto = !feasibleList.some(other =>
-        other !== c &&
-        other.usableWh >= c.usableWh &&
-        other.massKg <= c.massKg &&
-        other.costUsd <= c.costUsd &&
-        (other.usableWh > c.usableWh || other.massKg < c.massKg || other.costUsd < c.costUsd)
-      );
-    });
-
-    // Pick balanced knee recommendation
-    const paretoFront = feasibleList.filter(c => c.isPareto);
-    const kneePick = paretoFront.length > 0
-      ? paretoFront.reduce((best, cur) => {
-          const curScore = (cur.usableWh / appProfile.usableEnergyMinWh) * 40 - (cur.massKg / appProfile.maxMassKg) * 25 - (cur.riskPct * 0.35);
-          const bestScore = (best.usableWh / appProfile.usableEnergyMinWh) * 40 - (best.massKg / appProfile.maxMassKg) * 25 - (best.riskPct * 0.35);
-          return curScore > bestScore ? cur : best;
-        }, paretoFront[0])
-      : null; // never present an infeasible design as the recommendation
-
-    // If nothing is feasible, remember the closest miss so the page can say so honestly
-    const closest = kneePick ? null : candidates.reduce(
-      (b, c) => (c.failCount < b.failCount || (c.failCount === b.failCount && c.usableWh > b.usableWh)) ? c : b,
-      candidates[0]
+  const feasibleList = candidates.filter(c => c.isFeasible);
+  feasibleList.forEach(c => {
+    c.isPareto = !feasibleList.some(other =>
+      other !== c &&
+      other.usableWh >= c.usableWh &&
+      other.massKg <= c.massKg &&
+      other.costUsd <= c.costUsd &&
+      (other.usableWh > c.usableWh || other.massKg < c.massKg || other.costUsd < c.costUsd)
     );
+  });
 
-    return { candidates, paretoFront, kneePick, closest, sMid };
-  }, [application, appProfile, params, evalOptions]);
+  const paretoFront = feasibleList.filter(c => c.isPareto);
+  const kneePick = paretoFront.length > 0
+    ? paretoFront.reduce((best, cur) => {
+        const curScore = (cur.usableWh / appProfile.usableEnergyMinWh) * 40 - (cur.massKg / appProfile.maxMassKg) * 25 - (cur.riskPct * 0.35);
+        const bestScore = (best.usableWh / appProfile.usableEnergyMinWh) * 40 - (best.massKg / appProfile.maxMassKg) * 25 - (best.riskPct * 0.35);
+        return curScore > bestScore ? cur : best;
+      }, paretoFront[0])
+    : null;
+
+  const closest = kneePick ? null : candidates.reduce(
+    (b, c) => (c.failCount < b.failCount || (c.failCount === b.failCount && c.usableWh > b.usableWh)) ? c : b,
+    candidates[0]
+  );
+
+  return { candidates, paretoFront, kneePick, closest, sMid };
+}, [application, appProfile, params, evalOptions]);
 
   // Sensitivity Tornado Analysis: What moves Peak Temperature (°C) most?
   const sensitivityTornado = useMemo(() => {
@@ -1777,9 +1788,12 @@ const rIntVal = cell?.irDcMohm ?? cell?.irAcMohm ?? ev?.cell?.irDcMohm ?? ev?.ce
 
     let currentSoc = mode === 'charge' ? 10.0 : 100.0;
     let currentTemp = currentParams.ambientTemp;
+    let remainingLatentJ = activeEval.cooling.isPcm
+  ? activeEval.totalCells * activeEval.cooling.pcmLatentJPerCell
+  : 0;
 
     for (let i = 0; i <= steps; i++) {
-      const t = i * dt;
+const t = i * dt;
       const dutyMult = mode === 'wmtc' ? generateWmtcDutyFactor(i, steps) : 1.0;
 
       // Current in Amps (positive = discharge, negative = charge)
@@ -1789,6 +1803,28 @@ const rIntVal = cell?.irDcMohm ?? cell?.irAcMohm ?? ev?.cell?.irDcMohm ?? ev?.ce
         const taper = currentSoc > 80 ? Math.max(0.15, (100 - currentSoc) / 20) : 1.0;
         I_step = activeEval.maxSafeChargeC * activeEval.packCapacity * taper;
       }
+
+      const Q_step = Math.pow(I_step, 2) * R_tot_ohms;
+      const heatLossW = (currentTemp - currentParams.ambientTemp) / R_th;
+      const netHeatJ = (Q_step - heatLossW) * dt;
+      let nextTemp = currentTemp + (netHeatJ / activeEval.cThJK);
+
+      if (
+        modelMode !== 'legacy' &&
+        activeEval.cooling.isPcm &&
+        remainingLatentJ > 0 &&
+        nextTemp > activeEval.cooling.pcmMeltTempC
+      ) {
+        const excessHeatJ = Math.max(0, (nextTemp - activeEval.cooling.pcmMeltTempC) * activeEval.cThJK);
+        const absorbedJ = Math.min(remainingLatentJ, excessHeatJ);
+        remainingLatentJ -= absorbedJ;
+        nextTemp = Math.max(activeEval.cooling.pcmMeltTempC, nextTemp - (absorbedJ / activeEval.cThJK));
+      }
+
+      currentTemp = modelMode === 'legacy'
+        ? currentParams.ambientTemp + (Q_step * R_th) * (1 - Math.exp(-t / tau))
+        : nextTemp;
+       
 
       // Per-chemistry OCV lookup (Fixes D4)
       const cellOcv = modelMode === 'legacy'
@@ -2344,7 +2380,7 @@ const rIntVal = cell?.irDcMohm ?? cell?.irAcMohm ?? ev?.cell?.irDcMohm ?? ev?.ce
                     const totalGapBudgetMm = (seriesCount - 1) * currentEval.spacing.gapMm;
                     const expansionOk = thermalExpMm <= totalGapBudgetMm * 0.65;
 
-                    const safeguardActive = currentEval.spacing.ais156Pass && currentEval.bms.ais156Compliant;
+                  const safeguardActive = currentEval.spacing.ais156Pass && currentEval.bms.ais156Compliant;
                     return (
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-slate-800 mt-4 pt-4">
                         <div className="p-3 bg-slate-950 border border-slate-800 rounded-lg">
