@@ -1840,18 +1840,7 @@ const t = i * dt;
         V_load = V_min_pack;
       }
 
-      // Step-by-step thermal integration with PCM clamping (Fixes D3)
-      const Q_step = Math.pow(I_step, 2) * R_tot_ohms;
-      const dT_step = ((Q_step - (currentTemp - currentParams.ambientTemp) / R_th) / activeEval.cThJK) * dt;
-      let nextTemp = currentTemp + dT_step;
-
-      if (modelMode !== 'legacy' && activeEval.cooling.isPcm && nextTemp > activeEval.cooling.pcmMeltTempC && nextTemp < activeEval.cooling.pcmMeltTempC + 2.5) {
-        nextTemp = currentTemp + dT_step * 0.18; // Latent heat phase-change absorption plateau
-      }
-      currentTemp = modelMode === 'legacy'
-        ? currentParams.ambientTemp + (Q_step * R_th) * (1 - Math.exp(-t / tau))
-        : nextTemp;
-
+     
       // Fractional minutes (Fixes D10: prevents X-axis jitter at high C-rates)
       const timeMin = parseFloat((t / 60).toFixed(2));
 
