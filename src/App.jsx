@@ -2113,15 +2113,7 @@ const t = i * dt;
                     </>
                   )}
                 </div>
-                {failingRules.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => contractSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-                    className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-100 transition"
-                  >
-                    Jump to fixes ↓
-                  </button>
-                )}
+               
               </div>
 
               {/* HEADLINE: design name + contract status */}
