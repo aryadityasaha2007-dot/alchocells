@@ -3392,7 +3392,7 @@ const t = i * dt;
 
       {/* FOOTER */}
       <footer className="px-6 py-4 text-center text-[11px] text-slate-500 border-t border-slate-800">
-        Estimates from a simplified model; not a substitute for AIS-156 testing.
+        Estimates from a simplified model; not a substitute for {/scooter/i.test(config.application) ? 'AIS-156' : appProfile.safetyStandard} testing.
         {currency === 'INR' ? ` Costs converted at ₹${USD_TO_INR} per US$.` : ''}
       </footer>
 
