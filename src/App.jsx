@@ -2123,23 +2123,7 @@ const t = i * dt;
                   ? 'bg-rose-950/40 border-rose-800/70 text-rose-300'
                   : 'bg-amber-950/40 border-amber-800/70 text-amber-300'
               }`}>
-                <div className="flex items-center gap-2.5 text-sm font-semibold">
-                  {failingRules.length === 0 ? (
-                    <>
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                      <span>This pack meets all {contracts.rules.length} safety and performance checks.</span>
-                    </>
-                  ) : (
-                    <>
-                      <AlertTriangle className="w-4 h-4 shrink-0" />
-                      <span>
-                        {failingRules.length} {failingRules.length === 1 ? 'problem' : 'problems'} to fix ({contracts.criticalCount} critical, {contracts.warningCount} warning)
-                      </span>
-                    </>
-                  )}
-                </div>
-               
-              </div>
+             
 
               {/* HEADLINE: design name + contract status */}
               <div className="flex flex-wrap items-end justify-between gap-3">
