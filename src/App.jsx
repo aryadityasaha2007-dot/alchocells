@@ -2115,7 +2115,7 @@ const t = i * dt;
                 </div>
               )}
 
-              {/* ITEM 3: TOP VERDICT BANNER WITH JUMP-TO-FIXES */}
+            {/* ITEM 3: TOP VERDICT BANNER WITH JUMP-TO-FIXES */}
               <div className={`rounded-xl border px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 ${
                 failingRules.length === 0
                   ? 'bg-emerald-950/40 border-emerald-800/70 text-emerald-300'
