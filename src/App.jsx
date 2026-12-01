@@ -1036,7 +1036,175 @@ React.useEffect(() => {
   };
   const contractSectionRef = React.useRef(null);
   const [swapsPerDay, setSwapsPerDay] = useState(2.5);
+const [reqText, setReqText] = useState('');
+  const [appliedSummary, setAppliedSummary] = useState('');
 
+  const applyRequirementsText = (inputText) => {
+    const text = String(inputText || '').trim();
+    if (!text) return;
+
+    const currentSlot = allAppDesigns[application]?.[designSelection] || {
+      cellChemistry: 'Samsung 35E',
+      series: 14,
+      parallel: 8,
+      busbars: 'Nickel Strips (0.15mm)',
+      cooling: 'Passive (Natural Convection)',
+      spacing: '2mm Cylindrical Holders',
+      bmsTier: 'Standard (Passive Balancing)'
+    };
+
+    // 1. Match application if explicitly mentioned
+    let nextApp = application;
+    if (/scooter|zomato|swiggy|ev\s*2w|moped|swap/i.test(text)) {
+      nextApp = 'Swappable 48V E-Scooter Module';
+    } else if (/icu|medical|hospital|cart/i.test(text)) {
+      nextApp = '24V ICU Medical Cart Backup';
+    } else if (/drone|uav|agri/i.test(text)) {
+      nextApp = '22.2V Agricultural Drone Pack';
+    } else if (/microgrid|solar|rack|stationary/i.test(text)) {
+      nextApp = '48V Microgrid Rack';
+    }
+
+    const profile = APPLICATION_PROFILES[nextApp] || APPLICATION_PROFILES['Swappable 48V E-Scooter Module'];
+    const isScooterApp = /scooter/i.test(nextApp);
+
+    // 2. Match cell chemistry if mentioned
+    let nextCellKey = currentSlot.cellChemistry;
+    if (/molicel|p42a|21700/i.test(text)) nextCellKey = 'Molicel P42A';
+    else if (/a123|26650/i.test(text)) nextCellKey = 'A123 26650 LFP';
+    else if (/lf50k|prismatic/i.test(text)) nextCellKey = 'EVE LF50K';
+    else if (/c33|15\s*ah/i.test(text) && CELL_LIBRARY['EVE C33 15Ah LFP']) nextCellKey = 'EVE C33 15Ah LFP';
+    else if (/35e|18650|samsung/i.test(text)) nextCellKey = 'Samsung 35E';
+    else if (/\blfp\b/i.test(text) && !CELL_LIBRARY[nextCellKey]?.family?.includes('LFP')) {
+      nextCellKey = 'A123 26650 LFP';
+    } else if (/\bnmc\b/i.test(text) && CELL_LIBRARY[nextCellKey]?.family !== 'NMC') {
+      nextCellKey = 'Molicel P42A';
+    }
+
+    const cellSpec = CELL_LIBRARY[nextCellKey] || CELL_LIBRARY['Samsung 35E'];
+
+    // 3. Match explicit S / P or nominal voltage (e.g., "48V", "14S 10P", "12s8p")
+    let nextSeries = currentSlot.series;
+    let nextParallel = currentSlot.parallel;
+
+    const spMatch = text.match(/(\d+)\s*s\s*[x×-]?\s*(\d+)\s*p/i);
+    if (spMatch) {
+      nextSeries = Math.max(1, parseInt(spMatch[1], 10));
+      nextParallel = Math.max(1, parseInt(spMatch[2], 10));
+    } else {
+      const sOnly = text.match(/\b(\d+)\s*s\b/i);
+      const pOnly = text.match(/\b(\d+)\s*p\b/i);
+      const voltMatch = text.match(/\b(\d+(?:\.\d+)?)\s*v\b(?!\s*\/)/i);
+
+      if (voltMatch) {
+        const targetV = parseFloat(voltMatch[1]);
+        nextSeries = Math.max(1, Math.round(targetV / cellSpec.voltage));
+      } else if (sOnly) {
+        nextSeries = Math.max(1, parseInt(sOnly[1], 10));
+      }
+
+      if (pOnly) {
+        nextParallel = Math.max(1, parseInt(pOnly[1], 10));
+      }
+    }
+
+    // 4. Match target energy (Wh or kWh) if no explicit P count was given
+    const whMatch = text.match(/\b(\d+(?:\.\d+)?)\s*(kwh|wh)\b/i);
+    if (whMatch && !/(\d+)\s*p\b/i.test(text)) {
+      const targetWh = whMatch[2].toLowerCase() === 'kwh'
+        ? parseFloat(whMatch[1]) * 1000
+        : parseFloat(whMatch[1]);
+      const neededP = Math.ceil(targetWh / Math.max(1, nextSeries * cellSpec.voltage * cellSpec.capacity));
+      nextParallel = Math.max(1, Math.min(40, neededP));
+    }
+
+    // 5. Match cooling, busbars, spacing, and BMS from text
+    let nextCooling = currentSlot.cooling;
+    if (/liquid|cold\s*plate|chiller/i.test(text)) nextCooling = 'Liquid Cooling Plate (Bottom)';
+    else if (/pcm|phase\s*change|paraffin/i.test(text)) nextCooling = 'Phase Change Material (PCM)';
+    else if (/active\s*air|fan|forced\s*air|airflow/i.test(text)) nextCooling = 'Active Air (Forced Fans)';
+    else if (/passive|natural\s*convection/i.test(text)) nextCooling = 'Passive (Natural Convection)';
+
+    let nextBusbar = currentSlot.busbars;
+    if (/heavy\s*copper|cu\s*busbar|2\.0\s*mm/i.test(text)) nextBusbar = 'Heavy Copper Busbars (Prismatic)';
+    else if (/laser.*al|aluminum|al\s*busbar/i.test(text)) nextBusbar = 'Laser-welded Aluminum';
+    else if (/copper.*nickel|cu.*ni|sandwich/i.test(text)) nextBusbar = 'Copper-Nickel Sandwich (0.2mm)';
+    else if (/nickel|ni\s*strip/i.test(text)) nextBusbar = 'Nickel Strips (0.15mm)';
+
+    let nextSpacing = currentSlot.spacing;
+    if (/5\s*mm/i.test(text)) nextSpacing = '5mm High-Airflow Matrix';
+    else if (/3\.5\s*mm|ais-?156/i.test(text)) {
+      nextSpacing = isScooterApp ? '3.5mm AIS-156 Thermal Gap' : '2mm Cylindrical Holders';
+    } else if (/2\s*mm/i.test(text)) nextSpacing = '2mm Cylindrical Holders';
+    else if (/1\.5\s*mm|compact/i.test(text)) nextSpacing = '1.5mm Compact Holders';
+    if (!isScooterApp && /ais-?156/i.test(nextSpacing)) nextSpacing = '2mm Cylindrical Holders';
+
+    let nextBms = currentSlot.bmsTier;
+    if (/asil|automotive|dual\s*mcu|pyro/i.test(text)) nextBms = 'Automotive-Grade (ASIL-C, Dual MCU)';
+    else if (/can|active\s*balanc|advanced/i.test(text)) nextBms = 'Advanced (Active Balancing, CAN bus)';
+    else if (/standard|passive\s*balanc/i.test(text)) nextBms = 'Standard (Passive Balancing)';
+
+    // 6. Match ambient temperature, C-rate, or cutoff voltage if written
+    const nextParams = { ...params };
+    const tempMatch = text.match(/(?:ambient|temp|at|in)?\s*(-?\d+(?:\.\d+)?)\s*°?\s*c\b/i);
+    if (tempMatch) {
+      nextParams.ambientTemp = Math.max(-10, Math.min(55, parseFloat(tempMatch[1])));
+    }
+    const cRateMatch = text.match(/\b(\d+(?:\.\d+)?)\s*c\b(?!\s*rate\s*limit)/i);
+    if (cRateMatch) {
+      nextParams.cRate = Math.max(0.2, Math.min(5.0, parseFloat(cRateMatch[1])));
+    }
+
+    // 7. If a max mass is requested (e.g. "under 10 kg"), trim parallel count until within mass cap
+    const massMatch = text.match(/(?:under|below|<|max(?:imum)?|<=)\s*(\d+(?:\.\d+)?)\s*kg/i);
+    if (massMatch && !/(\d+)\s*p\b/i.test(text)) {
+      const maxMassTarget = parseFloat(massMatch[1]);
+      while (nextParallel > 1) {
+        const testEv = evaluatePack(
+          {
+            application: nextApp,
+            cellChemistry: nextCellKey,
+            series: nextSeries,
+            parallel: nextParallel,
+            busbars: nextBusbar,
+            cooling: nextCooling,
+            spacing: nextSpacing,
+            bmsTier: nextBms
+          },
+          nextParams,
+          evalOptions
+        );
+        if (testEv.totalMassEst <= maxMassTarget) break;
+        nextParallel -= 1;
+      }
+    }
+
+    const updatedDesign = {
+      cellChemistry: nextCellKey,
+      series: nextSeries,
+      parallel: nextParallel,
+      busbars: nextBusbar,
+      cooling: nextCooling,
+      spacing: nextSpacing,
+      bmsTier: nextBms
+    };
+
+    setApplication(nextApp);
+    setParams(nextParams);
+    setAllAppDesigns((prev) => ({
+      ...prev,
+      [nextApp]: {
+        ...(prev[nextApp] || {}),
+        [designSelection]: updatedDesign
+      }
+    }));
+    setSimData([]);
+
+    const finalEv = evaluatePack({ application: nextApp, designSelection, ...updatedDesign }, nextParams, evalOptions);
+    setAppliedSummary(
+      `Configured ${designSelection.split(' (')[0]} (${nextApp}) → ${nextSeries}S${nextParallel}P ${nextCellKey}, ${nextCooling.split(' (')[0]}, ${nextBms.split(' (')[0]} | ${finalEv.totalMassEst.toFixed(2)} kg, ${Math.round(finalEv.usableEnergyAt1CWh)} Wh, ${finalEv.steadyPeakTemp.toFixed(1)}°C @ ${nextParams.ambientTemp}°C.`
+    );
+  };
   // Active Application & Active Slot ('Baseline Starting Design' | 'Option A...' | 'Option B...')
   const [application, setApplication] = useState('Swappable 48V E-Scooter Module');
   const [designSelection, setDesignSelection] = useState('Baseline Starting Design');
@@ -2114,6 +2282,46 @@ const t = i * dt;
                   </button>
                 </div>
               )}
+              {/* REQUIREMENT-DRIVEN PACK CONFIGURATOR */}
+              <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-sm space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-[11px] uppercase tracking-widest text-cyan-400 font-semibold">
+                    Write Requirements → Configure Design
+                  </p>
+                  <span className="text-[11px] text-slate-500">
+                    Supports voltage (48V), S/P (14S10P), energy (1.5 kWh), mass (&lt;12 kg), °C, C-rate, cell &amp; cooling
+                  </span>
+                </div>
+
+                <div className="flex flex-col sm:flex-row gap-2.5">
+                  <textarea
+                    rows={2}
+                    value={reqText}
+                    onChange={(e) => setReqText(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        applyRequirementsText(reqText);
+                      }
+                    }}
+                    placeholder="Write your requirements here, e.g.: 48V scooter pack, 1500 Wh, under 12 kg, 42 °C ambient, Molicel P42A, active air, CAN BMS..."
+                    className="flex-1 px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-slate-100 placeholder-slate-500 focus:ring-2 focus:ring-cyan-500 outline-none resize-y"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => applyRequirementsText(reqText)}
+                    className="px-4 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-bold text-xs shrink-0 transition self-start sm:self-stretch"
+                  >
+                    Apply Requirements
+                  </button>
+                </div>
+
+                {appliedSummary && (
+                  <p className="text-xs font-mono text-emerald-400 bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2">
+                    {appliedSummary}
+                  </p>
+                )}
+              </div>
 
         
 
