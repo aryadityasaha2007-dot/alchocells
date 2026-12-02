@@ -2800,42 +2800,7 @@ const t = i * dt;
                   </div>
                 )}
               </div>
-              {/* REQUIREMENT-DRIVEN PACK CONFIGURATOR */}
-              <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-sm space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-[11px] uppercase tracking-widest text-cyan-400 font-semibold">
-                    Write Requirements → Configure Design
-                  </p>
-                  <span className="text-[11px] text-slate-500">
-                    Supports voltage (48V), S/P (14S10P), energy (1.5 kWh), mass (&lt;12 kg), °C, C-rate, cell &amp; cooling
-                  </span>
-                </div>
-
-                <div className="flex flex-col sm:flex-row gap-2.5">
-                  <textarea
-                    rows={2}
-                    value={reqText}
-                    onChange={(e) => setReqText(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' && !e.shiftKey) {
-                        e.preventDefault();
-                        applyRequirementsText(reqText);
-                      }
-                    }}
-                    placeholder="Write your requirements here, e.g.: 48V scooter pack, 1500 Wh, under 12 kg, 42 °C ambient, Molicel P42A, active air, CAN BMS..."
-                    className="flex-1 px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-slate-100 placeholder-slate-500 focus:ring-2 focus:ring-cyan-500 outline-none resize-y"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => applyRequirementsText(reqText)}
-                    className="px-4 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-bold text-xs shrink-0 transition self-start sm:self-stretch"
-                  >
-                    Apply Requirements
-                  </button>
-                </div>
-
-        
-              </div>
+            
 
         
 
