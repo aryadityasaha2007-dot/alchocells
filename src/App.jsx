@@ -1038,10 +1038,19 @@ React.useEffect(() => {
   const [swapsPerDay, setSwapsPerDay] = useState(2.5);
 const [reqText, setReqText] = useState('');
   const [appliedSummary, setAppliedSummary] = useState('');
+const applyRequirementsText = (inputText) => {
+    const raw = String(inputText || '').trim();
+    if (!raw) return;
 
-  const applyRequirementsText = (inputText) => {
-    const text = String(inputText || '').trim();
-    if (!text) return;
+    const text = raw
+      .toLowerCase()
+      .replace(/\bvolts?\b/g, 'v')
+      .replace(/\bamp(?:s|ere(?:s)?|-?hour(?:s)?)\b/g, 'ah')
+      .replace(/\bkilo\s*watt[\s-]*hours?\b/g, 'kwh')
+      .replace(/\bwatt[\s-]*hours?\b/g, 'wh')
+      .replace(/\bdegrees?\s*(?:c|celsius)?\b/g, '°c')
+      .replace(/\bcelcius\b/g, '°c')
+      .replace(/\bkilos?\b/g, 'kg');
 
     const currentSlot = allAppDesigns[application]?.[designSelection] || {
       cellChemistry: 'Samsung 35E',
@@ -1053,114 +1062,191 @@ const [reqText, setReqText] = useState('');
       bmsTier: 'Standard (Passive Balancing)'
     };
 
-    // 1. Match application if explicitly mentioned
+    // Helper: checks if a pattern appears without an immediate negation right before it
+    const hasPositive = (pattern) => {
+      const m = text.match(pattern);
+      if (!m || m.index === undefined) return false;
+      const prefix = text.slice(Math.max(0, m.index - 18), m.index);
+      return !/\b(?:no|not|without|avoid|skip|never|zero)\b\s*$/i.test(prefix);
+    };
+
+    const hasNegation = (pattern) => {
+      const m = text.match(pattern);
+      if (!m || m.index === undefined) return false;
+      const prefix = text.slice(Math.max(0, m.index - 18), m.index);
+      return /\b(?:no|not|without|avoid|skip|never|zero)\b\s*$/i.test(prefix);
+    };
+
+    // 1. Application profile matching
     let nextApp = application;
-    if (/scooter|zomato|swiggy|ev\s*2w|moped|swap/i.test(text)) {
+    if (/\b(?:scooter|e-?scooter|zomato|swiggy|ev\s*2w|two[\s-]*wheeler|moped|swap(?:pable)?|rider|commuter)\b/i.test(text)) {
       nextApp = 'Swappable 48V E-Scooter Module';
-    } else if (/icu|medical|hospital|cart/i.test(text)) {
+    } else if (/\b(?:icu|medical|hospital|cart|clinical|patient|healthcare)\b/i.test(text)) {
       nextApp = '24V ICU Medical Cart Backup';
-    } else if (/drone|uav|agri/i.test(text)) {
+    } else if (/\b(?:drone|uav|agri(?:cultural)?|spray(?:ing)?|flight|payload|quadcopter)\b/i.test(text)) {
       nextApp = '22.2V Agricultural Drone Pack';
-    } else if (/microgrid|solar|rack|stationary/i.test(text)) {
+    } else if (/\b(?:microgrid|solar|bess|ess|grid|rack|stationary|inverter|storage)\b/i.test(text)) {
       nextApp = '48V Microgrid Rack';
     }
 
     const profile = APPLICATION_PROFILES[nextApp] || APPLICATION_PROFILES['Swappable 48V E-Scooter Module'];
     const isScooterApp = /scooter/i.test(nextApp);
 
-    // 2. Match cell chemistry if mentioned
-    let nextCellKey = currentSlot.cellChemistry;
-    if (/molicel|p42a|21700/i.test(text)) nextCellKey = 'Molicel P42A';
-    else if (/a123|26650/i.test(text)) nextCellKey = 'A123 26650 LFP';
-    else if (/lf50k|prismatic/i.test(text)) nextCellKey = 'EVE LF50K';
-    else if (/c33|15\s*ah/i.test(text) && CELL_LIBRARY['EVE C33 15Ah LFP']) nextCellKey = 'EVE C33 15Ah LFP';
-    else if (/35e|18650|samsung/i.test(text)) nextCellKey = 'Samsung 35E';
-    else if (/\blfp\b/i.test(text) && !CELL_LIBRARY[nextCellKey]?.family?.includes('LFP')) {
-      nextCellKey = 'A123 26650 LFP';
-    } else if (/\bnmc\b/i.test(text) && CELL_LIBRARY[nextCellKey]?.family !== 'NMC') {
-      nextCellKey = 'Molicel P42A';
+    // 2. Cell chemistry scoring (respecting negations like "no LFP" or "not NMC")
+    const availableCells = Object.keys(CELL_LIBRARY);
+    const cellScores = Object.fromEntries(availableCells.map((k) => [k, 0]));
+
+    if (/\b(?:molicel|p42a|21700)\b/i.test(text)) cellScores['Molicel P42A'] += 10;
+    if (/\b(?:a123|26650|anr26650)\b/i.test(text)) cellScores['A123 26650 LFP'] += 10;
+    if (/\b(?:lf50k|prismatic)\b/i.test(text)) cellScores['EVE LF50K'] += 10;
+    if (/\b(?:c33|15\s*ah)\b/i.test(text) && CELL_LIBRARY['EVE C33 15Ah LFP']) {
+      cellScores['EVE C33 15Ah LFP'] += 10;
+    }
+    if (/\b(?:35e|18650|samsung)\b/i.test(text)) cellScores['Samsung 35E'] += 10;
+
+    if (hasPositive(/\blfp\b/i)) {
+      availableCells.forEach((k) => {
+        if (CELL_LIBRARY[k].family === 'LFP') cellScores[k] += 4;
+      });
+    }
+    if (hasNegation(/\blfp\b/i)) {
+      availableCells.forEach((k) => {
+        if (CELL_LIBRARY[k].family === 'LFP') cellScores[k] -= 20;
+      });
+    }
+    if (hasPositive(/\bnmc\b/i)) {
+      availableCells.forEach((k) => {
+        if (CELL_LIBRARY[k].family === 'NMC') cellScores[k] += 4;
+      });
+    }
+    if (hasNegation(/\bnmc\b/i)) {
+      availableCells.forEach((k) => {
+        if (CELL_LIBRARY[k].family === 'NMC') cellScores[k] -= 20;
+      });
     }
 
+    // Intent-based cell hints when chemistry wasn't explicitly named
+    if (/\b(?:high\s*(?:c|power|discharge|current|punch)|burst|fast\s*charg(?:e|ing))\b/i.test(text)) {
+      cellScores['Molicel P42A'] += 2;
+      if (CELL_LIBRARY['A123 26650 LFP']) cellScores['A123 26650 LFP'] += 2;
+    }
+    if (/\b(?:long\s*(?:life|cycle)|high\s*cycle|durable|longevity|safe(?:ty)?|thermal\s*runaway)\b/i.test(text)) {
+      availableCells.forEach((k) => {
+        if (CELL_LIBRARY[k].family === 'LFP') cellScores[k] += 2;
+      });
+    }
+
+    let nextCellKey = currentSlot.cellChemistry;
+    const bestScoredCell = Object.entries(cellScores).sort((a, b) => b[1] - a[1])[0];
+    if (bestScoredCell && bestScoredCell[1] > 0) {
+      nextCellKey = bestScoredCell[0];
+    }
     const cellSpec = CELL_LIBRARY[nextCellKey] || CELL_LIBRARY['Samsung 35E'];
 
-    // 3. Match explicit S / P or nominal voltage (e.g., "48V", "14S 10P", "12s8p")
+    // 3. Topology (S / P), nominal voltage, or target Wh/kWh
     let nextSeries = currentSlot.series;
     let nextParallel = currentSlot.parallel;
 
-    const spMatch = text.match(/(\d+)\s*s\s*[x×-]?\s*(\d+)\s*p/i);
+    const spMatch = text.match(/\b(\d{1,2})\s*s\s*[x×\-/]?\s*(\d{1,2})\s*p\b/i);
     if (spMatch) {
-      nextSeries = Math.max(1, parseInt(spMatch[1], 10));
-      nextParallel = Math.max(1, parseInt(spMatch[2], 10));
+      nextSeries = Math.max(1, Math.min(60, parseInt(spMatch[1], 10)));
+      nextParallel = Math.max(1, Math.min(60, parseInt(spMatch[2], 10)));
     } else {
-      const sOnly = text.match(/\b(\d+)\s*s\b/i);
-      const pOnly = text.match(/\b(\d+)\s*p\b/i);
-      const voltMatch = text.match(/\b(\d+(?:\.\d+)?)\s*v\b(?!\s*\/)/i);
+      const sMatch = text.match(/\b(\d{1,2})\s*s(?:\s+series|\b)/i);
+      const pMatch = text.match(/\b(\d{1,2})\s*p(?:\s+parallel|\b)/i);
+      const vMatch = text.match(/\b(\d{1,3}(?:\.\d+)?)\s*v\b(?!\s*\/)/i);
 
-      if (voltMatch) {
-        const targetV = parseFloat(voltMatch[1]);
-        nextSeries = Math.max(1, Math.round(targetV / cellSpec.voltage));
-      } else if (sOnly) {
-        nextSeries = Math.max(1, parseInt(sOnly[1], 10));
+      if (vMatch) {
+        const targetV = parseFloat(vMatch[1]);
+        nextSeries = Math.max(1, Math.min(60, Math.round(targetV / cellSpec.voltage)));
+      } else if (sMatch) {
+        nextSeries = Math.max(1, Math.min(60, parseInt(sMatch[1], 10)));
       }
 
-      if (pOnly) {
-        nextParallel = Math.max(1, parseInt(pOnly[1], 10));
+      if (pMatch) {
+        nextParallel = Math.max(1, Math.min(60, parseInt(pMatch[1], 10)));
       }
     }
 
-    // 4. Match target energy (Wh or kWh) if no explicit P count was given
-    const whMatch = text.match(/\b(\d+(?:\.\d+)?)\s*(kwh|wh)\b/i);
-    if (whMatch && !/(\d+)\s*p\b/i.test(text)) {
-      const targetWh = whMatch[2].toLowerCase() === 'kwh'
-        ? parseFloat(whMatch[1]) * 1000
-        : parseFloat(whMatch[1]);
-      const neededP = Math.ceil(targetWh / Math.max(1, nextSeries * cellSpec.voltage * cellSpec.capacity));
-      nextParallel = Math.max(1, Math.min(40, neededP));
+    const energyMatch = text.match(/\b(\d+(?:\.\d+)?)\s*(kwh|wh)\b/i);
+    if (energyMatch && !spMatch && !/\b\d{1,2}\s*p\b/i.test(text)) {
+      const targetWh = energyMatch[2].toLowerCase() === 'kwh'
+        ? parseFloat(energyMatch[1]) * 1000
+        : parseFloat(energyMatch[1]);
+      const perSeriesWh = Math.max(1, nextSeries * cellSpec.voltage * cellSpec.capacity);
+      nextParallel = Math.max(1, Math.min(40, Math.ceil(targetWh / perSeriesWh)));
     }
 
-    // 5. Match cooling, busbars, spacing, and BMS from text
+    // 4. Cooling, busbars, spacing, and BMS
     let nextCooling = currentSlot.cooling;
-    if (/liquid|cold\s*plate|chiller/i.test(text)) nextCooling = 'Liquid Cooling Plate (Bottom)';
-    else if (/pcm|phase\s*change|paraffin/i.test(text)) nextCooling = 'Phase Change Material (PCM)';
-    else if (/active\s*air|fan|forced\s*air|airflow/i.test(text)) nextCooling = 'Active Air (Forced Fans)';
-    else if (/passive|natural\s*convection/i.test(text)) nextCooling = 'Passive (Natural Convection)';
+    if (hasPositive(/\b(?:liquid|cold\s*plate|chiller|water\s*cool)\b/i)) {
+      nextCooling = 'Liquid Cooling Plate (Bottom)';
+    } else if (hasPositive(/\b(?:pcm|phase\s*change|paraffin|latent)\b/i)) {
+      nextCooling = 'Phase Change Material (PCM)';
+    } else if (hasPositive(/\b(?:active\s*air|fan(?:s)?|forced\s*air|blower|airflow)\b/i)) {
+      nextCooling = 'Active Air (Forced Fans)';
+    } else if (hasPositive(/\b(?:passive|natural\s*convection|silent|no\s*fan)\b/i) || hasNegation(/\b(?:fan|active\s*cool|pump)\b/i)) {
+      nextCooling = 'Passive (Natural Convection)';
+    }
 
     let nextBusbar = currentSlot.busbars;
-    if (/heavy\s*copper|cu\s*busbar|2\.0\s*mm/i.test(text)) nextBusbar = 'Heavy Copper Busbars (Prismatic)';
-    else if (/laser.*al|aluminum|al\s*busbar/i.test(text)) nextBusbar = 'Laser-welded Aluminum';
-    else if (/copper.*nickel|cu.*ni|sandwich/i.test(text)) nextBusbar = 'Copper-Nickel Sandwich (0.2mm)';
-    else if (/nickel|ni\s*strip/i.test(text)) nextBusbar = 'Nickel Strips (0.15mm)';
+    if (/\b(?:heavy\s*copper|cu\s*busbar|copper\s*bar|2\.0\s*mm)\b/i.test(text)) {
+      nextBusbar = 'Heavy Copper Busbars (Prismatic)';
+    } else if (/\b(?:laser.*al(?:uminum)?|al(?:uminum)?\s*busbar|0\.8\s*mm)\b/i.test(text)) {
+      nextBusbar = 'Laser-welded Aluminum';
+    } else if (/\b(?:cu[\s-]*ni|copper[\s-]*nickel|sandwich|0\.2\s*mm)\b/i.test(text)) {
+      nextBusbar = 'Copper-Nickel Sandwich (0.2mm)';
+    } else if (/\b(?:nickel|ni\s*strip|0\.15\s*mm)\b/i.test(text)) {
+      nextBusbar = 'Nickel Strips (0.15mm)';
+    }
 
     let nextSpacing = currentSlot.spacing;
-    if (/5\s*mm/i.test(text)) nextSpacing = '5mm High-Airflow Matrix';
-    else if (/3\.5\s*mm|ais-?156/i.test(text)) {
+    if (/\b5\s*mm\b/i.test(text)) {
+      nextSpacing = '5mm High-Airflow Matrix';
+    } else if (/\b3\.5\s*mm\b/i.test(text) || /\bais-?156\b/i.test(text)) {
       nextSpacing = isScooterApp ? '3.5mm AIS-156 Thermal Gap' : '2mm Cylindrical Holders';
-    } else if (/2\s*mm/i.test(text)) nextSpacing = '2mm Cylindrical Holders';
-    else if (/1\.5\s*mm|compact/i.test(text)) nextSpacing = '1.5mm Compact Holders';
-    if (!isScooterApp && /ais-?156/i.test(nextSpacing)) nextSpacing = '2mm Cylindrical Holders';
+    } else if (/\b2\s*mm\b/i.test(text)) {
+      nextSpacing = '2mm Cylindrical Holders';
+    } else if (/\b(?:1\.5\s*mm|compact)\b/i.test(text)) {
+      nextSpacing = '1.5mm Compact Holders';
+    }
+    if (!isScooterApp && /ais-?156/i.test(nextSpacing)) {
+      nextSpacing = '2mm Cylindrical Holders';
+    }
 
     let nextBms = currentSlot.bmsTier;
-    if (/asil|automotive|dual\s*mcu|pyro/i.test(text)) nextBms = 'Automotive-Grade (ASIL-C, Dual MCU)';
-    else if (/can|active\s*balanc|advanced/i.test(text)) nextBms = 'Advanced (Active Balancing, CAN bus)';
-    else if (/standard|passive\s*balanc/i.test(text)) nextBms = 'Standard (Passive Balancing)';
+    if (/\b(?:asil|automotive|dual\s*mcu|pyro)\b/i.test(text)) {
+      nextBms = 'Automotive-Grade (ASIL-C, Dual MCU)';
+    } else if (/\b(?:can|active\s*balanc|advanced|telemetry)\b/i.test(text)) {
+      nextBms = 'Advanced (Active Balancing, CAN bus)';
+    } else if (/\b(?:standard|passive\s*balanc|basic\s*bms)\b/i.test(text)) {
+      nextBms = 'Standard (Passive Balancing)';
+    }
 
-    // 6. Match ambient temperature, C-rate, or cutoff voltage if written
+    // 5. Operating parameters (ambient °C, C-rate, cutoff V, daily swaps)
     const nextParams = { ...params };
-    const tempMatch = text.match(/(?:ambient|temp|at|in)?\s*(-?\d+(?:\.\d+)?)\s*°?\s*c\b/i);
+    const tempMatch = text.match(/(-?\d+(?:\.\d+)?)\s*°c\b/i);
     if (tempMatch) {
       nextParams.ambientTemp = Math.max(-10, Math.min(55, parseFloat(tempMatch[1])));
     }
-    const cRateMatch = text.match(/\b(\d+(?:\.\d+)?)\s*c\b(?!\s*rate\s*limit)/i);
+
+    const cRateMatch = text.match(/\b(\d+(?:\.\d+)?)\s*c(?:\s*(?:discharge|rate|load))?\b/i);
     if (cRateMatch) {
       nextParams.cRate = Math.max(0.2, Math.min(5.0, parseFloat(cRateMatch[1])));
     }
 
-    // 7. If a max mass is requested (e.g. "under 10 kg"), trim parallel count until within mass cap
-    const massMatch = text.match(/(?:under|below|<|max(?:imum)?|<=)\s*(\d+(?:\.\d+)?)\s*kg/i);
-    if (massMatch && !/(\d+)\s*p\b/i.test(text)) {
-      const maxMassTarget = parseFloat(massMatch[1]);
+    const swapMatch = text.match(/\b(\d+(?:\.\d+)?)\s*(?:swaps?|cycles?|flights?)\s*(?:\/|\s*per\s*)\s*day\b/i);
+    if (swapMatch) {
+      const usageCfg = APP_USAGE[nextApp] || APP_USAGE['Swappable 48V E-Scooter Module'];
+      setSwapsPerDay(Math.max(usageCfg.min, Math.min(usageCfg.max, parseFloat(swapMatch[1]))));
+    }
+
+    // 6. Mass cap handling (if user wrote "under X kg" / "< X kg" and didn't lock a specific P count)
+    const massCapMatch = text.match(/(?:under|below|less\s*than|<|<=|max(?:imum)?(?:\s*mass|\s*weight)?(?:\s*of)?)\s*(\d+(?:\.\d+)?)\s*kg\b/i);
+    if (massCapMatch && !spMatch && !/\b\d{1,2}\s*p\b/i.test(text)) {
+      const massCap = parseFloat(massCapMatch[1]);
       while (nextParallel > 1) {
-        const testEv = evaluatePack(
+        const probe = evaluatePack(
           {
             application: nextApp,
             cellChemistry: nextCellKey,
@@ -1174,8 +1260,18 @@ const [reqText, setReqText] = useState('');
           nextParams,
           evalOptions
         );
-        if (testEv.totalMassEst <= maxMassTarget) break;
+        if (probe.totalMassEst <= massCap) break;
         nextParallel -= 1;
+      }
+    }
+
+    // 7. Auto-upgrade cooling/busbar if user explicitly asks to "prevent overheating" / "run cool" without specifying cooling
+    const wantsCoolRun = /\b(?:don'?t\s*overheat|no\s*overheat|keep\s*cool|run\s*cool|low\s*temp(?:erature)?|thermal\s*margin)\b/i.test(text);
+    const hasExplicitCooling = /\b(?:passive|natural|active\s*air|fan|liquid|cold\s*plate|pcm|phase\s*change)\b/i.test(text);
+    if (wantsCoolRun && !hasExplicitCooling) {
+      nextCooling = nextParams.ambientTemp >= 40 ? 'Liquid Cooling Plate (Bottom)' : 'Active Air (Forced Fans)';
+      if (nextBusbar === 'Nickel Strips (0.15mm)') {
+        nextBusbar = 'Copper-Nickel Sandwich (0.2mm)';
       }
     }
 
@@ -1201,8 +1297,20 @@ const [reqText, setReqText] = useState('');
     setSimData([]);
 
     const finalEv = evaluatePack({ application: nextApp, designSelection, ...updatedDesign }, nextParams, evalOptions);
+    const tempLimit = Math.min(nextParams.bmsTempTrip, profile.maxTemp1CCelsius + 3);
+    const notes = [];
+    if (massCapMatch && finalEv.totalMassEst > parseFloat(massCapMatch[1])) {
+      notes.push(`mass still ${finalEv.totalMassEst.toFixed(2)} kg > ${parseFloat(massCapMatch[1])} kg at 1P`);
+    }
+    if (finalEv.steadyPeakTemp > tempLimit) {
+      notes.push(`peak temp ${finalEv.steadyPeakTemp.toFixed(1)}°C > ${tempLimit}°C limit`);
+    }
+    if (finalEv.cellCurrentA > cellSpec.maxContDischargeA) {
+      notes.push(`cell current ${finalEv.cellCurrentA.toFixed(1)}A > ${cellSpec.maxContDischargeA}A rating`);
+    }
+
     setAppliedSummary(
-      `Configured ${designSelection.split(' (')[0]} (${nextApp}) → ${nextSeries}S${nextParallel}P ${nextCellKey}, ${nextCooling.split(' (')[0]}, ${nextBms.split(' (')[0]} | ${finalEv.totalMassEst.toFixed(2)} kg, ${Math.round(finalEv.usableEnergyAt1CWh)} Wh, ${finalEv.steadyPeakTemp.toFixed(1)}°C @ ${nextParams.ambientTemp}°C.`
+      `Applied to ${designSelection.split(' (')[0]} (${nextApp}): ${nextSeries}S${nextParallel}P ${nextCellKey} · ${nextCooling.split(' (')[0]} · ${nextBusbar.split(' (')[0]} · ${nextBms.split(' (')[0]} | ${finalEv.totalMassEst.toFixed(2)} kg, ${Math.round(finalEv.usableEnergyAt1CWh)} Wh, ${finalEv.steadyPeakTemp.toFixed(1)}°C @ ${nextParams.ambientTemp}°C${notes.length ? ` — Watch: ${notes.join('; ')}` : ' — Within thermal & current limits'}.`
     );
   };
   // Active Application & Active Slot ('Baseline Starting Design' | 'Option A...' | 'Option B...')
