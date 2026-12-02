@@ -2834,11 +2834,7 @@ const t = i * dt;
                   </button>
                 </div>
 
-                {appliedSummary && (
-                  <p className="text-xs font-mono text-emerald-400 bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2">
-                    {appliedSummary}
-                  </p>
-                )}
+        
               </div>
 
         
