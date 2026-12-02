@@ -1037,7 +1037,315 @@ React.useEffect(() => {
   const contractSectionRef = React.useRef(null);
   const [swapsPerDay, setSwapsPerDay] = useState(2.5);
 const [reqText, setReqText] = useState('');
-  const [appliedSummary, setAppliedSummary] = useState('');
+  const [reqTargetSlot, setReqTargetSlot] = useState('current'); // 'current' | 'both_ab'
+  const [synthesisReport, setSynthesisReport] = useState(null);
+
+  const synthesizeAdvancedDesign = (inputText, targetMode = reqTargetSlot) => {
+    const raw = String(inputText || '').trim();
+    if (!raw) return;
+
+    const text = raw
+      .toLowerCase()
+      .replace(/\bvolts?\b/g, 'v')
+      .replace(/\bamp(?:s|ere(?:s)?|-?hour(?:s)?)\b/g, 'ah')
+      .replace(/\bkilo\s*watt[\s-]*hours?\b/g, 'kwh')
+      .replace(/\bwatt[\s-]*hours?\b/g, 'wh')
+      .replace(/\bdegrees?\s*(?:c|celsius)?\b/g, '°c')
+      .replace(/\bcelcius\b/g, '°c')
+      .replace(/\bkilos?\b/g, 'kg');
+
+    const baseSlot = allAppDesigns[application]?.[designSelection] || {
+      cellChemistry: 'Samsung 35E',
+      series: 14,
+      parallel: 8,
+      busbars: 'Nickel Strips (0.15mm)',
+      cooling: 'Passive (Natural Convection)',
+      spacing: '2mm Cylindrical Holders',
+      bmsTier: 'Standard (Passive Balancing)'
+    };
+
+    const isNegated = (pattern) => {
+      const match = text.match(pattern);
+      if (!match || match.index === undefined) return false;
+      const before = text.slice(Math.max(0, match.index - 24), match.index);
+      return /\b(?:no|not|without|avoid|skip|never|zero|exclude|ban)\b(?:\s+\w+){0,2}\s*$/i.test(before);
+    };
+
+    const isAffirmed = (pattern) => pattern.test(text) && !isNegated(pattern);
+
+    const parsedConstraints = [];
+    const autoChoices = [];
+    const tradeOffs = [];
+
+    // 1. Application profile
+    let nextApp = application;
+    if (/\b(?:scooter|e-?scooter|zomato|swiggy|ev\s*2w|two[\s-]*wheeler|moped|swap(?:pable)?|rider|commuter)\b/i.test(text)) {
+      nextApp = 'Swappable 48V E-Scooter Module';
+      parsedConstraints.push('Application: Swappable 48V E-Scooter Module');
+    } else if (/\b(?:icu|medical|hospital|cart|clinical|patient|healthcare)\b/i.test(text)) {
+      nextApp = '24V ICU Medical Cart Backup';
+      parsedConstraints.push('Application: 24V ICU Medical Cart Backup');
+    } else if (/\b(?:drone|uav|agri(?:cultural)?|spray(?:ing)?|flight|payload|quadcopter)\b/i.test(text)) {
+      nextApp = '22.2V Agricultural Drone Pack';
+      parsedConstraints.push('Application: 22.2V Agricultural Drone Pack');
+    } else if (/\b(?:microgrid|solar|bess|ess|grid|rack|stationary|inverter|storage)\b/i.test(text)) {
+      nextApp = '48V Microgrid Rack';
+      parsedConstraints.push('Application: 48V Microgrid Rack');
+    }
+
+    const profile = APPLICATION_PROFILES[nextApp] || APPLICATION_PROFILES['Swappable 48V E-Scooter Module'];
+    const usageCfg = APP_USAGE[nextApp] || APP_USAGE['Swappable 48V E-Scooter Module'];
+    const isScooterApp = /scooter/i.test(nextApp);
+
+    // 2. Operating conditions (ambient °C, C-rate, daily duty, AIS-156)
+    const nextParams = { ...params };
+    const tempMatch = text.match(/(-?\d+(?:\.\d+)?)\s*°c\b/i);
+    if (tempMatch) {
+      nextParams.ambientTemp = Math.max(-10, Math.min(55, parseFloat(tempMatch[1])));
+      parsedConstraints.push(`Ambient temp: ${nextParams.ambientTemp}°C`);
+    }
+
+    const cRateMatch = text.match(/\b(\d+(?:\.\d+)?)\s*c(?:\s*(?:discharge|rate|load|dchg))?\b/i);
+    if (cRateMatch) {
+      nextParams.cRate = Math.max(0.2, Math.min(5.0, parseFloat(cRateMatch[1])));
+      parsedConstraints.push(`Discharge rate: ${nextParams.cRate.toFixed(1)}C`);
+    }
+
+    let nextSwaps = swapsPerDay;
+    const swapMatch = text.match(/\b(\d+(?:\.\d+)?)\s*(?:swaps?|cycles?|flights?)\s*(?:\/|\s*per\s*)\s*day\b/i);
+    if (swapMatch) {
+      nextSwaps = Math.max(usageCfg.min, Math.min(usageCfg.max, parseFloat(swapMatch[1])));
+      parsedConstraints.push(`Duty rate: ${nextSwaps.toFixed(1)} ${usageCfg.perDayUnit}`);
+    } else if (/\b(?:delivery|zomato|swiggy|fleet|commercial|heavy\s*duty)\b/i.test(text)) {
+      nextSwaps = Math.min(usageCfg.max, Math.max(usageCfg.def, 3.5));
+      parsedConstraints.push(`High-duty fleet profile: ${nextSwaps.toFixed(1)} ${usageCfg.perDayUnit}`);
+    }
+
+    const enforceAis156 = isScooterApp || isAffirmed(/\bais-?156\b/i);
+    if (enforceAis156) {
+      parsedConstraints.push('Compliance: AIS-156 Rev 3 gap & CAN BMS');
+    }
+
+    // 3. Explicit numeric constraints (Voltage, S/P, Energy Wh/kWh, Mass kg, Peak Temp °C)
+    const spMatch = text.match(/\b(\d{1,2})\s*s\s*[x×\-/]?\s*(\d{1,2})\s*p\b/i);
+    const sMatch = text.match(/\b(\d{1,2})\s*s(?:\s+series|\b)/i);
+    const pMatch = text.match(/\b(\d{1,2})\s*p(?:\s+parallel|\b)/i);
+    const voltMatch = text.match(/\b(\d{1,3}(?:\.\d+)?)\s*v\b(?!\s*\/)/i);
+    const energyMatch = text.match(/\b(\d+(?:\.\d+)?)\s*(kwh|wh)\b/i);
+    const massCapMatch = text.match(/(?:under|below|less\s*than|<|<=|max(?:imum)?(?:\s*mass|\s*weight)?(?:\s*of)?)\s*(\d+(?:\.\d+)?)\s*kg\b/i);
+    const maxTempMatch = text.match(/(?:peak|cell|max(?:imum)?)\s*(?:temp(?:erature)?\s*)?(?:under|below|<|<=|at\s*most)\s*(\d+(?:\.\d+)?)\s*°c\b/i);
+
+    const targetVoltage = voltMatch ? parseFloat(voltMatch[1]) : null;
+    const targetWh = energyMatch
+      ? (energyMatch[2].toLowerCase() === 'kwh' ? parseFloat(energyMatch[1]) * 1000 : parseFloat(energyMatch[1]))
+      : null;
+    const maxMassKg = massCapMatch ? parseFloat(massCapMatch[1]) : null;
+    const maxPeakTempC = maxTempMatch ? parseFloat(maxTempMatch[1]) : Math.min(nextParams.bmsTempTrip, profile.maxTemp1CCelsius + 3);
+
+    if (targetVoltage) parsedConstraints.push(`Nominal voltage: ~${targetVoltage}V`);
+    if (spMatch) parsedConstraints.push(`Topology: ${spMatch[1]}S${spMatch[2]}P`);
+    else {
+      if (sMatch) parsedConstraints.push(`Series: ${sMatch[1]}S`);
+      if (pMatch) parsedConstraints.push(`Parallel: ${pMatch[1]}P`);
+    }
+    if (targetWh) parsedConstraints.push(`Target energy: ≥ ${Math.round(targetWh)} Wh`);
+    if (maxMassKg !== null) parsedConstraints.push(`Mass cap: ≤ ${maxMassKg} kg`);
+    if (maxTempMatch) parsedConstraints.push(`Peak temp cap: ≤ ${maxPeakTempC}°C`);
+
+    // 4. Objective weights
+    const weights = {
+      cost: isAffirmed(/\b(?:₹\s*\/\s*km|cost|cheap|lcos|economy|economical|budget|affordable)\b/i) ? 2.4 : 0.8,
+      life: isAffirmed(/\b(?:life|cycle|durable|longevity|long[\s-]*last(?:ing)?|aging|degradation|soh)\b/i) ? 2.2 : 0.7,
+      thermal: isAffirmed(/\b(?:cool|thermal|overheat|heat|hot|summer|margin|safe(?:ty)?)\b/i) ? 2.0 : 0.9,
+      mass: (maxMassKg !== null || isAffirmed(/\b(?:light|lightweight|weight|compact|portable)\b/i)) ? 1.8 : 0.7,
+      charge: isAffirmed(/\b(?:fast\s*charg(?:e|ing)|quick\s*charge|turnaround|rapid)\b/i) ? 1.8 : 0.5
+    };
+
+    // 5. Enumerate & score candidate designs through evaluatePack()
+    const cellKeys = Object.keys(CELL_LIBRARY);
+    const coolingKeys = Object.keys(COOLING_SPECS);
+    const busbarKeys = Object.keys(BUSBAR_SPECS);
+    const candidates = [];
+
+    cellKeys.forEach((chemKey) => {
+      const cSpec = CELL_LIBRARY[chemKey];
+      const cellRegexMap = {
+        'Samsung 35E': /\b(?:35e|18650|samsung)\b/i,
+        'Molicel P42A': /\b(?:molicel|p42a|21700)\b/i,
+        'A123 26650 LFP': /\b(?:a123|26650|anr26650)\b/i,
+        'EVE LF50K': /\b(?:lf50k|prismatic)\b/i,
+        'EVE C33 15Ah LFP': /\b(?:c33|15\s*ah)\b/i
+      };
+
+      const explicitCellMatch = cellRegexMap[chemKey] && isAffirmed(cellRegexMap[chemKey]);
+      const bannedCell =
+        (cellRegexMap[chemKey] && isNegated(cellRegexMap[chemKey])) ||
+        (cSpec.family === 'LFP' && isNegated(/\blfp\b/i)) ||
+        (cSpec.family === 'NMC' && isNegated(/\bnmc\b/i));
+
+      if (bannedCell && !explicitCellMatch) return;
+
+      const familyBonus =
+        (cSpec.family === 'LFP' && isAffirmed(/\blfp\b/i) ? -35 : 0) +
+        (cSpec.family === 'NMC' && isAffirmed(/\bnmc\b/i) ? -35 : 0) +
+        (explicitCellMatch ? -80 : 0);
+
+      let sVal = baseSlot.series;
+      if (spMatch) sVal = parseInt(spMatch[1], 10);
+      else if (targetVoltage) sVal = Math.max(1, Math.min(60, Math.round(targetVoltage / cSpec.voltage)));
+      else if (sMatch) sVal = parseInt(sMatch[1], 10);
+      else sVal = Math.max(4, Math.min(40, Math.round(((profile.vMinReq + profile.vMaxReq) / 2) / cSpec.voltage)));
+
+      const pMax = cSpec.capacity >= 25 ? 4 : 16;
+      const pCandidates = (spMatch || pMatch)
+        ? [spMatch ? parseInt(spMatch[2], 10) : parseInt(pMatch[1], 10)]
+        : Array.from({ length: pMax }, (_, idx) => idx + 1);
+
+      pCandidates.forEach((pVal) => {
+        if (targetWh && !spMatch && !pMatch) {
+          const whAtP = sVal * pVal * cSpec.voltage * cSpec.capacity;
+          if (whAtP < targetWh * 0.85 && pVal < pMax) return;
+        }
+
+        coolingKeys.forEach((coolKey) => {
+          const coolSpec = COOLING_SPECS[coolKey];
+          const coolRegexMap = {
+            'Passive (Natural Convection)': /\b(?:passive|natural\s*convection|silent|no\s*fan)\b/i,
+            'Active Air (Forced Fans)': /\b(?:active\s*air|fan(?:s)?|forced\s*air|blower|airflow)\b/i,
+            'Liquid Cooling Plate (Bottom)': /\b(?:liquid|cold\s*plate|chiller|water\s*cool)\b/i,
+            'Phase Change Material (PCM)': /\b(?:pcm|phase\s*change|paraffin|latent)\b/i
+          };
+          const coolBanned = coolRegexMap[coolKey] && isNegated(coolRegexMap[coolKey]);
+          const coolExplicit = coolRegexMap[coolKey] && isAffirmed(coolRegexMap[coolKey]);
+          if (coolBanned && !coolExplicit) return;
+
+          const requiredCellA = (nextParams.cRate * pVal * cSpec.capacity) / Math.max(1, pVal);
+          const busKey = busbarKeys.find((b) => BUSBAR_SPECS[b].ampLimitPerBranch >= requiredCellA * 1.1)
+            || (cSpec.capacity >= 25 ? 'Heavy Copper Busbars (Prismatic)' : 'Copper-Nickel Sandwich (0.2mm)');
+
+          const spacingKey = enforceAis156
+            ? '3.5mm AIS-156 Thermal Gap'
+            : (isAffirmed(/\b5\s*mm\b/i) ? '5mm High-Airflow Matrix' : '2mm Cylindrical Holders');
+
+          const bmsKey = enforceAis156
+            ? 'Advanced (Active Balancing, CAN bus)'
+            : (isAffirmed(/\b(?:asil|automotive|dual\s*mcu)\b/i)
+                ? 'Automotive-Grade (ASIL-C, Dual MCU)'
+                : isAffirmed(/\b(?:can|active\s*balanc|advanced)\b/i)
+                  ? 'Advanced (Active Balancing, CAN bus)'
+                  : 'Standard (Passive Balancing)');
+
+          const candDesign = {
+            application: nextApp,
+            cellChemistry: chemKey,
+            series: sVal,
+            parallel: pVal,
+            busbars: busKey,
+            cooling: coolKey,
+            spacing: spacingKey,
+            bmsTier: bmsKey
+          };
+
+          const ev = evaluatePack(candDesign, nextParams, evalOptions);
+          const appM = getAppMetrics(nextApp, ev, nextSwaps, money);
+
+          const hardViolations = [];
+          if (maxMassKg !== null && ev.totalMassEst > maxMassKg) {
+            hardViolations.push(`Mass ${ev.totalMassEst.toFixed(2)} kg > ${maxMassKg} kg`);
+          }
+          if (targetWh !== null && ev.usableEnergyAt1CWh < targetWh) {
+            hardViolations.push(`Usable energy ${Math.round(ev.usableEnergyAt1CWh)} Wh < ${Math.round(targetWh)} Wh`);
+          }
+          if (ev.steadyPeakTemp > maxPeakTempC) {
+            hardViolations.push(`Peak temp ${ev.steadyPeakTemp.toFixed(1)}°C > ${maxPeakTempC}°C`);
+          }
+          if (ev.cellCurrentA > cSpec.maxContDischargeA) {
+            hardViolations.push(`Cell current ${ev.cellCurrentA.toFixed(1)}A > ${cSpec.maxContDischargeA}A`);
+          }
+          if (enforceAis156 && (!ev.spacing.ais156Pass || !ev.bms.ais156Compliant)) {
+            hardViolations.push('AIS-156 spacing/BMS requirement unmet');
+          }
+
+          const penalty = hardViolations.length * 400
+            + (maxMassKg !== null ? Math.max(0, ev.totalMassEst - maxMassKg) * 60 : 0)
+            + (targetWh !== null ? Math.max(0, (targetWh - ev.usableEnergyAt1CWh) / 25) : 0)
+            + Math.max(0, ev.steadyPeakTemp - maxPeakTempC) * 20;
+
+          const objectiveScore =
+            penalty +
+            familyBonus +
+            (coolExplicit ? -30 : 0) +
+            (coolSpec.parasiticW > 0 && isNegated(/\b(?:fan|active|power\s*draw)\b/i) ? 25 : 0) +
+            weights.cost * (appM.costPerCycleUsd * 120 + ev.packCostPerKWh * 0.12) +
+            weights.life * ((4000 - ev.effectiveCycles) * 0.04) +
+            weights.thermal * (Math.max(0, ev.steadyPeakTemp - 35) * 1.4) +
+            weights.mass * (ev.totalMassEst * 5.0) +
+            weights.charge * (ev.chargeTimeMinutes * 0.35);
+
+          candidates.push({
+            design: candDesign,
+            ev,
+            appM,
+            hardViolations,
+            score: objectiveScore
+          });
+        });
+      });
+    });
+
+    candidates.sort((a, b) => a.score - b.score);
+    const primary = candidates[0];
+    if (!primary) return;
+
+    // Pick a distinct LFP / cost-or-longevity alternative for Option B when populating both slots
+    const lfpAlternatives = candidates.filter(
+      (c) => c.ev.cell.family === 'LFP' && c.design.cellChemistry !== primary.design.cellChemistry
+    );
+    const secondary = (lfpAlternatives[0] || candidates[1] || primary);
+
+    setApplication(nextApp);
+    setParams(nextParams);
+    setSwapsPerDay(nextSwaps);
+
+    setAllAppDesigns((prev) => {
+      const appMap = { ...(prev[nextApp] || {}) };
+      if (targetMode === 'both_ab') {
+        appMap['Option A (High Energy, Active Cooling)'] = { ...primary.design };
+        appMap['Option B (High Power, LFP Chemistry)'] = { ...secondary.design };
+      } else {
+        appMap[designSelection] = { ...primary.design };
+      }
+      return { ...prev, [nextApp]: appMap };
+    });
+
+    if (targetMode === 'both_ab') {
+      setDesignSelection('Option A (High Energy, Active Cooling)');
+    }
+    setSimData([]);
+
+    autoChoices.push(
+      `${primary.design.series}S${primary.design.parallel}P ${primary.design.cellChemistry}`,
+      `Cooling: ${primary.design.cooling.split(' (')[0]}`,
+      `Busbars: ${primary.design.busbars.split(' (')[0]}`,
+      `BMS: ${primary.design.bmsTier.split(' (')[0]}`
+    );
+
+    if (primary.hardViolations.length > 0) {
+      tradeOffs.push(...primary.hardViolations);
+    }
+    if (targetMode === 'both_ab' && secondary !== primary) {
+      tradeOffs.push(
+        `Option B alternative: ${secondary.design.series}S${secondary.design.parallel}P ${secondary.design.cellChemistry} (${secondary.ev.totalMassEst.toFixed(2)} kg, ${secondary.ev.effectiveCycles.toLocaleString()} cyc, ${secondary.appM.unitCost.value})`
+      );
+    }
+
+    setSynthesisReport({
+      headline: `${primary.design.series}S${primary.design.parallel}P ${primary.design.cellChemistry} — ${primary.ev.totalMassEst.toFixed(2)} kg · ${Math.round(primary.ev.usableEnergyAt1CWh)} Wh · ${primary.ev.steadyPeakTemp.toFixed(1)}°C @ ${nextParams.ambientTemp}°C · ${primary.appM.unitCost.value}`,
+      parsedConstraints,
+      autoChoices,
+      tradeOffs
+    });
+  };
 const applyRequirementsText = (inputText) => {
     const raw = String(inputText || '').trim();
     if (!raw) return;
@@ -2390,6 +2698,108 @@ const t = i * dt;
                   </button>
                 </div>
               )}
+              {/* ADVANCED REQUIREMENT-TO-DESIGN SYNTHESIZER */}
+              <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-sm space-y-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="text-[11px] uppercase tracking-widest text-cyan-400 font-semibold">
+                      Requirement-to-Pack Synthesizer
+                    </p>
+                    <p className="text-xs text-slate-400 mt-0.5">
+                      Write constraints, priorities, or exclusions—solves and configures your live pack from physics.
+                    </p>
+                  </div>
+
+                  <div className="flex items-center bg-slate-950 p-1 rounded-lg border border-slate-800 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => setReqTargetSlot('current')}
+                      className={`px-2.5 py-1 rounded font-semibold transition ${
+                        reqTargetSlot === 'current' ? 'bg-cyan-600 text-slate-950' : 'text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      Current Slot
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setReqTargetSlot('both_ab')}
+                      className={`px-2.5 py-1 rounded font-semibold transition ${
+                        reqTargetSlot === 'both_ab' ? 'bg-emerald-600 text-slate-950' : 'text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      Populate A &amp; B
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex flex-col sm:flex-row gap-2.5">
+                  <textarea
+                    rows={2}
+                    value={reqText}
+                    onChange={(e) => setReqText(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        synthesizeAdvancedDesign(reqText, reqTargetSlot);
+                      }
+                    }}
+                    placeholder="e.g., 48V scooter pack, 1.8 kWh, under 11.5 kg, 44°C ambient, no LFP, no active fans, lowest ₹/km..."
+                    className="flex-1 px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-slate-100 placeholder-slate-500 focus:ring-2 focus:ring-cyan-500 outline-none resize-y"
+                  />
+                  <div className="flex sm:flex-col gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => synthesizeAdvancedDesign(reqText, reqTargetSlot)}
+                      className="px-4 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-bold text-xs transition"
+                    >
+                      Synthesize
+                    </button>
+                    {reqText && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setReqText('');
+                          setSynthesisReport(null);
+                        }}
+                        className="px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 font-semibold text-xs transition"
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {synthesisReport && (
+                  <div className="bg-slate-950 border border-slate-800 rounded-lg p-3.5 space-y-2 text-xs">
+                    <p className="font-mono font-semibold text-emerald-400">{synthesisReport.headline}</p>
+
+                    {synthesisReport.parsedConstraints.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5">
+                        {synthesisReport.parsedConstraints.map((item) => (
+                          <span
+                            key={item}
+                            className="px-2 py-0.5 rounded bg-cyan-950/70 border border-cyan-800/60 text-cyan-300 font-mono text-[11px]"
+                          >
+                            {item}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
+                    <p className="text-slate-300">
+                      <span className="text-slate-500 font-semibold">Selected hardware: </span>
+                      {synthesisReport.autoChoices.join(' · ')}
+                    </p>
+
+                    {synthesisReport.tradeOffs.length > 0 && (
+                      <p className="text-amber-300">
+                        <span className="font-semibold">Trade-offs &amp; notes: </span>
+                        {synthesisReport.tradeOffs.join(' | ')}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
               {/* REQUIREMENT-DRIVEN PACK CONFIGURATOR */}
               <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-sm space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
