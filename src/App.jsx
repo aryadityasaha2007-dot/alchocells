@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+simport React, { useState, useMemo } from 'react';
 import {
   Settings, BarChart2, Activity, FileText, Download,
   Cpu, Battery, ShieldCheck, CheckCircle2, Zap, PlayCircle, DollarSign, IndianRupee,
