@@ -1346,6 +1346,77 @@ const [reqText, setReqText] = useState('');
       tradeOffs
     });
   };
+  const [geminiApiKey, setGeminiApiKey] = useState('');
+  const [isSynthesizing, setIsSynthesizing] = useState(false);
+
+  const parseBriefWithGemini = async (rawPrompt, apiKey) => {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
+
+    const systemPrompt = [
+      'You extract battery pack design requirements into JSON.',
+      `Allowed applications: ${JSON.stringify(Object.keys(APPLICATION_PROFILES))}`,
+      `Allowed cellChemistry: ${JSON.stringify(Object.keys(CELL_LIBRARY))}`,
+      `Allowed cooling: ${JSON.stringify(Object.keys(COOLING_SPECS))}`,
+      `Allowed busbars: ${JSON.stringify(Object.keys(BUSBAR_SPECS))}`,
+      `Allowed spacing: ${JSON.stringify(Object.keys(SPACING_SPECS))}`,
+      `Allowed bmsTier: ${JSON.stringify(Object.keys(BMS_SPECS))}`,
+      'Return ONLY valid JSON with optional keys: application, cellChemistry, series, parallel, targetWh, maxMassKg, ambientTemp, cRate, swapsPerDay, cooling, busbars, spacing, bmsTier, priority.'
+    ].join('\n');
+
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: `${systemPrompt}\n\nRequirement: ${rawPrompt}` }] }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          temperature: 0.1
+        }
+      })
+    });
+
+    if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
+    const data = await res.json();
+    const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!rawJson) throw new Error('Empty Gemini response');
+    return JSON.parse(rawJson);
+  };
+
+  const handleSynthesizeClick = async () => {
+    const trimmed = String(reqText || '').trim();
+    if (!trimmed) return;
+
+    if (!geminiApiKey.trim()) {
+      synthesizeAdvancedDesign(trimmed, reqTargetSlot);
+      return;
+    }
+
+    setIsSynthesizing(true);
+    try {
+      const parsed = await parseBriefWithGemini(trimmed, geminiApiKey);
+      const translatedParts = [trimmed];
+      if (parsed.application) translatedParts.push(`application ${parsed.application}`);
+      if (parsed.cellChemistry) translatedParts.push(`cell ${parsed.cellChemistry}`);
+      if (parsed.series) translatedParts.push(`${parsed.series}S`);
+      if (parsed.parallel) translatedParts.push(`${parsed.parallel}P`);
+      if (parsed.targetWh) translatedParts.push(`${parsed.targetWh} Wh`);
+      if (parsed.maxMassKg) translatedParts.push(`under ${parsed.maxMassKg} kg`);
+      if (typeof parsed.ambientTemp === 'number') translatedParts.push(`${parsed.ambientTemp}°C`);
+      if (typeof parsed.cRate === 'number') translatedParts.push(`${parsed.cRate}C`);
+      if (typeof parsed.swapsPerDay === 'number') translatedParts.push(`${parsed.swapsPerDay} swaps/day`);
+      if (parsed.cooling) translatedParts.push(parsed.cooling);
+      if (parsed.busbars) translatedParts.push(parsed.busbars);
+      if (parsed.spacing) translatedParts.push(parsed.spacing);
+      if (parsed.bmsTier) translatedParts.push(parsed.bmsTier);
+      if (parsed.priority) translatedParts.push(`priority ${parsed.priority}`);
+
+      synthesizeAdvancedDesign(translatedParts.join(', '), reqTargetSlot);
+    } catch {
+      synthesizeAdvancedDesign(trimmed, reqTargetSlot);
+    } finally {
+      setIsSynthesizing(false);
+    }
+  };
 const applyRequirementsText = (inputText) => {
     const raw = String(inputText || '').trim();
     if (!raw) return;
