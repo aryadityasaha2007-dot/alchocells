@@ -1152,9 +1152,9 @@ const hasDomainSignal =
     const maxTempMatch = text.match(/(?:peak|cell|max(?:imum)?)\s*(?:temp(?:erature)?\s*)?(?:under|below|<|<=|at\s*most)\s*(\d+(?:\.\d+)?)\s*°c\b/i);
 
     const targetVoltage = voltMatch ? parseFloat(voltMatch[1]) : null;
-    const targetWh = energyMatch
+  const targetWh = energyMatch
       ? (energyMatch[2].toLowerCase() === 'kwh' ? parseFloat(energyMatch[1]) * 1000 : parseFloat(energyMatch[1]))
-      : null;
+      : profile.usableEnergyMinWh;
     const maxMassKg = massCapMatch ? parseFloat(massCapMatch[1]) : null;
     const maxPeakTempC = maxTempMatch ? parseFloat(maxTempMatch[1]) : Math.min(nextParams.bmsTempTrip, profile.maxTemp1CCelsius + 3);
 
@@ -1354,7 +1354,12 @@ const hasDomainSignal =
         `Option B alternative: ${secondary.design.series}S${secondary.design.parallel}P ${secondary.design.cellChemistry} (${secondary.ev.totalMassEst.toFixed(2)} kg, ${secondary.ev.effectiveCycles.toLocaleString()} cyc, ${secondary.appM.unitCost.value})`
       );
     }
-
+setSynthesisReport({
+      headline: `${primary.design.series}S${primary.design.parallel}P ${primary.design.cellChemistry} — ${primary.ev.totalMassEst.toFixed(2)} kg · ${Math.round(primary.ev.usableEnergyAt1CWh)} Wh · ${primary.ev.steadyPeakTemp.toFixed(1)}°C @ ${nextParams.ambientTemp}°C · ${primary.appM.unitCost.value}`,
+      parsedConstraints,
+      autoChoices,
+      tradeOffs
+    });
  
   };
   const [geminiApiKey, setGeminiApiKey] = useState('');
