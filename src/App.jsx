@@ -1054,6 +1054,20 @@ const [reqText, setReqText] = useState('');
       .replace(/\bcelcius\b/g, '°c')
       .replace(/\bkilos?\b/g, 'kg');
 
+    const hasDomainSignal =
+    /\b(?:\d+(?:\.\d+)?\s*(?:v|ah|kwh|wh|kg|c|°c|mm|swaps?|cycles?)|\d+s\d*p?|\d+p)\b/i.test(text) ||
+    /\b(?:scooter|2w|3w|three[\s-]?wheeler|rickshaw|auto|ev|car|sedan|suv|microgrid|bess|storage|solar|rack|drone|uav|lfp|nmc|molicel|p42a|eve|lf50k|a123|26650|21700|prismatic|cylindrical|cheap|cheaper|cost|budget|petrol|light|lightweight|mass|weight|hot|heat|summer|ambient|thermal|cooling|passive|air|liquid|cold\s*plate|busbar|copper|nickel|bms|can|ais[\s-]?156|swap|life|cycle|range|energy|power|fast\s*charge)\b/i.test(text);
+
+  if (!hasDomainSignal) {
+    setSynthesisReport({
+      headline: 'Unrecognized input — no battery or vehicle constraints detected.',
+      chips: ['Input check'],
+      hardware: 'No changes applied to active pack',
+      tradeOffs: 'Try specifying an application, voltage/energy, cell chemistry, mass cap, or cost goal (e.g., "48V scooter under 13.5 kg with LFP cheaper than petrol").'
+    });
+    return;
+  }
+
     const baseSlot = allAppDesigns[application]?.[designSelection] || {
       cellChemistry: 'Samsung 35E',
       series: 14,
