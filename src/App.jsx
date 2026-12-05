@@ -2559,7 +2559,7 @@ const t = i * dt;
       if (currentTemp >= currentParams.bmsTempTrip) {
         break;
       }
-
+    }
     setSimData(data);
     setTimeout(() => setIsSimulating(false), 180);
   };
