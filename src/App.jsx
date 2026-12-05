@@ -2473,9 +2473,10 @@ const rIntVal = cell?.irDcMohm ?? cell?.irAcMohm ?? ev?.cell?.irDcMohm ?? ev?.ce
     const tau = activeEval.tauSec;
     const mode = currentParams.simMode || 'constant';
 
+   const maxSimMinutes = 150;
     const totalTimeSec = mode === 'charge'
       ? (activeEval.chargeTimeMinutes * 60)
-      : (3600 / cRateActive);
+      : (maxSimMinutes * 60);
 
     const steps = 60;
     const dt = totalTimeSec / steps;
@@ -2555,11 +2556,9 @@ const t = i * dt;
         : Math.max(0, currentSoc - dSoc);
 
       // Stop on BMS voltage cutoff, thermal trip, or the usable-energy window (Legacy mode uses the full pack)
-      const socFloor = modelMode === 'legacy' ? 0 : (1 - activeEval.bms.dodWindow) * 100;
-      if ((mode !== 'charge' && V_load <= V_min_pack) || currentTemp >= currentParams.bmsTempTrip || (mode !== 'charge' && currentSoc <= socFloor)) {
+      if (currentTemp >= currentParams.bmsTempTrip) {
         break;
       }
-    }
 
     setSimData(data);
     setTimeout(() => setIsSimulating(false), 180);
