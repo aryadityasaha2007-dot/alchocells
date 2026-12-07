@@ -2624,16 +2624,17 @@ const t = i * dt;
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-300 font-sans flex flex-col">
-      {/* TOP BAR */}
-      <header className="bg-slate-900 border-b border-slate-800 text-white px-6 py-3.5 flex flex-wrap justify-between items-center gap-3 shrink-0">
-        <div className="flex items-center space-x-3">
-          <Activity className="text-cyan-400 w-6 h-6" />
+ {/* TOP BAR */}
+      <header className="bg-slate-900 border-b border-slate-800 text-white px-6 py-4 flex flex-wrap justify-between items-center gap-3 shrink-0">
+        <div className="flex items-center space-x-3.5">
+          <Activity className="text-cyan-400 w-8 h-8 shrink-0" />
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold tracking-wide">AlchoCells <span className="font-light text-cyan-500"></span></h1>
-          
+              <h1 className="text-2xl sm:text-[26px] font-bold tracking-tight leading-none">
+                AlchoCells
+              </h1>
             </div>
-            <p className="text-[11px] text-slate-400">Simulate First. Build Next.</p>
+            <p className="text-xs text-slate-400 mt-1">Simulate First. Build Next.</p>
           </div>
         </div>
 
