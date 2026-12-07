@@ -2910,47 +2910,124 @@ const t = i * dt;
                 </div>
               </div>
 
-              {/* KPI STRIP */}
-              <div className="bg-slate-900 rounded-xl border border-slate-800 shadow-sm grid grid-cols-2 md:grid-cols-5 divide-x divide-slate-800">
-                {[
+         {/* KPI STRIP */}
+              {(() => {
+                const tempLimit = Math.min(params.bmsTempTrip, appProfile.maxTemp1CCelsius + 3);
+                const kpis = [
                   {
+                    key: 'energy',
                     label: 'Usable energy',
                     value: `${Math.round(usableEnergyAt1CWh).toLocaleString()} Wh`,
                     sub: `Target ≥ ${appProfile.usableEnergyMinWh.toLocaleString()} Wh`,
-                    bad: usableEnergyAt1CWh < appProfile.usableEnergyMinWh
+                    status: usableEnergyAt1CWh >= appProfile.usableEnergyMinWh ? 'pass' : 'fail',
+                    icon: (
+                      <svg className="w-8 h-8 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
+                      </svg>
+                    )
                   },
                   {
+                    key: 'temp',
                     label: 'Peak temperature',
                     value: `${steadyPeakTemp.toFixed(1)} °C`,
-                    sub: `Limit ≤ ${Math.min(params.bmsTempTrip, appProfile.maxTemp1CCelsius + 3)} °C`,
-                    bad: steadyPeakTemp > Math.min(params.bmsTempTrip, appProfile.maxTemp1CCelsius + 3)
+                    sub: `Limit ≤ ${tempLimit} °C`,
+                    status: steadyPeakTemp <= tempLimit ? 'pass' : 'fail',
+                    icon: (
+                      <svg className="w-8 h-8 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M14 14.76V5a2 2 0 10-4 0v9.76a4 4 0 104 0z" />
+                        <path d="M12 10v7" />
+                        <circle cx="12" cy="17.5" r="2" fill="currentColor" />
+                      </svg>
+                    )
                   },
                   {
+                    key: 'mass',
                     label: 'Mass',
                     value: `${totalMassEst.toFixed(2)} kg`,
                     sub: `Limit ≤ ${appProfile.maxMassKg} kg`,
-                    bad: totalMassEst > appProfile.maxMassKg
+                    status: totalMassEst <= appProfile.maxMassKg ? 'pass' : 'fail',
+                    icon: (
+                      <svg className="w-8 h-8 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 3a3 3 0 00-2.83 2H7.5a1.5 1.5 0 00-1.47 1.21l-1.8 11A1.5 1.5 0 005.7 19h12.6a1.5 1.5 0 001.47-1.79l-1.8-11A1.5 1.5 0 0016.5 5h-1.67A3 3 0 0012 3zm0 1.8a1.2 1.2 0 011.13.8h-2.26A1.2 1.2 0 0112 4.8z" />
+                      </svg>
+                    )
                   },
                   {
+                    key: 'time',
                     label: 'Charge time',
                     value: `${chargeTimeMinutes} min`,
                     sub: `Limit ≤ ${appProfile.maxChargeTimeMin} min`,
-                    bad: chargeTimeMinutes > appProfile.maxChargeTimeMin
+                    status: chargeTimeMinutes <= appProfile.maxChargeTimeMin ? 'pass' : 'fail',
+                    icon: (
+                      <svg className="w-8 h-8 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                        <circle cx="12" cy="12" r="9" />
+                        <polyline points="12 7 12 12 15 14" />
+                      </svg>
+                    )
                   },
                   {
+                    key: 'cost',
                     label: 'Pack cost',
                     value: money(totalCostEst),
                     sub: `${money(packCostPerKWh)} / kWh`,
-                    bad: false
+                    status: 'neutral',
+                    icon: (
+                      <svg className="w-8 h-8 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M6 5h12" />
+                        <path d="M6 9.5h12" />
+                        <path d="M6 5c4.5 0 7 2 7 4.5S10.5 14 6 14l8.5 6" />
+                      </svg>
+                    )
                   }
-                ].map(k => (
-                  <div key={k.label} className="p-5">
-                    <p className="text-xs text-slate-500">{k.label}</p>
-                    <p className="text-2xl font-bold text-slate-100 mt-1">{k.value}</p>
-                    <p className={`text-xs mt-1 ${k.bad ? 'text-rose-400' : 'text-slate-500'}`}>{k.sub}</p>
+                ];
+
+                const themeMap = {
+                  pass: {
+                    card: 'bg-[#dcfce7] border-[#86efac]',
+                    icon: 'text-[#16a34a]',
+                    label: 'text-[#166534]',
+                    value: 'text-[#052e16]',
+                    sub: 'text-[#15803d]'
+                  },
+                  fail: {
+                    card: 'bg-[#f6e1dc] border-[#d29c91]',
+                    icon: 'text-[#b8513c]',
+                    label: 'text-[#9c3c2a]',
+                    value: 'text-[#822b1b]',
+                    sub: 'text-[#b8513c]'
+                  },
+                  neutral: {
+                    card: 'bg-[#f6e6fa] border-[#e7cef0]',
+                    icon: 'text-[#28467a]',
+                    label: 'text-[#334155]',
+                    value: 'text-[#0f2537]',
+                    sub: 'text-[#475569]'
+                  }
+                };
+
+                return (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 w-full">
+                    {kpis.map((k) => {
+                      const t = themeMap[k.status];
+                      return (
+                        <div
+                          key={k.key}
+                          className={`flex items-center gap-4 px-5 py-4 rounded-xl border transition-all duration-200 ${t.card}`}
+                        >
+                          <div className={t.icon}>{k.icon}</div>
+                          <div className="flex flex-col gap-0.5 min-w-0">
+                            <span className={`text-xs font-medium ${t.label}`}>{k.label}</span>
+                            <span className={`text-2xl font-bold tracking-tight leading-tight ${t.value}`}>
+                              {k.value}
+                            </span>
+                            <span className={`text-xs font-semibold ${t.sub}`}>{k.sub}</span>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
-                ))}
-              </div>
+                );
+              })()}
 
               {/* CONFIGURATION + PACK LAYOUT */}
               <div className="grid grid-cols-1 lg:grid-cols-[1.25fr_1fr] gap-6">
