@@ -3033,9 +3033,13 @@ const t = i * dt;
        {/* CONFIGURATION + PACK LAYOUT */}
               <div className="grid grid-cols-1 lg:grid-cols-[1.25fr_1fr] gap-6">
 
-                {/* Configuration card */}
+          {/* Configuration card */}
                 <div className="bg-slate-900 rounded-xl border border-slate-800 shadow-sm p-6 space-y-5">
-                  <p className="text-xs uppercase tracking-widest text-slate-400 font-bold">Configuration</p>
+                  <div className="flex items-center gap-2">
+                    <Sliders className="w-4 h-4 text-cyan-400 shrink-0" />
+                    <p className="text-xs uppercase tracking-widest text-slate-400 font-bold">Configuration</p>
+                  </div>
+
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label htmlFor="select-application" className="block text-xs font-medium text-slate-400 mb-1.5">Target application</label>
@@ -3076,7 +3080,11 @@ const t = i * dt;
                   </div>
 
                   <div className="border-t border-slate-800 pt-5 space-y-4">
-                    <p className="text-xs uppercase tracking-widest text-slate-400 font-bold">Subsystems</p>
+                    <div className="flex items-center gap-2">
+                      <Layers className="w-4 h-4 text-cyan-400 shrink-0" />
+                      <p className="text-xs uppercase tracking-widest text-slate-400 font-bold">Subsystems</p>
+                    </div>
+
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
                         <label htmlFor="select-busbars" className="block text-xs font-medium text-slate-400 mb-1.5">Busbars</label>
@@ -3126,19 +3134,30 @@ const t = i * dt;
                     </div>
                   </div>
 
-                  {/* Derived thermal & economic strip */}
+                  {/* Derived thermal & economic strip with theme-matched icons */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-5 border-t border-slate-800">
-                    <div className="p-3.5 bg-slate-950 border border-slate-800 rounded-lg">
-                      <span className="text-xs text-slate-400 block mb-1">Derived thermal R_th & τ:</span>
-                      <span className="text-sm font-mono text-cyan-400 font-bold">{rTh.toFixed(2)} K/W · τ = {Math.round(tauSec)} s</span>
+                    <div className="p-3.5 bg-slate-950 border border-slate-800 rounded-lg flex items-start gap-3">
+                      <Zap className="w-5 h-5 text-cyan-400 shrink-0 mt-0.5" />
+                      <div className="min-w-0">
+                        <span className="text-xs text-slate-400 block mb-1">Derived thermal R_th & τ:</span>
+                        <span className="text-sm font-mono text-cyan-400 font-bold">{rTh.toFixed(2)} K/W · τ = {Math.round(tauSec)} s</span>
+                      </div>
                     </div>
-                    <div className="p-3.5 bg-slate-950 border border-slate-800 rounded-lg">
-                      <span className="text-xs text-slate-400 block mb-1">CapEx / throughput:</span>
-                      <span className="text-sm font-mono text-emerald-400 font-bold">{money(lcos, 3, 2)}/kWh (Full LCOS: {money(fullLcosPerKWh, 2)})</span>
+
+                    <div className="p-3.5 bg-slate-950 border border-slate-800 rounded-lg flex items-start gap-3">
+                      <Activity className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+                      <div className="min-w-0">
+                        <span className="text-xs text-slate-400 block mb-1">CapEx / throughput:</span>
+                        <span className="text-sm font-mono text-emerald-400 font-bold">{money(lcos, 3, 2)}/kWh (Full LCOS: {money(fullLcosPerKWh, 2)})</span>
+                      </div>
                     </div>
-                    <div className="p-3.5 bg-slate-950 border border-slate-800 rounded-lg">
-                      <span className="text-xs text-slate-400 block mb-1">CC-CV charge (10–90%):</span>
-                      <span className="text-sm font-mono text-slate-200 font-bold">{chargeTimeMinutes} mins (≤{cell.maxChargeA}A/cell)</span>
+
+                    <div className="p-3.5 bg-slate-950 border border-slate-800 rounded-lg flex items-start gap-3">
+                      <Battery className="w-5 h-5 text-cyan-400 shrink-0 mt-0.5" />
+                      <div className="min-w-0">
+                        <span className="text-xs text-slate-400 block mb-1">CC-CV charge (10–90%):</span>
+                        <span className="text-sm font-mono text-slate-200 font-bold">{chargeTimeMinutes} mins (≤{cell.maxChargeA}A/cell)</span>
+                      </div>
                     </div>
                   </div>
                 </div>
