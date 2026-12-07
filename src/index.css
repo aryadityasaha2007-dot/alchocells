@@ -319,69 +319,75 @@ button:active {
 
 /* ================= LIGHT THEME ================= */
 
-/* ================= LIGHT THEME (BOTANICAL OLIVE PALETTE) =================
-   #F4F2DF (Parchment) | #C5DCA3 (Pistachio)
-   #8FA282 (Olive Sage) | #7F8E6B (Deep Moss)
-   ========================================================================== */
+/* ================= LIGHT THEME (BOTANICAL — LIGHT CARDS, OLIVE ACCENTS) =================
+   Canvas #F4F2DF | Cards #FAF9EE / #C5DCA3 | Recessed #E6ECCF | Accents #8FA282 / #7F8E6B
+   ========================================================================================= */
 
 html.light {
   color-scheme: light;
   --bot-cream: #F4F2DF;
+  --bot-card: #FAF9EE;
   --bot-pistachio: #C5DCA3;
+  --bot-pistachio-soft: #E5EED2;
   --bot-olive-sage: #8FA282;
   --bot-moss: #7F8E6B;
-  --bot-moss-hover: #6E7D5B;
-  --bot-pistachio-tint: #DCEBC6;
-  --bot-cream-tint: #F9F8EE;
-  --bot-ink-dark: #192218;
-  --bot-ink-mid: #32402E;
-  --bot-ink-muted: #4C5C47;
-  --bot-border: #99AC8C;
-  --bot-border-strong: #7F8E6B;
+  --bot-moss-dark: #5A6849;
+  --bot-ink-dark: #1B2419;
+  --bot-ink-mid: #384634;
+  --bot-ink-muted: #586853;
+  --bot-border: #C4D0B5;
+  --bot-border-strong: #8FA282;
   --bot-alert-bg: #F6E4DF;
   --bot-alert-border: #C47B6B;
   --bot-alert-ink: #7D2B1D;
 }
 
-/* 1. Main canvas -> Warm Parchment Cream (#F4F2DF) */
+/* 1. Outer page background -> Warm Parchment (#F4F2DF) */
 html.light body,
-html.light .min-h-screen,
-html.light .bg-slate-950,
-html.light .bg-slate-950\/60,
-html.light .bg-slate-950\/50,
-html.light .bg-slate-950\/80 {
+html.light .min-h-screen {
   background: var(--bot-cream) !important;
   background-color: var(--bot-cream) !important;
   color: var(--bot-ink-dark) !important;
 }
 
-/* 2. Cards, header, tab bar & panels -> Muted Olive Sage (#8FA282) + High-Contrast Text */
+/* 2. Cards, top header & tab bar -> Light Botanical Ivory (#FAF9EE) */
 html.light header.bg-slate-900,
 html.light [role="tablist"],
 html.light .bg-slate-900,
-html.light .bg-slate-900\/90,
+html.light .bg-slate-900\/90 {
+  background: var(--bot-card) !important;
+  background-color: var(--bot-card) !important;
+  color: var(--bot-ink-dark) !important;
+  border-color: var(--bot-border) !important;
+}
+
+/* 3. Inner boxes & pack grid wells -> Soft Pistachio Tint (#E5EED2) */
+html.light .bg-slate-950,
+html.light .bg-slate-950\/60,
+html.light .bg-slate-950\/50,
+html.light .bg-slate-950\/80,
 html.light .bg-slate-800,
 html.light .bg-slate-800\/50,
 html.light .bg-slate-700 {
-  background: var(--bot-olive-sage) !important;
-  background-color: var(--bot-olive-sage) !important;
+  background: var(--bot-pistachio-soft) !important;
+  background-color: var(--bot-pistachio-soft) !important;
   color: var(--bot-ink-dark) !important;
-  border-color: var(--bot-border-strong) !important;
+  border-color: var(--bot-border) !important;
 }
 
 html.light .bg-slate-900.rounded-md {
-  box-shadow: 0 4px 16px rgba(25, 34, 24, 0.10);
-  border: 1px solid var(--bot-border-strong);
+  box-shadow: 0 3px 14px rgba(27, 36, 25, 0.06);
+  border: 1px solid var(--bot-border);
 }
 
-/* 3. Inputs & dropdowns -> Warm Parchment Cream (#F4F2DF) with strong border & dark ink */
+/* 4. Inputs & dropdowns -> Crisp Parchment with Olive Sage border */
 html.light select,
 html.light input[type="number"],
 html.light input[type="text"],
 html.light input[type="email"],
 html.light textarea {
-  background-color: var(--bot-cream-tint) !important;
-  border: 1.5px solid var(--bot-border-strong) !important;
+  background-color: var(--bot-cream) !important;
+  border: 1.5px solid var(--bot-olive-sage) !important;
   color: var(--bot-ink-dark) !important;
   border-radius: 10px !important;
 }
@@ -390,27 +396,27 @@ html.light select:focus,
 html.light input:focus,
 html.light textarea:focus {
   outline: none;
-  border-color: var(--bot-ink-dark) !important;
-  box-shadow: 0 0 0 3px rgba(197, 220, 163, 0.85);
+  border-color: var(--bot-moss-dark) !important;
+  box-shadow: 0 0 0 3px rgba(197, 220, 163, 0.75);
 }
 
-/* 4. Primary buttons & active pills -> Deep Moss Olive (#7F8E6B) with crisp cream text */
+/* 5. Primary buttons & active pills -> Deep Moss (#7F8E6B) + Olive Sage (#8FA282) */
 html.light .bg-cyan-600,
 html.light .bg-cyan-500,
 html.light .bg-emerald-600 {
   background: var(--bot-moss) !important;
   background-color: var(--bot-moss) !important;
-  color: var(--bot-cream-tint) !important;
-  border: 1px solid var(--bot-ink-mid) !important;
+  color: #FAF9EE !important;
+  border: 1px solid var(--bot-moss-dark) !important;
   font-weight: 700 !important;
 }
 
 html.light .hover\:bg-cyan-500:hover {
-  background: var(--bot-moss-hover) !important;
-  background-color: var(--bot-moss-hover) !important;
+  background: var(--bot-moss-dark) !important;
+  background-color: var(--bot-moss-dark) !important;
 }
 
-/* 5. Positive / healthy accents -> Soft Pistachio Leaf (#C5DCA3) with dark ink */
+/* 6. Positive status badges & highlights -> Soft Pistachio (#C5DCA3) */
 html.light .bg-cyan-500\/20,
 html.light .bg-cyan-950\/30,
 html.light .bg-emerald-950,
@@ -418,7 +424,7 @@ html.light .bg-emerald-950\/80,
 html.light .bg-emerald-900\/50 {
   background-color: var(--bot-pistachio) !important;
   color: var(--bot-ink-dark) !important;
-  border-color: var(--bot-moss) !important;
+  border-color: var(--bot-olive-sage) !important;
 }
 
 html.light .text-cyan-300,
@@ -427,8 +433,8 @@ html.light .text-cyan-500,
 html.light .text-emerald-400,
 html.light .text-emerald-500,
 html.light .text-orange-400 {
-  color: var(--bot-ink-dark) !important;
-  font-weight: 600;
+  color: var(--bot-moss-dark) !important;
+  font-weight: 700;
 }
 
 html.light .border-cyan-500,
@@ -437,7 +443,7 @@ html.light .border-cyan-700\/60,
 html.light .border-cyan-500\/40,
 html.light .border-emerald-800,
 html.light .border-emerald-700 {
-  border-color: var(--bot-moss) !important;
+  border-color: var(--bot-olive-sage) !important;
 }
 
 html.light .accent-cyan-500,
@@ -446,7 +452,7 @@ html.light .accent-blue-500 {
   accent-color: var(--bot-moss) !important;
 }
 
-/* 6. Alerts, warnings & limits -> High-contrast warm rust/amber so text stays readable */
+/* 7. Alerts & limits -> High-contrast warm rust */
 html.light .bg-rose-500,
 html.light .bg-rose-600 {
   background-color: var(--bot-alert-ink) !important;
@@ -490,7 +496,7 @@ html.light .ring-rose-500 {
   --tw-ring-color: var(--bot-alert-ink) !important;
 }
 
-/* 7. Text & border contrast hierarchy */
+/* 8. Text & divider contrast */
 html.light .text-white,
 html.light .text-slate-100,
 html.light .text-slate-200 {
@@ -507,24 +513,24 @@ html.light .text-slate-600,
 html.light .text-indigo-400,
 html.light .text-blue-300,
 html.light .text-blue-400 {
-  color: var(--bot-ink-mid) !important;
+  color: var(--bot-ink-muted) !important;
 }
 
 html.light .border-slate-800,
 html.light .border-slate-700,
 html.light .border-blue-800 {
-  border-color: var(--bot-border-strong) !important;
+  border-color: var(--bot-border) !important;
 }
 
 html.light .divide-slate-800 > :not([hidden]) ~ :not([hidden]) {
-  border-color: var(--bot-border-strong) !important;
+  border-color: var(--bot-border) !important;
 }
 
 html.light .hover\:bg-slate-800\/50:hover,
 html.light .hover\:bg-slate-800\/40:hover,
 html.light .hover\:bg-slate-800:hover,
 html.light .hover\:bg-slate-700:hover {
-  background-color: var(--bot-pistachio-tint) !important;
+  background-color: var(--bot-pistachio) !important;
 }
 
 html.light .hover\:text-white:hover,
@@ -532,7 +538,7 @@ html.light .hover\:text-slate-200:hover {
   color: var(--bot-ink-dark) !important;
 }
 
-/* 8. Charts & button interactions */
+/* 9. Charts & button interactions */
 html.light .recharts-text,
 html.light .recharts-text tspan,
 html.light .recharts-legend-item-text {
@@ -542,7 +548,7 @@ html.light .recharts-legend-item-text {
 
 html.light .recharts-cartesian-grid line,
 html.light .recharts-polar-grid-concentric-polygon {
-  stroke: var(--bot-border-strong) !important;
+  stroke: var(--bot-border) !important;
 }
 
 html.light button {
