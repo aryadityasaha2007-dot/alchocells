@@ -319,30 +319,28 @@ button:active {
 
 /* ================= LIGHT THEME ================= */
 
-/* ================= LIGHT THEME (BOTANICAL — LIGHT CARDS, OLIVE ACCENTS) =================
-   Canvas #F4F2DF | Cards #FAF9EE / #C5DCA3 | Recessed #E6ECCF | Accents #8FA282 / #7F8E6B
-   ========================================================================================= */
+/* ================= LIGHT THEME (FRESH BOTANICAL GREEN) ================= */
 
 html.light {
   color-scheme: light;
-  --bot-cream: #F4F2DF;
-  --bot-card: #FAF9EE;
+  --bot-cream: #EBF3EC;
+  --bot-card: #F7FBF7;
   --bot-pistachio: #C5DCA3;
-  --bot-pistachio-soft: #E5EED2;
-  --bot-olive-sage: #8FA282;
-  --bot-moss: #7F8E6B;
-  --bot-moss-dark: #5A6849;
-  --bot-ink-dark: #1B2419;
-  --bot-ink-mid: #384634;
-  --bot-ink-muted: #586853;
-  --bot-border: #C4D0B5;
-  --bot-border-strong: #8FA282;
-  --bot-alert-bg: #F6E4DF;
-  --bot-alert-border: #C47B6B;
-  --bot-alert-ink: #7D2B1D;
+  --bot-pistachio-soft: #E2EFE3;
+  --bot-olive-sage: #5A7D63;
+  --bot-moss: #3A5F43;
+  --bot-moss-dark: #1E3F2B;
+  --bot-ink-dark: #16241B;
+  --bot-ink-mid: #2F4536;
+  --bot-ink-muted: #516858;
+  --bot-border: #C3D8C6;
+  --bot-border-strong: #5A7D63;
+  --bot-alert-bg: #F7E5E1;
+  --bot-alert-border: #C57A6C;
+  --bot-alert-ink: #82291C;
 }
 
-/* 1. Outer page background -> Warm Parchment (#F4F2DF) */
+/* 1. Outer page background -> Soft Dew Green (#EBF3EC) */
 html.light body,
 html.light .min-h-screen {
   background: var(--bot-cream) !important;
@@ -350,7 +348,7 @@ html.light .min-h-screen {
   color: var(--bot-ink-dark) !important;
 }
 
-/* 2. Cards, top header & tab bar -> Light Botanical Ivory (#FAF9EE) */
+/* 2. Cards, top header & tab bar -> Crisp Alabaster Mint (#F7FBF7) */
 html.light header.bg-slate-900,
 html.light [role="tablist"],
 html.light .bg-slate-900,
