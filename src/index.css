@@ -318,9 +318,6 @@ button:active {
 }
 
 /* ================= LIGHT THEME ================= */
-
-/* ================= LIGHT THEME (FRESH BOTANICAL GREEN) ================= */
-
 html.light {
   color-scheme: light;
   --bot-cream: #EBF3EC;
