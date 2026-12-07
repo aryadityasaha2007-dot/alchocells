@@ -319,73 +319,70 @@ button:active {
 
 /* ================= LIGHT THEME ================= */
 
-/* ================= LIGHT THEME (EDITORIAL LAB PALETTE) =================
-   Canvas #F5F5F7 | Cards #FFFFFF | Pine #1F3D2B | Sage #3A5F43 | Brick #A84A38
-   ======================================================================= */
+/* ================= LIGHT THEME (BOTANICAL OLIVE PALETTE) =================
+   #F4F2DF (Parchment) | #C5DCA3 (Pistachio)
+   #8FA282 (Olive Sage) | #7F8E6B (Deep Moss)
+   ========================================================================== */
 
 html.light {
   color-scheme: light;
-  --ac-canvas: #F5F5F7;
-  --ac-card: #FFFFFF;
-  --ac-recess: #ECECEF;
-  --ac-pine: #1F3D2B;
-  --ac-sage: #3A5F43;
-  --ac-sage-soft: #E6EFE8;
-  --ac-brick: #A84A38;
-  --ac-brick-soft: #F7EAE6;
-  --ac-amber: #8A5A1E;
-  --ac-amber-soft: #F6EFE2;
-  --ac-ink: #181A19;
-  --ac-ink-sub: #4A4E4C;
-  --ac-ink-muted: #6E6E73;
-  --ac-border: #DCDEE2;
-  --ac-border-strong: #C5C8CE;
+  --bot-cream: #F4F2DF;
+  --bot-pistachio: #C5DCA3;
+  --bot-olive-sage: #8FA282;
+  --bot-moss: #7F8E6B;
+  --bot-moss-hover: #6E7D5B;
+  --bot-pistachio-tint: #DCEBC6;
+  --bot-cream-tint: #F9F8EE;
+  --bot-ink-dark: #192218;
+  --bot-ink-mid: #32402E;
+  --bot-ink-muted: #4C5C47;
+  --bot-border: #99AC8C;
+  --bot-border-strong: #7F8E6B;
+  --bot-alert-bg: #F6E4DF;
+  --bot-alert-border: #C47B6B;
+  --bot-alert-ink: #7D2B1D;
 }
 
-/* Main canvas & recessed panels */
+/* 1. Main canvas -> Warm Parchment Cream (#F4F2DF) */
 html.light body,
 html.light .min-h-screen,
 html.light .bg-slate-950,
 html.light .bg-slate-950\/60,
 html.light .bg-slate-950\/50,
 html.light .bg-slate-950\/80 {
-  background: var(--ac-canvas) !important;
-  background-color: var(--ac-canvas) !important;
-  color: var(--ac-ink) !important;
+  background: var(--bot-cream) !important;
+  background-color: var(--bot-cream) !important;
+  color: var(--bot-ink-dark) !important;
 }
 
-/* Crisp white cards, top bar & tab strip */
+/* 2. Cards, header, tab bar & panels -> Muted Olive Sage (#8FA282) + High-Contrast Text */
 html.light header.bg-slate-900,
 html.light [role="tablist"],
 html.light .bg-slate-900,
 html.light .bg-slate-900\/90,
 html.light .bg-slate-800,
-html.light .bg-slate-800\/50 {
-  background: var(--ac-card) !important;
-  background-color: var(--ac-card) !important;
-  color: var(--ac-ink) !important;
-  border-color: var(--ac-border) !important;
-}
-
+html.light .bg-slate-800\/50,
 html.light .bg-slate-700 {
-  background-color: var(--ac-recess) !important;
-  border-color: var(--ac-border-strong) !important;
+  background: var(--bot-olive-sage) !important;
+  background-color: var(--bot-olive-sage) !important;
+  color: var(--bot-ink-dark) !important;
+  border-color: var(--bot-border-strong) !important;
 }
 
 html.light .bg-slate-900.rounded-md {
-  box-shadow: 0 2px 12px rgba(24, 26, 25, 0.05);
-  border: 1px solid var(--ac-border);
+  box-shadow: 0 4px 16px rgba(25, 34, 24, 0.10);
+  border: 1px solid var(--bot-border-strong);
 }
 
-/* Inputs & dropdowns */
+/* 3. Inputs & dropdowns -> Warm Parchment Cream (#F4F2DF) with strong border & dark ink */
 html.light select,
 html.light input[type="number"],
 html.light input[type="text"],
 html.light input[type="email"],
 html.light textarea {
-  background-color: var(--ac-card) !important;
-  border: 1px solid var(--ac-border-strong) !important;
-  color: var(--ac-ink) !important;
+  background-color: var(--bot-cream-tint) !important;
+  border: 1.5px solid var(--bot-border-strong) !important;
+  color: var(--bot-ink-dark) !important;
   border-radius: 10px !important;
 }
 
@@ -393,42 +390,45 @@ html.light select:focus,
 html.light input:focus,
 html.light textarea:focus {
   outline: none;
-  border-color: var(--ac-sage) !important;
-  box-shadow: 0 0 0 3px rgba(58, 95, 67, 0.14);
+  border-color: var(--bot-ink-dark) !important;
+  box-shadow: 0 0 0 3px rgba(197, 220, 163, 0.85);
 }
 
-/* Primary actions, active pills & healthy readouts */
+/* 4. Primary buttons & active pills -> Deep Moss Olive (#7F8E6B) with crisp cream text */
 html.light .bg-cyan-600,
 html.light .bg-cyan-500,
 html.light .bg-emerald-600 {
-  background: var(--ac-pine) !important;
-  background-color: var(--ac-pine) !important;
-  color: #FFFFFF !important;
-  border: 1px solid var(--ac-pine) !important;
-  font-weight: 600 !important;
+  background: var(--bot-moss) !important;
+  background-color: var(--bot-moss) !important;
+  color: var(--bot-cream-tint) !important;
+  border: 1px solid var(--bot-ink-mid) !important;
+  font-weight: 700 !important;
 }
 
 html.light .hover\:bg-cyan-500:hover {
-  background: var(--ac-sage) !important;
-  background-color: var(--ac-sage) !important;
-  border-color: var(--ac-sage) !important;
+  background: var(--bot-moss-hover) !important;
+  background-color: var(--bot-moss-hover) !important;
 }
 
+/* 5. Positive / healthy accents -> Soft Pistachio Leaf (#C5DCA3) with dark ink */
 html.light .bg-cyan-500\/20,
 html.light .bg-cyan-950\/30,
 html.light .bg-emerald-950,
 html.light .bg-emerald-950\/80,
 html.light .bg-emerald-900\/50 {
-  background-color: var(--ac-sage-soft) !important;
-  border-color: #B7CEBC !important;
+  background-color: var(--bot-pistachio) !important;
+  color: var(--bot-ink-dark) !important;
+  border-color: var(--bot-moss) !important;
 }
 
 html.light .text-cyan-300,
 html.light .text-cyan-400,
 html.light .text-cyan-500,
 html.light .text-emerald-400,
-html.light .text-emerald-500 {
-  color: var(--ac-sage) !important;
+html.light .text-emerald-500,
+html.light .text-orange-400 {
+  color: var(--bot-ink-dark) !important;
+  font-weight: 600;
 }
 
 html.light .border-cyan-500,
@@ -437,78 +437,68 @@ html.light .border-cyan-700\/60,
 html.light .border-cyan-500\/40,
 html.light .border-emerald-800,
 html.light .border-emerald-700 {
-  border-color: #B7CEBC !important;
+  border-color: var(--bot-moss) !important;
 }
 
 html.light .accent-cyan-500,
 html.light .accent-indigo-500,
 html.light .accent-blue-500 {
-  accent-color: var(--ac-sage) !important;
+  accent-color: var(--bot-moss) !important;
 }
 
-/* Warnings & out-of-spec limits */
-html.light .bg-amber-950\/40,
-html.light .bg-amber-950\/80,
-html.light .bg-amber-900\/50 {
-  background-color: var(--ac-amber-soft) !important;
-  border-color: #E2CCA6 !important;
-}
-
-html.light .text-amber-200,
-html.light .text-amber-300,
-html.light .text-amber-400,
-html.light .text-orange-400 {
-  color: var(--ac-amber) !important;
-}
-
-html.light .border-amber-800,
-html.light .border-amber-700 {
-  border-color: #E2CCA6 !important;
-}
-
-/* Critical violations & alerts */
+/* 6. Alerts, warnings & limits -> High-contrast warm rust/amber so text stays readable */
 html.light .bg-rose-500,
 html.light .bg-rose-600 {
-  background-color: var(--ac-brick) !important;
+  background-color: var(--bot-alert-ink) !important;
   color: #FFFFFF !important;
-  border-color: var(--ac-brick) !important;
+  border-color: var(--bot-alert-ink) !important;
 }
 
 html.light .bg-rose-950\/40,
 html.light .bg-rose-950\/80,
 html.light .bg-red-950\/80,
-html.light .bg-red-900\/50 {
-  background-color: var(--ac-brick-soft) !important;
-  border-color: #E2B8AF !important;
+html.light .bg-red-900\/50,
+html.light .bg-amber-950\/40,
+html.light .bg-amber-950\/80,
+html.light .bg-amber-900\/50 {
+  background-color: var(--bot-alert-bg) !important;
+  color: var(--bot-alert-ink) !important;
+  border-color: var(--bot-alert-border) !important;
 }
 
 html.light .text-rose-200,
 html.light .text-rose-300,
 html.light .text-rose-400,
 html.light .text-red-300,
-html.light .text-red-400 {
-  color: var(--ac-brick) !important;
+html.light .text-red-400,
+html.light .text-amber-200,
+html.light .text-amber-300,
+html.light .text-amber-400 {
+  color: var(--bot-alert-ink) !important;
+  font-weight: 700 !important;
 }
 
 html.light .border-rose-800,
 html.light .border-rose-700,
-html.light .border-red-800 {
-  border-color: #E2B8AF !important;
+html.light .border-red-800,
+html.light .border-amber-800,
+html.light .border-amber-700 {
+  border-color: var(--bot-alert-border) !important;
 }
 
 html.light .ring-rose-500 {
-  --tw-ring-color: var(--ac-brick) !important;
+  --tw-ring-color: var(--bot-alert-ink) !important;
 }
 
-/* Typography & dividers */
+/* 7. Text & border contrast hierarchy */
 html.light .text-white,
 html.light .text-slate-100,
 html.light .text-slate-200 {
-  color: var(--ac-ink) !important;
+  color: var(--bot-ink-dark) !important;
 }
 
 html.light .text-slate-300 {
-  color: var(--ac-ink-sub) !important;
+  color: var(--bot-ink-mid) !important;
 }
 
 html.light .text-slate-400,
@@ -517,42 +507,42 @@ html.light .text-slate-600,
 html.light .text-indigo-400,
 html.light .text-blue-300,
 html.light .text-blue-400 {
-  color: var(--ac-ink-muted) !important;
+  color: var(--bot-ink-mid) !important;
 }
 
 html.light .border-slate-800,
 html.light .border-slate-700,
 html.light .border-blue-800 {
-  border-color: var(--ac-border) !important;
+  border-color: var(--bot-border-strong) !important;
 }
 
 html.light .divide-slate-800 > :not([hidden]) ~ :not([hidden]) {
-  border-color: var(--ac-border) !important;
+  border-color: var(--bot-border-strong) !important;
 }
 
 html.light .hover\:bg-slate-800\/50:hover,
 html.light .hover\:bg-slate-800\/40:hover,
 html.light .hover\:bg-slate-800:hover,
 html.light .hover\:bg-slate-700:hover {
-  background-color: var(--ac-recess) !important;
+  background-color: var(--bot-pistachio-tint) !important;
 }
 
 html.light .hover\:text-white:hover,
 html.light .hover\:text-slate-200:hover {
-  color: var(--ac-pine) !important;
+  color: var(--bot-ink-dark) !important;
 }
 
-/* Charts & button feedback */
+/* 8. Charts & button interactions */
 html.light .recharts-text,
 html.light .recharts-text tspan,
 html.light .recharts-legend-item-text {
-  fill: var(--ac-ink-muted) !important;
-  color: var(--ac-ink-muted) !important;
+  fill: var(--bot-ink-mid) !important;
+  color: var(--bot-ink-mid) !important;
 }
 
 html.light .recharts-cartesian-grid line,
 html.light .recharts-polar-grid-concentric-polygon {
-  stroke: var(--ac-border) !important;
+  stroke: var(--bot-border-strong) !important;
 }
 
 html.light button {
