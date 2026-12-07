@@ -3030,16 +3030,16 @@ const t = i * dt;
                 );
               })()}
 
-              {/* CONFIGURATION + PACK LAYOUT */}
+       {/* CONFIGURATION + PACK LAYOUT */}
               <div className="grid grid-cols-1 lg:grid-cols-[1.25fr_1fr] gap-6">
 
                 {/* Configuration card */}
                 <div className="bg-slate-900 rounded-xl border border-slate-800 shadow-sm p-6 space-y-5">
-                  <p className="text-[11px] uppercase tracking-widest text-slate-500 font-semibold">Configuration</p>
+                  <p className="text-xs uppercase tracking-widest text-slate-400 font-bold">Configuration</p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label htmlFor="select-application" className="block text-[11px] text-slate-500 mb-1">Target application</label>
-                      <select id="select-application" name="application" value={config.application} onChange={handleConfigChange} className="w-full p-2 bg-slate-800 border border-slate-700 text-slate-200 rounded focus:ring-2 focus:ring-cyan-500 outline-none text-sm">
+                      <label htmlFor="select-application" className="block text-xs font-medium text-slate-400 mb-1.5">Target application</label>
+                      <select id="select-application" name="application" value={config.application} onChange={handleConfigChange} className="w-full p-2.5 bg-slate-800 border border-slate-700 text-slate-200 rounded-lg focus:ring-2 focus:ring-cyan-500 outline-none text-base">
                         <option>Swappable 48V E-Scooter Module</option>
                         <option>24V ICU Medical Cart Backup</option>
                         <option>22.2V Agricultural Drone Pack</option>
@@ -3047,40 +3047,40 @@ const t = i * dt;
                       </select>
                     </div>
                     <div>
-                      <label htmlFor="select-designSelection" className="block text-[11px] text-slate-500 mb-1">Design slot (edits live option)</label>
-                      <select id="select-designSelection" name="designSelection" value={config.designSelection} onChange={handleConfigChange} className="w-full p-2 bg-slate-800 border border-cyan-700/60 text-cyan-300 font-semibold rounded focus:ring-2 focus:ring-cyan-500 outline-none text-sm">
+                      <label htmlFor="select-designSelection" className="block text-xs font-medium text-slate-400 mb-1.5">Design slot (edits live option)</label>
+                      <select id="select-designSelection" name="designSelection" value={config.designSelection} onChange={handleConfigChange} className="w-full p-2.5 bg-slate-800 border border-cyan-700/60 text-cyan-300 font-semibold rounded-lg focus:ring-2 focus:ring-cyan-500 outline-none text-base">
                         <option>Baseline Starting Design</option>
                         <option>Option A (High Energy, Active Cooling)</option>
                         <option>Option B (High Power, LFP Chemistry)</option>
                       </select>
                     </div>
                     <div>
-                      <label htmlFor="select-cellChemistry" className="block text-[11px] text-slate-500 mb-1">Cell chemistry</label>
-                      <select id="select-cellChemistry" name="cellChemistry" value={config.cellChemistry} onChange={handleConfigChange} className="w-full p-2 bg-slate-800 border border-slate-700 text-slate-200 rounded focus:ring-2 focus:ring-cyan-500 outline-none text-sm">
+                      <label htmlFor="select-cellChemistry" className="block text-xs font-medium text-slate-400 mb-1.5">Cell chemistry</label>
+                      <select id="select-cellChemistry" name="cellChemistry" value={config.cellChemistry} onChange={handleConfigChange} className="w-full p-2.5 bg-slate-800 border border-slate-700 text-slate-200 rounded-lg focus:ring-2 focus:ring-cyan-500 outline-none text-base">
                         <option>Samsung 35E</option>
                         <option>Molicel P42A</option>
                         <option>A123 26650 LFP</option>
                         <option>EVE LF50K</option>
                       </select>
                     </div>
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-2 gap-2.5">
                       <div>
-                        <label htmlFor="input-series" className="block text-[11px] text-slate-500 mb-1">Series (S)</label>
-                        <input id="input-series" type="number" name="series" value={config.series} onChange={handleConfigChange} min="1" max="100" className="w-full p-2 bg-slate-800 border border-slate-700 text-slate-200 rounded focus:ring-2 focus:ring-cyan-500 outline-none text-sm font-mono" />
+                        <label htmlFor="input-series" className="block text-xs font-medium text-slate-400 mb-1.5">Series (S)</label>
+                        <input id="input-series" type="number" name="series" value={config.series} onChange={handleConfigChange} min="1" max="100" className="w-full p-2.5 bg-slate-800 border border-slate-700 text-slate-200 rounded-lg focus:ring-2 focus:ring-cyan-500 outline-none text-base font-mono" />
                       </div>
                       <div>
-                        <label htmlFor="input-parallel" className="block text-[11px] text-slate-500 mb-1">Parallel (P)</label>
-                        <input id="input-parallel" type="number" name="parallel" value={config.parallel} onChange={handleConfigChange} min="1" max="100" className="w-full p-2 bg-slate-800 border border-slate-700 text-slate-200 rounded focus:ring-2 focus:ring-cyan-500 outline-none text-sm font-mono" />
+                        <label htmlFor="input-parallel" className="block text-xs font-medium text-slate-400 mb-1.5">Parallel (P)</label>
+                        <input id="input-parallel" type="number" name="parallel" value={config.parallel} onChange={handleConfigChange} min="1" max="100" className="w-full p-2.5 bg-slate-800 border border-slate-700 text-slate-200 rounded-lg focus:ring-2 focus:ring-cyan-500 outline-none text-base font-mono" />
                       </div>
                     </div>
                   </div>
 
                   <div className="border-t border-slate-800 pt-5 space-y-4">
-                    <p className="text-[11px] uppercase tracking-widest text-slate-500 font-semibold">Subsystems</p>
+                    <p className="text-xs uppercase tracking-widest text-slate-400 font-bold">Subsystems</p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label htmlFor="select-busbars" className="block text-[11px] text-slate-500 mb-1">Busbars</label>
-                        <select id="select-busbars" name="busbars" value={config.busbars} onChange={handleConfigChange} className="w-full p-2 bg-slate-800 border border-slate-700 text-slate-200 rounded focus:ring-2 focus:ring-cyan-500 outline-none text-sm">
+                        <label htmlFor="select-busbars" className="block text-xs font-medium text-slate-400 mb-1.5">Busbars</label>
+                        <select id="select-busbars" name="busbars" value={config.busbars} onChange={handleConfigChange} className="w-full p-2.5 bg-slate-800 border border-slate-700 text-slate-200 rounded-lg focus:ring-2 focus:ring-cyan-500 outline-none text-base">
                           <option>Nickel Strips (0.15mm)</option>
                           <option>Copper-Nickel Sandwich (0.2mm)</option>
                           <option>Laser-welded Aluminum</option>
@@ -3088,8 +3088,8 @@ const t = i * dt;
                         </select>
                       </div>
                       <div>
-                        <label htmlFor="select-cooling" className="block text-[11px] text-slate-500 mb-1">Cooling</label>
-                        <select id="select-cooling" name="cooling" value={config.cooling} onChange={handleConfigChange} className="w-full p-2 bg-slate-800 border border-slate-700 text-slate-200 rounded focus:ring-2 focus:ring-cyan-500 outline-none text-sm">
+                        <label htmlFor="select-cooling" className="block text-xs font-medium text-slate-400 mb-1.5">Cooling</label>
+                        <select id="select-cooling" name="cooling" value={config.cooling} onChange={handleConfigChange} className="w-full p-2.5 bg-slate-800 border border-slate-700 text-slate-200 rounded-lg focus:ring-2 focus:ring-cyan-500 outline-none text-base">
                           <option>Passive (Natural Convection)</option>
                           <option>Active Air (Forced Fans)</option>
                           <option>Liquid Cooling Plate (Bottom)</option>
@@ -3097,27 +3097,27 @@ const t = i * dt;
                         </select>
                       </div>
                       <div>
-                        <label htmlFor="select-spacing" className="block text-[11px] text-slate-500 mb-1">Cell holder spacing</label>
-                       <select
-  id="select-spacing"
-  name="spacing"
-  value={
-    !/scooter/i.test(config.application) && /ais-156/i.test(config.spacing)
-      ? '2mm Cylindrical Holders'
-      : config.spacing
-  }
-  onChange={handleConfigChange}
-  className="w-full p-2 bg-slate-800 border border-slate-700 text-slate-200 rounded focus:ring-2 focus:ring-cyan-500 outline-none text-sm"
->
-  <option>1.5mm Compact Holders</option>
-  <option>2mm Cylindrical Holders</option>
-  {/scooter/i.test(config.application) && <option>3.5mm AIS-156 Thermal Gap</option>}
-  <option>5mm High-Airflow Matrix</option>
-</select>
+                        <label htmlFor="select-spacing" className="block text-xs font-medium text-slate-400 mb-1.5">Cell holder spacing</label>
+                        <select
+                          id="select-spacing"
+                          name="spacing"
+                          value={
+                            !/scooter/i.test(config.application) && /ais-156/i.test(config.spacing)
+                              ? '2mm Cylindrical Holders'
+                              : config.spacing
+                          }
+                          onChange={handleConfigChange}
+                          className="w-full p-2.5 bg-slate-800 border border-slate-700 text-slate-200 rounded-lg focus:ring-2 focus:ring-cyan-500 outline-none text-base"
+                        >
+                          <option>1.5mm Compact Holders</option>
+                          <option>2mm Cylindrical Holders</option>
+                          {/scooter/i.test(config.application) && <option>3.5mm AIS-156 Thermal Gap</option>}
+                          <option>5mm High-Airflow Matrix</option>
+                        </select>
                       </div>
                       <div>
-                        <label htmlFor="select-bmsTier" className="block text-[11px] text-slate-500 mb-1">BMS tier</label>
-                        <select id="select-bmsTier" name="bmsTier" value={config.bmsTier} onChange={handleConfigChange} className="w-full p-2 bg-slate-800 border border-slate-700 text-slate-200 rounded focus:ring-2 focus:ring-cyan-500 outline-none text-sm">
+                        <label htmlFor="select-bmsTier" className="block text-xs font-medium text-slate-400 mb-1.5">BMS tier</label>
+                        <select id="select-bmsTier" name="bmsTier" value={config.bmsTier} onChange={handleConfigChange} className="w-full p-2.5 bg-slate-800 border border-slate-700 text-slate-200 rounded-lg focus:ring-2 focus:ring-cyan-500 outline-none text-base">
                           <option>Standard (Passive Balancing)</option>
                           <option>Advanced (Active Balancing, CAN bus)</option>
                           <option>Automotive-Grade (ASIL-C, Dual MCU)</option>
@@ -3126,19 +3126,19 @@ const t = i * dt;
                     </div>
                   </div>
 
-                  {/* Derived thermal & economic strip (kept, includes rupee values) */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-5 border-t border-slate-800 text-xs">
-                    <div className="p-2.5 bg-slate-950 border border-slate-800 rounded">
-                      <span className="text-slate-500 block">Derived thermal R_th & τ:</span>
-                      <span className="font-mono text-cyan-400 font-bold">{rTh.toFixed(2)} K/W · τ = {Math.round(tauSec)} s</span>
+                  {/* Derived thermal & economic strip */}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-5 border-t border-slate-800">
+                    <div className="p-3.5 bg-slate-950 border border-slate-800 rounded-lg">
+                      <span className="text-xs text-slate-400 block mb-1">Derived thermal R_th & τ:</span>
+                      <span className="text-sm font-mono text-cyan-400 font-bold">{rTh.toFixed(2)} K/W · τ = {Math.round(tauSec)} s</span>
                     </div>
-                    <div className="p-2.5 bg-slate-950 border border-slate-800 rounded">
-                      <span className="text-slate-500 block">CapEx / throughput:</span>
-                      <span className="font-mono text-emerald-400 font-bold">{money(lcos, 3, 2)}/kWh (Full LCOS: {money(fullLcosPerKWh, 2)})</span>
+                    <div className="p-3.5 bg-slate-950 border border-slate-800 rounded-lg">
+                      <span className="text-xs text-slate-400 block mb-1">CapEx / throughput:</span>
+                      <span className="text-sm font-mono text-emerald-400 font-bold">{money(lcos, 3, 2)}/kWh (Full LCOS: {money(fullLcosPerKWh, 2)})</span>
                     </div>
-                    <div className="p-2.5 bg-slate-950 border border-slate-800 rounded">
-                      <span className="text-slate-500 block">CC-CV charge (10–90%):</span>
-                      <span className="font-mono text-slate-200 font-bold">{chargeTimeMinutes} mins (≤{cell.maxChargeA}A/cell)</span>
+                    <div className="p-3.5 bg-slate-950 border border-slate-800 rounded-lg">
+                      <span className="text-xs text-slate-400 block mb-1">CC-CV charge (10–90%):</span>
+                      <span className="text-sm font-mono text-slate-200 font-bold">{chargeTimeMinutes} mins (≤{cell.maxChargeA}A/cell)</span>
                     </div>
                   </div>
                 </div>
@@ -3146,8 +3146,8 @@ const t = i * dt;
                 {/* Pack layout card */}
                 <div className="bg-slate-900 rounded-xl border border-slate-800 shadow-sm p-6 flex flex-col">
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-                    <p className="text-[11px] uppercase tracking-widest text-slate-500 font-semibold">Pack layout</p>
-                    <span className="text-[11px] font-mono text-slate-400">{lengthMm} × {widthMm} × {heightMm} mm · {packVolumeLiters.toFixed(1)} L</span>
+                    <p className="text-xs uppercase tracking-widest text-slate-400 font-bold">Pack layout</p>
+                    <span className="text-xs font-mono text-slate-400">{lengthMm} × {widthMm} × {heightMm} mm · {packVolumeLiters.toFixed(1)} L</span>
                   </div>
 
                   <div className="p-4 bg-slate-950 rounded-lg overflow-x-auto flex flex-col items-center" style={{ gap: dotGap }}>
@@ -3162,7 +3162,7 @@ const t = i * dt;
                             <div
                               key={cIdx}
                               title={`${cellNode.id}: ${cellNode.cellTempC.toFixed(1)}°C | ${cellNode.cellAmp.toFixed(1)}A | IR ${cellNode.irPct}% | Cap ${cellNode.capPct}%${cellNode.isNtcSensor ? ' | [NTC Sensor]' : ''}`}
-                              style={{ width: dotPx, height: prismatic ? Math.round(dotPx * 1.5) : dotPx, fontSize: Math.max(6, Math.round(dotPx * 0.5)) }}
+                              style={{ width: dotPx, height: prismatic ? Math.round(dotPx * 1.5) : dotPx, fontSize: Math.max(7, Math.round(dotPx * 0.55)) }}
                               className={`${prismatic ? 'rounded-sm' : 'rounded-full'} shrink-0 flex items-center justify-center font-mono font-bold select-none text-white ${
                                 isRed ? 'bg-rose-500' : isAmber ? 'bg-amber-500' : 'bg-teal-600/80'
                               } ${isHotspot ? 'ring-2 ring-rose-500 ring-offset-1' : ''}`}
@@ -3174,46 +3174,45 @@ const t = i * dt;
                       </div>
                     ))}
                     {(seriesCount > gridCols || parallelCount > gridRows) && (
-                      <span className="text-[10px] text-slate-400 font-mono mt-1">
+                      <span className="text-xs text-slate-400 font-mono mt-1">
                         Showing {gridCols}S × {gridRows}P of {seriesCount}S × {parallelCount}P pack
                       </span>
                     )}
                   </div>
 
-                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-500 mt-3">
-                    <span><span className="inline-block w-2.5 h-2.5 rounded-full bg-teal-600/80 mr-1.5 align-middle"></span>Within target</span>
-                    <span><span className="inline-block w-2.5 h-2.5 rounded-full bg-amber-500 mr-1.5 align-middle"></span>Above {appProfile.maxTemp1CCelsius} °C target</span>
-                    <span><span className="inline-block w-2.5 h-2.5 rounded-full bg-rose-500 mr-1.5 align-middle"></span>Above {simTempLimit} °C limit</span>
+                  <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-slate-400 mt-3.5">
+                    <span><span className="inline-block w-3 h-3 rounded-full bg-teal-600/80 mr-1.5 align-middle"></span>Within target</span>
+                    <span><span className="inline-block w-3 h-3 rounded-full bg-amber-500 mr-1.5 align-middle"></span>Above {appProfile.maxTemp1CCelsius} °C target</span>
+                    <span><span className="inline-block w-3 h-3 rounded-full bg-rose-500 mr-1.5 align-middle"></span>Above {simTempLimit} °C limit</span>
                   </div>
 
-                  <div className="flex flex-wrap justify-between gap-1 text-[11px] text-slate-500 mt-2">
+                  <div className="flex flex-wrap justify-between gap-1 text-xs text-slate-400 mt-2.5">
                     <span>{totalCells} cells · ±4% IR spread · T = NTC sensor</span>
-                    <span className="text-rose-400 font-mono">Hotspot {cellVariationStats.weakestCellLabel} · {cellVariationStats.hottestCellTempC.toFixed(1)} °C</span>
+                    <span className="text-rose-400 font-mono font-semibold">Hotspot {cellVariationStats.weakestCellLabel} · {cellVariationStats.hottestCellTempC.toFixed(1)} °C</span>
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 border-t border-slate-800 mt-5 pt-5">
                     <div>
-                      <p className="text-[11px] text-slate-500">Voltage</p>
-                      <p className="text-lg font-semibold text-slate-100">{packVoltage.toFixed(1)} V</p>
+                      <p className="text-xs text-slate-400">Voltage</p>
+                      <p className="text-xl font-bold text-slate-100 mt-0.5">{packVoltage.toFixed(1)} V</p>
                     </div>
                     <div>
-                      <p className="text-[11px] text-slate-500">Capacity</p>
-                      <p className="text-lg font-semibold text-slate-100">{packCapacity.toFixed(1)} Ah</p>
+                      <p className="text-xs text-slate-400">Capacity</p>
+                      <p className="text-xl font-bold text-slate-100 mt-0.5">{packCapacity.toFixed(1)} Ah</p>
                     </div>
                     <div>
-                      <p className="text-[11px] text-slate-500">Branch current</p>
-                      <p className="text-lg font-semibold text-slate-100">{cellVariationStats.maxBranchCurrentA.toFixed(1)} A max</p>
+                      <p className="text-xs text-slate-400">Branch current</p>
+                      <p className="text-xl font-bold text-slate-100 mt-0.5">{cellVariationStats.maxBranchCurrentA.toFixed(1)} A max</p>
                     </div>
-                    
-                  <div>
-                      <p className="text-[11px] text-slate-500">Cell mass</p>
-                      <p className="text-lg font-semibold text-slate-100">{currentEval.cellMassTotal.toFixed(2)} kg</p>
+                    <div>
+                      <p className="text-xs text-slate-400">Cell mass</p>
+                      <p className="text-xl font-bold text-slate-100 mt-0.5">{currentEval.cellMassTotal.toFixed(2)} kg</p>
                     </div>
                   </div>
 
                   {/* Thermal Stability, Expansion & Thermal Safeguard */}
                   {(() => {
-             const tempMargin = simTempLimit - cellVariationStats.hottestCellTempC;
+                    const tempMargin = simTempLimit - cellVariationStats.hottestCellTempC;
                     const stabilityLabel = tempMargin >= 10 ? 'Stable' : tempMargin >= 3 ? 'Marginal' : 'Critical';
                     const stabilityColor = tempMargin >= 10 ? 'text-emerald-400' : tempMargin >= 3 ? 'text-amber-400' : 'text-rose-400';
 
@@ -3223,48 +3222,48 @@ const t = i * dt;
                     const totalGapBudgetMm = (seriesCount - 1) * currentEval.spacing.gapMm;
                     const expansionOk = thermalExpMm <= totalGapBudgetMm * 0.65;
 
-                  const safeguardActive = currentEval.spacing.ais156Pass && currentEval.bms.ais156Compliant;
+                    const safeguardActive = currentEval.spacing.ais156Pass && currentEval.bms.ais156Compliant;
                     return (
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-slate-800 mt-4 pt-4">
-                        <div className="p-3 bg-slate-950 border border-slate-800 rounded-lg">
-                          <div className="flex items-center justify-between">
-                            <p className="text-[11px] text-slate-500">Thermal stability</p>
-                            <span className={`text-[11px] font-semibold ${stabilityColor}`}>{stabilityLabel}</span>
+                        <div className="p-3.5 bg-slate-950 border border-slate-800 rounded-lg">
+                          <div className="flex items-center justify-between gap-1">
+                            <p className="text-xs text-slate-400">Thermal stability</p>
+                            <span className={`text-xs font-semibold ${stabilityColor}`}>{stabilityLabel}</span>
                           </div>
-                          <p className="text-sm font-semibold text-slate-100 mt-1 font-mono">
+                          <p className="text-base font-bold text-slate-100 mt-1 font-mono">
                             {tempMargin >= 0 ? `+${tempMargin.toFixed(1)} °C` : `${tempMargin.toFixed(1)} °C`} margin
                           </p>
-                          <p className="text-[11px] text-slate-500 mt-0.5">
+                          <p className="text-xs text-slate-400 mt-1">
                             R_th {rTh.toFixed(2)} K/W · τ {Math.round(tauSec)} s
                           </p>
                         </div>
 
-                        <div className="p-3 bg-slate-950 border border-slate-800 rounded-lg">
-                          <div className="flex items-center justify-between">
-                            <p className="text-[11px] text-slate-500">Expansion</p>
-                            <span className={`text-[11px] font-semibold ${expansionOk ? 'text-emerald-400' : 'text-amber-400'}`}>
+                        <div className="p-3.5 bg-slate-950 border border-slate-800 rounded-lg">
+                          <div className="flex items-center justify-between gap-1">
+                            <p className="text-xs text-slate-400">Expansion</p>
+                            <span className={`text-xs font-semibold ${expansionOk ? 'text-emerald-400' : 'text-amber-400'}`}>
                               {expansionOk ? 'Absorbed' : 'Tight fit'}
                             </span>
                           </div>
-                          <p className="text-sm font-semibold text-slate-100 mt-1 font-mono">
+                          <p className="text-base font-bold text-slate-100 mt-1 font-mono">
                             +{thermalExpMm.toFixed(2)} mm <span className="text-xs font-normal text-slate-400">({swellPct}% EOL)</span>
                           </p>
-                          <p className="text-[11px] text-slate-500 mt-0.5">
+                          <p className="text-xs text-slate-400 mt-1">
                             {currentEval.spacing.gapMm} mm cell gap ({totalGapBudgetMm.toFixed(1)} mm total)
                           </p>
                         </div>
 
-                        <div className="p-3 bg-slate-950 border border-slate-800 rounded-lg">
-                          <div className="flex items-center justify-between">
-                            <p className="text-[11px] text-slate-500">Thermal safeguard</p>
-                            <span className={`text-[11px] font-semibold ${safeguardActive ? 'text-emerald-400' : 'text-rose-400'}`}>
-                         {/scooter/i.test(application) ? `${appProfile.safetyStandard} Ready` : `${appProfile.safetyStandard} Profile`}
+                        <div className="p-3.5 bg-slate-950 border border-slate-800 rounded-lg">
+                          <div className="flex items-center justify-between gap-1">
+                            <p className="text-xs text-slate-400">Thermal safeguard</p>
+                            <span className={`text-xs font-semibold ${safeguardActive ? 'text-emerald-400' : 'text-rose-400'}`}>
+                              {/scooter/i.test(application) ? `${appProfile.safetyStandard} Ready` : `${appProfile.safetyStandard} Profile`}
                             </span>
                           </div>
-                          <p className="text-sm font-semibold text-slate-100 mt-1 font-mono">
+                          <p className="text-base font-bold text-slate-100 mt-1 font-mono">
                             {currentEval.bms.ntcCount} NTC · Trip {params.bmsTempTrip}°C
                           </p>
-                          <p className="text-[11px] text-slate-500 mt-0.5 truncate" title={config.cooling}>
+                          <p className="text-xs text-slate-400 mt-1 truncate" title={config.cooling}>
                             {config.cooling.split(' (')[0]}
                           </p>
                         </div>
