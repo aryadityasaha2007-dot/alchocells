@@ -562,3 +562,53 @@ html.light button:hover {
 html.light button:active {
   transform: translateY(1px);
 }
+/* ================= COLORFUL ENGINEERING ACCENTS (LIGHT MODE) ================= */
+
+/* Active/highlighted Design Slot dropdown */
+html.light select[name="designSelection"] {
+  background-color: #E6EFE8 !important;
+  border-color: #3A5F43 !important;
+  color: #1A2E22 !important;
+  font-weight: 600 !important;
+}
+
+/* Bottom 3 cards inside CONFIGURATION (Thermal, CapEx, Charge) */
+html.light .bg-slate-900 .grid.sm\:grid-cols-3 > div:nth-child(1) {
+  background-color: #FBF0DF !important;
+  border-color: #DFBC88 !important;
+}
+html.light .bg-slate-900 .grid.sm\:grid-cols-3 > div:nth-child(1) svg {
+  color: #9A5B13 !important;
+}
+
+html.light .bg-slate-900 .grid.sm\:grid-cols-3 > div:nth-child(2) {
+  background-color: #E3EFF2 !important;
+  border-color: #9EC0C8 !important;
+}
+html.light .bg-slate-900 .grid.sm\:grid-cols-3 > div:nth-child(2) svg {
+  color: #1F5A66 !important;
+}
+
+html.light .bg-slate-900 .grid.sm\:grid-cols-3 > div:nth-child(3) {
+  background-color: #EAF2DC !important;
+  border-color: #B7CE9A !important;
+}
+html.light .bg-slate-900 .grid.sm\:grid-cols-3 > div:nth-child(3) svg {
+  color: #3A5F43 !important;
+}
+
+/* Bottom 3 status cards inside PACK LAYOUT (Thermal stability, Expansion, Safeguard) */
+html.light .bg-slate-900 .grid.grid-cols-1.sm\:grid-cols-3.border-t > div:nth-child(1) {
+  background-color: #FBF0DF !important;
+  border-color: #DFBC88 !important;
+}
+
+html.light .bg-slate-900 .grid.grid-cols-1.sm\:grid-cols-3.border-t > div:nth-child(2) {
+  background-color: #F3ECE4 !important;
+  border-color: #D5C1AE !important;
+}
+
+html.light .bg-slate-900 .grid.grid-cols-1.sm\:grid-cols-3.border-t > div:nth-child(3) {
+  background-color: #E3EFF2 !important;
+  border-color: #9EC0C8 !important;
+}
