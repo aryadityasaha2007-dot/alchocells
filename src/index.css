@@ -318,287 +318,115 @@ button:active {
 }
 
 /* ================= LIGHT THEME ================= */
+/* =========================================================
+   ALCHOCELLS — CUSTOM 4-COLOR PALETTE
+   #BFD8C9 (Sage Mint) | #DFEAE1 (Soft Mist)
+   #F4F3E8 (Warm Ivory) | #D69596 (Dusty Rose)
+   ========================================================= */
 
-/* ===== DEEP TEAL & TERRACOTTA LIGHT THEME ===== */
-
-
-/* ===== DEEP TEAL & TERRACOTTA LIGHT THEME ===== */
-
-html.light body {
-  background: #F4F1ED !important;
-  color: #0F3040 !important;
+:root {
+  --ac-mint: #bfd8c9;
+  --ac-mint-deep: #244736;
+  --ac-mist: #dfeae1;
+  --ac-ivory: #f4f3e8;
+  --ac-rose: #d69596;
+  --ac-rose-deep: #6e2729;
+  --ac-ink: #1b2d24;
+  --ac-ink-muted: #4b6156;
+  --ac-border: #c5d6ca;
 }
 
-html.light .min-h-screen {
-  background: #F4F1ED !important;
-  color: #0F3040 !important;
-}
-
-html.light header.bg-slate-900 {
-  background: #FFFFFF !important;
-  border-color: #DED8D2 !important;
-}
-
-html.light [role="tablist"] {
-  background: #FFFFFF !important;
-  border-color: #DED8D2 !important;
-}
-
-/* surfaces */
-html.light .bg-slate-900 {
-  background-color: #FFFFFF !important;
-}
-
+/* 1. Page Canvas -> Warm Ivory (#F4F3E8) */
+html.light body,
 html.light .bg-slate-950 {
-  background-color: #ECE9E6 !important;
+  background-color: var(--ac-ivory) !important;
+  color: var(--ac-ink) !important;
 }
 
-html.light .bg-slate-800 {
-  background-color: #E7E4E1 !important;
+/* 2. Cards, Top Header & Panels -> Soft Mist Green (#DFEAE1) */
+html.light header,
+html.light .bg-slate-900 {
+  background-color: var(--ac-mist) !important;
+  color: var(--ac-ink) !important;
+  border-color: var(--ac-border) !important;
 }
 
-html.light .bg-slate-700 {
-  background-color: #D5CECA !important;
-}
-
-html.light .bg-slate-950\/60,
-html.light .bg-slate-950\/50 {
-  background-color: #ECE9E6 !important;
-}
-
-html.light .bg-slate-900\/90 {
-  background-color: #F8F6F3 !important;
-}
-
-html.light .bg-slate-800\/50 {
-  background-color: #F0ECE8 !important;
-}
-
-html.light .bg-slate-950\/80 {
-  background-color: rgba(236, 233, 230, 0.9) !important;
-}
-
-html.light .bg-slate-900.rounded-md {
-  box-shadow: 0 6px 22px rgba(15, 48, 64, 0.07);
-}
-
-/* borders */
-html.light .border-slate-800 {
-  border-color: #DED8D2 !important;
-}
-
-html.light .border-slate-700 {
-  border-color: #CCC3BC !important;
-}
-
-html.light .divide-slate-800 > :not([hidden]) ~ :not([hidden]) {
-  border-color: #E5DFD9 !important;
-}
-
-/* text */
-html.light .text-white,
-html.light .text-slate-100,
-html.light .text-slate-200 {
-  color: #0F3040 !important;
-}
-
-html.light .text-slate-300 {
-  color: #464858 !important;
-}
-
-html.light .text-slate-400 {
-  color: #656675 !important;
-}
-
-html.light .text-slate-500 {
-  color: #777783 !important;
-}
-
-html.light .text-slate-600 {
-  color: #85818A !important;
-}
-
-/* accent text */
-html.light .text-cyan-300,
-html.light .text-cyan-400,
-html.light .text-cyan-500 {
-  color: #0F5260 !important;
-}
-
-html.light .text-emerald-400,
-html.light .text-emerald-500 {
-  color: #A56F63 !important;
-}
-
-html.light .text-indigo-400 {
-  color: #464858 !important;
-}
-
-html.light .text-blue-300,
-html.light .text-blue-400 {
-  color: #345D73 !important;
-}
-
-html.light .text-rose-300,
-html.light .text-rose-400,
-html.light .text-red-300,
-html.light .text-red-400 {
-  color: #BE5555 !important;
-}
-
-html.light .text-amber-300,
-html.light .text-amber-400 {
-  color: #98602F !important;
-}
-
-html.light .text-orange-400 {
-  color: #A56F63 !important;
-}
-
-html.light .text-rose-200 {
-  color: #9F4148 !important;
-}
-
-html.light .text-amber-200 {
-  color: #80552F !important;
-}
-
-/* borders and accent backgrounds */
-html.light .border-cyan-500 {
-  border-color: #0F3040 !important;
-}
-
-html.light .border-cyan-800\/70,
-html.light .border-cyan-700\/60,
-html.light .border-cyan-500\/40 {
-  border-color: #A5B6B8 !important;
-}
-
-html.light .bg-cyan-500\/20 {
-  background-color: rgba(15, 48, 64, 0.10) !important;
-}
-
-html.light .bg-cyan-950\/30 {
-  background-color: rgba(15, 48, 64, 0.07) !important;
-}
-
-html.light .accent-cyan-500,
-html.light .accent-indigo-500,
-html.light .accent-blue-500 {
-  accent-color: #0F3040 !important;
-}
-
-/* buttons */
-html.light .bg-cyan-600,
-html.light .bg-cyan-500,
-html.light .bg-emerald-600 {
-  background: linear-gradient(135deg, #0F3040, #285466) !important;
-  color: #FFFFFF !important;
-}
-
-html.light .hover\:bg-cyan-500:hover {
-  background-color: #285466 !important;
-}
-
-html.light .hover\:bg-slate-800\/50:hover,
-html.light .hover\:bg-slate-800\/40:hover,
-html.light .hover\:bg-slate-800:hover {
-  background-color: #ECE9E6 !important;
-}
-
-html.light .hover\:bg-slate-700:hover {
-  background-color: #DED8D2 !important;
-}
-
-html.light .hover\:text-white:hover,
-html.light .hover\:text-slate-200:hover {
-  color: #A56F63 !important;
-}
-
-/* inputs and controls */
+/* 3. Nested Inputs, Selects & Sub-boxes -> Warm Ivory (#F4F3E8) */
+html.light .bg-slate-800,
 html.light select,
-html.light input[type="number"] {
-  background-color: #FFFFFF !important;
-  border: 1px solid #CCC3BC !important;
-  color: #0F3040 !important;
-  border-radius: 10px !important;
+html.light input,
+html.light textarea {
+  background-color: var(--ac-ivory) !important;
+  color: var(--ac-ink) !important;
+  border-color: var(--ac-border) !important;
 }
 
 html.light select:focus,
-html.light input[type="number"]:focus {
-  outline: none;
-  border-color: #0F5260 !important;
-  box-shadow: 0 0 0 3px rgba(15, 48, 64, 0.12);
+html.light input:focus,
+html.light textarea:focus {
+  border-color: var(--ac-mint-deep) !important;
+  box-shadow: 0 0 0 2px rgba(191, 216, 201, 0.65) !important;
 }
 
-/* status boxes and chips */
+/* 4. Primary Accents, Active Pills & Tabs -> Sage Mint (#BFD8C9) */
+html.light .bg-cyan-600,
+html.light .bg-cyan-500,
+html.light .bg-emerald-600 {
+  background-color: var(--ac-mint) !important;
+  color: var(--ac-mint-deep) !important;
+  border: 1px solid #9ec2ad !important;
+  font-weight: 700 !important;
+}
+
+html.light .bg-cyan-600:hover,
+html.light .bg-cyan-500:hover {
+  background-color: #aecdb9 !important;
+}
+
+/* Brand & Accent Text */
+html.light .text-cyan-400,
+html.light .text-cyan-300,
+html.light .text-cyan-500,
+html.light .text-emerald-400 {
+  color: var(--ac-mint-deep) !important;
+}
+
+/* 5. Alerts, Warnings & Critical Status -> Dusty Rose (#D69596) */
+html.light .bg-rose-500,
+html.light .bg-rose-600,
 html.light .bg-rose-950\/40,
-html.light .bg-rose-950\/80,
-html.light .bg-red-950\/80,
-html.light .bg-red-900\/50 {
-  background-color: #F7E7E4 !important;
+html.light .bg-red-950\/40 {
+  background-color: var(--ac-rose) !important;
+  color: #ffffff !important;
+  border-color: #bf7879 !important;
 }
 
-html.light .bg-amber-950\/40,
-html.light .bg-amber-950\/80,
-html.light .bg-amber-900\/50 {
-  background-color: #F8EDE2 !important;
+html.light .text-rose-400,
+html.light .text-rose-300,
+html.light .text-red-400 {
+  color: var(--ac-rose-deep) !important;
+  font-weight: 700 !important;
 }
 
-html.light .bg-emerald-950,
-html.light .bg-emerald-950\/80,
-html.light .bg-emerald-900\/50 {
-  background-color: #E5EFE9 !important;
+html.light .ring-rose-500 {
+  --tw-ring-color: var(--ac-rose) !important;
 }
 
-html.light .bg-blue-950\/80 {
-  background-color: #E5EDF1 !important;
+/* 6. Readable Ink Hierarchy */
+html.light .text-white,
+html.light .text-slate-100,
+html.light .text-slate-200 {
+  color: var(--ac-ink) !important;
 }
 
-html.light .border-rose-800,
-html.light .border-rose-700,
-html.light .border-red-800 {
-  border-color: #DDA9A0 !important;
+html.light .text-slate-300,
+html.light .text-slate-400,
+html.light .text-slate-500 {
+  color: var(--ac-ink-muted) !important;
 }
 
-html.light .border-amber-800,
-html.light .border-amber-700 {
-  border-color: #E4C39F !important;
+html.light .border-slate-800,
+html.light .border-slate-700 {
+  border-color: var(--ac-border) !important;
 }
 
-html.light .border-emerald-800,
-html.light .border-emerald-700 {
-  border-color: #A5C5B2 !important;
-}
-
-html.light .border-blue-800 {
-  border-color: #A9C3D2 !important;
-}
-
-/* charts */
-html.light .recharts-text,
-html.light .recharts-text tspan {
-  fill: #464858 !important;
-}
-
-html.light .recharts-legend-item-text {
-  color: #464858 !important;
-}
-
-html.light .recharts-cartesian-grid line,
-html.light .recharts-polar-grid-concentric-polygon {
-  stroke: #DED8D2 !important;
-}
-
-/* buttons and transitions */
-html.light button {
-  transition: all 0.2s ease;
-}
-
-html.light button:hover {
-  filter: brightness(0.96);
-}
-
-html.light button:active {
-  transform: translateY(1px);
-}
