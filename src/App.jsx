@@ -1,8 +1,8 @@
 import React, { useState, useMemo } from 'react';
 import {
   Settings, BarChart2, Activity, FileText, Download,
-  Cpu, Battery, ShieldCheck, CheckCircle2, Zap, PlayCircle, DollarSign, IndianRupee,
-  AlertTriangle, Info, Layers, Compass, Sliders, Check, X
+  Cpu, Battery, CheckCircle2, Zap, PlayCircle, DollarSign, IndianRupee,
+  Layers, Sliders, Check, RotateCcw, Sun, Moon, HelpCircle, Share2, Minus, Plus, Wrench
 } from 'lucide-react';
 import {
   Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis,
@@ -243,7 +243,7 @@ const APPLICATION_PROFILES = {
     id: 'Swappable 48V E-Scooter Module',
     roleBadge: 'Primary Deep-Dive Scope (AIS-156 + NITI Aayog Swap Policy)',
     safetyStandard: 'AIS-156 Rev 3',
-specSource: 'AIS-156 Amendment 3 · NITI Aayog Battery Swapping Policy',
+    specSource: 'AIS-156 Amendment 3 · NITI Aayog Battery Swapping Policy',
     vMinReq: 44.0,
     vMaxReq: 54.0,
     usableEnergyMinWh: 1200,
@@ -286,7 +286,7 @@ specSource: 'AIS-156 Amendment 3 · NITI Aayog Battery Swapping Policy',
     id: '24V ICU Medical Cart Backup',
     roleBadge: 'Platform Reuse Proof #1 (Hospital Indoor Backup)',
     safetyStandard: 'IEC 62133-2',
-specSource: 'IEC 62133-2 · IEC 60601-1 (medical electrical equipment)',
+    specSource: 'IEC 62133-2 · IEC 60601-1 (medical electrical equipment)',
     vMinReq: 22.0,
     vMaxReq: 28.0,
     usableEnergyMinWh: 550,
@@ -329,10 +329,10 @@ specSource: 'IEC 62133-2 · IEC 60601-1 (medical electrical equipment)',
     id: '22.2V Agricultural Drone Pack',
     roleBadge: 'Platform Reuse Proof #2 (High C-Rate Flight)',
     safetyStandard: 'IEC 62133-2',
-specSource: 'IEC 62133-2 · UN 38.3 (transport testing)',
+    specSource: 'IEC 62133-2 · UN 38.3 (transport testing)',
     vMinReq: 20.0,
     vMaxReq: 25.2,
-    usableEnergyMinWh:350,
+    usableEnergyMinWh: 350,
     maxTemp1CCelsius: 58.0,
     maxMassKg: 5.0,
     maxChargeTimeMin: 35,
@@ -372,7 +372,7 @@ specSource: 'IEC 62133-2 · UN 38.3 (transport testing)',
     id: '48V Microgrid Rack',
     roleBadge: 'Platform Reuse Proof #3 (Stationary Prismatic LFP)',
     safetyStandard: 'IEC 62619',
-specSource: 'IEC 62619 · UL 9540 (stationary energy storage)',
+    specSource: 'IEC 62619 · UL 9540 (stationary energy storage)',
     vMinReq: 46.0,
     vMaxReq: 54.0,
     usableEnergyMinWh: 4000,
@@ -511,7 +511,7 @@ function evaluatePack(design, conditions, options = {}) {
   const cellIrMohm = modelMode === 'legacy' ? cell.irAcMohm : cell.irDcMohm;
   const interconnectMohm = modelMode === 'legacy'
     ? conditions.busbarResistance
-    : (seriesCount * busbar.resMohmPerStage / Math.max(1, Math.pow(parallelCount, 0.75))) + conditions.busbarResistance ;
+    : (seriesCount * busbar.resMohmPerStage / Math.max(1, Math.pow(parallelCount, 0.75))) + conditions.busbarResistance;
 
   const totalResistance = (cellIrMohm / parallelCount) * seriesCount + interconnectMohm; // mOhm
   const I_load = conditions.cRate * packCapacity;
@@ -534,8 +534,8 @@ function evaluatePack(design, conditions, options = {}) {
 
   // 1-Hour / 1C Discharge Thermal Rise vs Steady-State Infinite Horizon
   const dischargeDuration1CSec = 3600 * bms.dodWindow;
-  const rawSteadyTempActive = conditions.ambientTemp + (qGen * rTh);
   const rawTransientEndTempActive = conditions.ambientTemp + (qGen * rTh) * (1 - Math.exp(-(3600 / Math.max(0.2, conditions.cRate)) / tauSec));
+  const rawSteadyTempActive = conditions.ambientTemp + (qGen * rTh);
 
   // PCM latent heat clamping around 44°C (Fixes D3)
   const applyPcmClamp = (tempUnclamped, heatW, durationSec) => {
@@ -555,15 +555,16 @@ function evaluatePack(design, conditions, options = {}) {
     ? rawSteadyTempActive
     : applyPcmClamp(rawTransientEndTempActive, qGen, 3600 / Math.max(0.2, conditions.cRate));
 
-const ambientRef = conditions?.ambientTemp ?? 25;
-const duration1CSec = typeof dischargeDuration1CSec === 'number' ? dischargeDuration1CSec : 3600;
-const tempAtStated1C = modelMode === 'legacy'
-  ? ambientRef + (qGen1C * rTh)
-  : applyPcmClamp(
-      ambientRef + (qGen1C * rTh) * (1 - Math.exp(-duration1CSec / tauSec)),
-      qGen1C,
-      duration1CSec
-    );
+  const ambientRef = conditions?.ambientTemp ?? 25;
+  const duration1CSec = typeof dischargeDuration1CSec === 'number' ? dischargeDuration1CSec : 3600;
+  const tempAtStated1C = modelMode === 'legacy'
+    ? ambientRef + (qGen1C * rTh)
+    : applyPcmClamp(
+        ambientRef + (qGen1C * rTh) * (1 - Math.exp(-duration1CSec / tauSec)),
+        qGen1C,
+        duration1CSec
+      );
+
   // Usable Energy Calculation (Fixes D4, D5: Rate capability, DoD, cutoff, efficiency)
   const voltageDropAtLoad = I_load * (totalResistance / 1000);
   const dischargeEff = Math.max(0.72, Math.min(0.99, (packVoltage - voltageDropAtLoad) / packVoltage));
@@ -571,7 +572,7 @@ const tempAtStated1C = modelMode === 'legacy'
   const peukertFactor = peukertAt(conditions.cRate);
   const peukertFactor1C = peukertAt(1.0);
   const effectiveVMin = cell.family === 'LFP' ? Math.max(cell.vMin, 2.65) : cell.vMin;
-const cutoffPenalty = Math.max(0.65, Math.min(1.0, 1.0 - Math.max(0, conditions.bmsVoltCutoff - effectiveVMin) * 0.32));
+  const cutoffPenalty = Math.max(0.65, Math.min(1.0, 1.0 - Math.max(0, conditions.bmsVoltCutoff - effectiveVMin) * 0.32));
 
   const usableEnergyWh = modelMode === 'legacy'
     ? packEnergyWh
@@ -600,7 +601,6 @@ const cutoffPenalty = Math.max(0.65, Math.min(1.0, 1.0 - Math.max(0, conditions.
     : capexPerKWhThroughput;
 
   // Deterministic Cell Variation & Weakest Cell Analysis (Concept D / I1)
-  // Models +-3.5% cell resistance spread and +-2.2% capacity spread across the pack
   const cellVariationStats = computeCellVariation(seriesCount, parallelCount, cell, cellCurrentA, steadyPeakTemp, bms);
 
   // Concept A: Design Contract Engine (Fixes D9, H1)
@@ -610,7 +610,7 @@ const cutoffPenalty = Math.max(0.65, Math.min(1.0, 1.0 - Math.max(0, conditions.
     cellCurrentA, steadyPeakTemp, tempAtStated1C, packCostPerKWh, chargeTimeMinutes, totalMassEst, currency
   });
 
-  // Transparent, Mathematically Defined 0-100 Normalized Scores for Radar (Fixes Radar Arbitrary Score Critique)
+  // Transparent, Mathematically Defined 0-100 Normalized Scores for Radar
   const specificEnergyWhKg = usableEnergyAt1CWh / Math.max(0.5, totalMassEst);
   const scores = {
     specificEnergy: Math.round(Math.max(10, Math.min(100, (specificEnergyWhKg / 180) * 100))),
@@ -641,7 +641,6 @@ const cutoffPenalty = Math.max(0.65, Math.min(1.0, 1.0 - Math.max(0, conditions.
 // 6. CELL VARIATION & PARALLEL CURRENT SHARING ENGINE (Concept D / I1)
 // ============================================================================
 function computeCellVariation(seriesCount, parallelCount, cell, nominalCellCurrentA, steadyPeakTemp, bms) {
-  // Deterministic pseudo-random spread seeded by (r, c) so cell grid is repeatable
   const maxCols = Math.min(seriesCount, 30);
   const maxRows = Math.min(parallelCount, 30);
   const grid = [];
@@ -651,13 +650,12 @@ function computeCellVariation(seriesCount, parallelCount, cell, nominalCellCurre
   let minCapRatio = 1.0;
 
   for (let c = 0; c < maxCols; c++) {
-    // Compute parallel branch resistances for series column c
     const branchR = [];
     for (let r = 0; r < maxRows; r++) {
       const seed = Math.sin((c + 1) * 12.9898 + (r + 1) * 78.233) * 43758.5453;
-      const frac = seed - Math.floor(seed); // 0..1
-      const rMultiplier = 1.0 + (frac - 0.5) * 0.08; // +-4% IR spread
-      const capMultiplier = 1.0 + ((1 - frac) - 0.5) * 0.05; // +-2.5% capacity spread
+      const frac = seed - Math.floor(seed);
+      const rMultiplier = 1.0 + (frac - 0.5) * 0.08;
+      const capMultiplier = 1.0 + ((1 - frac) - 0.5) * 0.05;
       branchR.push({ rMultiplier, capMultiplier });
     }
     const conductanceSum = branchR.reduce((acc, b) => acc + (1 / b.rMultiplier), 0);
@@ -665,11 +663,9 @@ function computeCellVariation(seriesCount, parallelCount, cell, nominalCellCurre
     for (let r = 0; r < maxRows; r++) {
       if (!grid[r]) grid[r] = [];
       const b = branchR[r];
-      // Current sharing I_i = I_total * (G_i / sum(G))
       const currentShareRatio = (1 / b.rMultiplier) / (conductanceSum / maxRows);
       const cellAmp = nominalCellCurrentA * currentShareRatio;
 
-      // Center cells run warmer than perimeter cells
       const radialDist = Math.hypot((c - (maxCols - 1) / 2) / Math.max(1, maxCols), (r - (maxRows - 1) / 2) / Math.max(1, maxRows));
       const localDeltaT = (0.5 - radialDist) * 4.2 + (currentShareRatio - 1.0) * 8.5;
       const cellTempC = steadyPeakTemp + localDeltaT;
@@ -681,16 +677,14 @@ function computeCellVariation(seriesCount, parallelCount, cell, nominalCellCurre
       }
       if (b.capMultiplier < minCapRatio) minCapRatio = b.capMultiplier;
 
-      // Place NTC sensors evenly across array
-    
-const gridSlots = maxCols * maxRows;
-const ntcSlots = Math.max(0, Math.min(gridSlots, bms.ntcCount ?? 0));
-const ntcIndices = new Set(
-  Array.from({ length: ntcSlots }, (_, k) =>
-    Math.min(gridSlots - 1, Math.floor(((k + 0.5) * gridSlots) / ntcSlots))
-  )
-);
-const isNtcSensor = ntcIndices.has(c * maxRows + r);
+      const gridSlots = maxCols * maxRows;
+      const ntcSlots = Math.max(0, Math.min(gridSlots, bms.ntcCount ?? 0));
+      const ntcIndices = new Set(
+        Array.from({ length: ntcSlots }, (_, k) =>
+          Math.min(gridSlots - 1, Math.floor(((k + 0.5) * gridSlots) / ntcSlots))
+        )
+      );
+      const isNtcSensor = ntcIndices.has(c * maxRows + r);
       grid[r][c] = {
         id: `S${c + 1}-P${r + 1}`,
         cellTempC,
@@ -702,7 +696,6 @@ const isNtcSensor = ntcIndices.has(c * maxRows + r);
     }
   }
 
-  // Weakest cell in series limits pack capacity; balancing recovers part of spread
   const balanceRecovery = Math.min(0.02, (bms.balanceMa / 1000) * 0.015);
   const packCapacityDeratePct = Math.max(0.5, (1 - minCapRatio - balanceRecovery) * 100);
 
@@ -722,10 +715,9 @@ function evaluateDesignContracts(ctx) {
   const {
     design, conditions, appProfile, cell, busbar, spacing, bms,
     totalCells, packVoltage, usableEnergyAt1CWh, cellCurrentA,
-    steadyPeakTemp, tempAtStated1C, packCostPerKWh, chargeTimeMinutes, totalMassEst, currency
+    steadyPeakTemp, packCostPerKWh, chargeTimeMinutes, totalMassEst, currency
   } = ctx;
 
-  // Cell current = C-rate x cell capacity, independent of parallel count, so the fix is a lower C-rate or a stronger cell.
   const maxSafeCRate = Math.max(0.2, Math.floor((cell.maxContDischargeA / cell.capacity) * 10) / 10);
 
   const rules = [
@@ -755,41 +747,41 @@ function evaluateDesignContracts(ctx) {
         }
       }
     },
-(() => {
-  const app = String(design?.application ?? '');
-  const isScooter = /scooter/i.test(app);
-  const isMedicalOrDrone = /medical|drone|uav|compact/i.test(app);
-  const standard = isScooter
-    ? 'AIS-156 Rev 3'
-    : isMedicalOrDrone
-    ? 'IEC 62133-2'
-    : 'IEC 62619';
+    (() => {
+      const app = String(design?.application ?? '');
+      const isScooter = /scooter/i.test(app);
+      const isMedicalOrDrone = /medical|drone|uav|compact/i.test(app);
+      const standard = isScooter
+        ? 'AIS-156 Rev 3'
+        : isMedicalOrDrone
+        ? 'IEC 62133-2'
+        : 'IEC 62619';
 
-  return {
-    id: 'CON-AIS-03',
-    title: isScooter
-      ? 'AIS-156 Rev 3 Thermal Propagation & Cell Gap'
-      : `${standard} Cell Spacing & Thermal Clearance`,
-    passed: isScooter ? (spacing.ais156Pass && bms.ais156Compliant) : true,
-    severity: isScooter ? 'CRITICAL' : 'INFO',
-    measured: `${spacing.gapMm}mm gap • ${bms.ntcCount} NTC • CAN=${bms.hasCanTelemetry ? 'Yes' : 'No'}`,
-    limit: isScooter ? '≥ 2.0mm cell gap + ≥ 4 NTC sensors + CAN BMS' : `${standard} profile baseline`,
-    source: isScooter
-      ? 'MoRTH / ARAI AIS-156 Amendment 3 (L-Category EV Traction Packs)'
-      : appProfile.specSource || standard,
-    fixHint: isScooter
-      ? 'Select ≥2mm Cylindrical Holders and Advanced (Active Balancing, CAN bus) BMS tier.'
-      : 'No AIS-156 traction gap mandate for non-scooter profile.',
-    fixPatch: isScooter
-      ? {
-          design: {
-            ...(spacing.ais156Pass ? {} : { spacing: '2mm Cylindrical Holders' }),
-            ...(bms.ais156Compliant ? {} : { bmsTier: 'Advanced (Active Balancing, CAN bus)' }),
-          },
-        }
-      : { design: {} },
-  };
-})(),
+      return {
+        id: 'CON-AIS-03',
+        title: isScooter
+          ? 'AIS-156 Rev 3 Thermal Propagation & Cell Gap'
+          : `${standard} Cell Spacing & Thermal Clearance`,
+        passed: isScooter ? (spacing.ais156Pass && bms.ais156Compliant) : true,
+        severity: isScooter ? 'CRITICAL' : 'INFO',
+        measured: `${spacing.gapMm}mm gap • ${bms.ntcCount} NTC • CAN=${bms.hasCanTelemetry ? 'Yes' : 'No'}`,
+        limit: isScooter ? '≥ 2.0mm cell gap + ≥ 4 NTC sensors + CAN BMS' : `${standard} profile baseline`,
+        source: isScooter
+          ? 'MoRTH / ARAI AIS-156 Amendment 3 (L-Category EV Traction Packs)'
+          : appProfile.specSource || standard,
+        fixHint: isScooter
+          ? 'Select ≥2mm Cylindrical Holders and Advanced (Active Balancing, CAN bus) BMS tier.'
+          : 'No AIS-156 traction gap mandate for non-scooter profile.',
+        fixPatch: isScooter
+          ? {
+              design: {
+                ...(spacing.ais156Pass ? {} : { spacing: '2mm Cylindrical Holders' }),
+                ...(bms.ais156Compliant ? {} : { bmsTier: 'Advanced (Active Balancing, CAN bus)' }),
+              },
+            }
+          : { design: {} },
+      };
+    })(),
     {
       id: 'CON-THM-04',
       title: 'Active Operating Thermal Ceiling',
@@ -850,11 +842,11 @@ function evaluateDesignContracts(ctx) {
 
   return { rules, violations, criticalCount, warningCount, totalCells, packVoltage, usableEnergyAt1CWh, totalMassEst };
 }
+
 // ============================================================================
-// 8.WMTC MISSION PROFILE DUTY CYCLE GENERATOR (Concept C / I2)
+// 8. WMTC MISSION PROFILE DUTY CYCLE GENERATOR (Concept C / I2)
 // ============================================================================
 function generateWmtcDutyFactor(stepIdx, totalSteps) {
-  // Approximates UNECE GTR No. 2 (WMTC Part 1 Urban Scooter Cycle: stop-and-go peaks + regen braking)
   const phase = (stepIdx / totalSteps) * Math.PI * 6;
   const baseCruise = 0.65;
   const accelBurst = 0.55 * Math.pow(Math.sin(phase), 2) + 0.35 * Math.max(0, Math.sin(phase * 2.3));
@@ -864,7 +856,7 @@ function generateWmtcDutyFactor(stepIdx, totalSteps) {
   if (isDecel) return -0.15;
   return Math.max(0.1, rawDuty);
 }
-// ============================================================================
+
 const APP_USAGE = {
   'Swappable 48V E-Scooter Module': {
     kind: 'scooter', perDayLabel: 'Daily swap frequency', perDayUnit: 'swaps/day', cycleNoun: 'swap',
@@ -876,13 +868,13 @@ const APP_USAGE = {
     kind: 'icu', perDayLabel: 'Discharge cycles per day', perDayUnit: 'cycles/day', cycleNoun: 'backup cycle',
     min: 0.5, max: 2, step: 0.5, def: 1,
     hint: '0.5/day = occasional outages · 2.0/day = continuous mobile use',
-    loadW: 120, stationMarginUsd: 0 // loadW is an assumed average cart load
+    loadW: 120, stationMarginUsd: 0
   },
   '22.2V Agricultural Drone Pack': {
     kind: 'drone', perDayLabel: 'Flights per day', perDayUnit: 'flights/day', cycleNoun: 'flight',
     min: 2, max: 12, step: 1, def: 6,
     hint: '2–4/day = small farm · 8–12/day = contract spraying',
-    avgPowerW: 900, stationMarginUsd: 0 // avgPowerW is an assumed average flight draw
+    avgPowerW: 900, stationMarginUsd: 0
   },
   '48V Microgrid Rack': {
     kind: 'microgrid', perDayLabel: 'Cycles per day', perDayUnit: 'cycles/day', cycleNoun: 'cycle',
@@ -933,7 +925,6 @@ function getAppMetrics(application, ev, perDay, money) {
       card4: { label: 'Levelized cost (LCOE)', value: `${money(ev.fullLcosPerKWh, 3, 2)} / kWh`, tone: 'neutral', sub: `${dailyKwh.toFixed(1)} kWh shifted/day` }
     };
   }
-  // E-Scooter
   const km = usableWh / u.whPerKm;
   const costPerKmUsd = costPerCycleUsd / Math.max(1, km);
   const petrolUsd = u.petrolInrPerKm / USD_TO_INR;
@@ -952,11 +943,14 @@ function getAppMetrics(application, ev, perDay, money) {
     }
   };
 }
+
+// ============================================================================
 // MAIN REACT COMPONENT
 // ============================================================================
 export default function App() {
   const [activeTab, setActiveTab] = useState('workbench');
   const [copySuccess, setCopySuccess] = useState('');
+  const [hoveredCell, setHoveredCell] = useState(null);
   const [showWelcomeGuide, setShowWelcomeGuide] = useState(() => {
     try {
       return localStorage.getItem('alchocells_hide_welcome_v1') !== 'true';
@@ -974,6 +968,7 @@ export default function App() {
     }
     setShowWelcomeGuide(false);
   };
+
   // Load shared configuration from URL hash if present (#cfg=...)
   React.useEffect(() => {
     try {
@@ -1009,22 +1004,57 @@ export default function App() {
       const shareUrl = `${window.location.origin}${window.location.pathname}#cfg=${payload}`;
       window.history.replaceState(null, '', `#cfg=${payload}`);
       navigator.clipboard?.writeText(shareUrl);
-      setCopySuccess('Share link copied!');
+      setCopySuccess('Share link copied');
       setTimeout(() => setCopySuccess(''), 3000);
     } catch (e) {}
   };
+
   const [showReportModal, setShowReportModal] = useState(false);
-const [lightMode, setLightMode] = useState(() => {
-  try { return localStorage.getItem('theme') === 'light'; } catch (e) { return false; }
-});
-React.useEffect(() => {
-  document.documentElement.classList.toggle('light', lightMode);
-  try { localStorage.setItem('theme', lightMode ? 'light' : 'dark'); } catch (e) {}
-}, [lightMode]);
-  // Stage 6/7 Policy Controls: Model Mode Switch (Physics-Corrected vs Legacy) & Cost Basis
+
+  // Light Mode default (Non-AI Warm Drafting Paper palette), Dark Mode supported cleanly
+  const [lightMode, setLightMode] = useState(() => {
+    try { return localStorage.getItem('theme') !== 'dark'; } catch (e) { return true; }
+  });
+
+  React.useEffect(() => {
+    document.documentElement.classList.toggle('light', lightMode);
+    try { localStorage.setItem('theme', lightMode ? 'light' : 'dark'); } catch (e) {}
+  }, [lightMode]);
+
+  // Non-AI instrumentation color palette for Recharts
+  const chartPalette = useMemo(() => (
+    lightMode
+      ? {
+          steel: '#2F5D8A',
+          copper: '#B8532A',
+          pine: '#236B44',
+          rust: '#BD3832',
+          ochre: '#B37412',
+          slate: '#6B7280',
+          grid: '#E1DDD3',
+          tick: '#5A5E66',
+          tooltipBg: '#FFFFFF',
+          tooltipBorder: '#C6C0B2',
+          tooltipText: '#18191B'
+        }
+      : {
+          steel: '#6B9AC4',
+          copper: '#D98245',
+          pine: '#5BA37F',
+          rust: '#D96B66',
+          ochre: '#E5B65E',
+          slate: '#8E95A2',
+          grid: '#2E323B',
+          tick: '#949BA8',
+          tooltipBg: '#17191D',
+          tooltipBorder: '#404652',
+          tooltipText: '#ECECEF'
+        }
+  ), [lightMode]);
+
   const [modelMode, setModelMode] = useState('physics'); // 'physics' | 'legacy'
   const [costBasis, setCostBasis] = useState('volume');  // 'volume' | 'retail'
-  const [currency, setCurrency] = useState('INR');        // 'INR' | 'USD' (display only)
+  const [currency, setCurrency] = useState('INR');       // 'INR' | 'USD'
   const [showLegacyInfo, setShowLegacyInfo] = useState(false);
   const [showPassing, setShowPassing] = useState(false);
   const [showWelcome, setShowWelcome] = useState(() => {
@@ -1036,686 +1066,14 @@ React.useEffect(() => {
   };
   const contractSectionRef = React.useRef(null);
   const [swapsPerDay, setSwapsPerDay] = useState(2.5);
-const [reqText, setReqText] = useState('');
-  const [reqTargetSlot, setReqTargetSlot] = useState('current'); // 'current' | 'both_ab'
-  const [synthesisReport, setSynthesisReport] = useState(null);
 
-  const synthesizeAdvancedDesign = (inputText, targetMode = reqTargetSlot) => {
-    const raw = String(inputText || '').trim();
-    if (!raw) return;
-
-    const text = raw
-      .toLowerCase()
-      .replace(/\bvolts?\b/g, 'v')
-      .replace(/\bamp(?:s|ere(?:s)?|-?hour(?:s)?)\b/g, 'ah')
-      .replace(/\bkilo\s*watt[\s-]*hours?\b/g, 'kwh')
-      .replace(/\bwatt[\s-]*hours?\b/g, 'wh')
-      .replace(/\bdegrees?\s*(?:c|celsius)?\b/g, '°c')
-      .replace(/\bcelcius\b/g, '°c')
-      .replace(/\bkilos?\b/g, 'kg');
-
-const hasDomainSignal =
-    /\b(?:\d+(?:\.\d+)?\s*(?:v|ah|kwh|wh|kg|c|°c|mm|swaps?|cycles?)|\d+s\d*p?|\d+p)\b/i.test(text) ||
-    /\b(?:scooter|2w|3w|three[\s-]?wheeler|rickshaw|auto|ev|car|sedan|suv|microgrid|bess|storage|solar|rack|drone|uav|lfp|nmc|molicel|p42a|eve|lf50k|a123|26650|21700|prismatic|cylindrical|cheap|cheaper|cost|budget|petrol|light|lightweight|mass|weight|hot|heat|summer|ambient|thermal|cooling|passive|air|liquid|cold\s*plate|busbar|copper|nickel|bms|can|ais[\s-]?156|swap|life|cycle|range|energy|power|fast\s*charge)\b/i.test(text);
-
-  if (!hasDomainSignal) {
-    setSynthesisReport({
-      headline: 'Unrecognized input — no battery or vehicle constraints detected.',
-      parsedConstraints: ['Input check'],
-      autoChoices: ['No changes applied to active pack'],
-      tradeOffs: [
-        'Try specifying an application, voltage/energy, cell chemistry, mass cap, or cost goal (e.g., "48V scooter under 13.5 kg with LFP cheaper than petrol").'
-      ]
-    });
-    return;
-  }
-
-    const baseSlot = allAppDesigns[application]?.[designSelection] || {
-      cellChemistry: 'Samsung 35E',
-      series: 14,
-      parallel: 8,
-      busbars: 'Nickel Strips (0.15mm)',
-      cooling: 'Passive (Natural Convection)',
-      spacing: '2mm Cylindrical Holders',
-      bmsTier: 'Standard (Passive Balancing)'
-    };
-
-    const isNegated = (pattern) => {
-      const match = text.match(pattern);
-      if (!match || match.index === undefined) return false;
-      const before = text.slice(Math.max(0, match.index - 24), match.index);
-      return /\b(?:no|not|without|avoid|skip|never|zero|exclude|ban)\b(?:\s+\w+){0,2}\s*$/i.test(before);
-    };
-
-    const isAffirmed = (pattern) => pattern.test(text) && !isNegated(pattern);
-
-    const parsedConstraints = [];
-    const autoChoices = [];
-    const tradeOffs = [];
-
-    // 1. Application profile
-    let nextApp = application;
-    if (/\b(?:scooter|e-?scooter|zomato|swiggy|ev\s*2w|two[\s-]*wheeler|moped|swap(?:pable)?|rider|commuter)\b/i.test(text)) {
-      nextApp = 'Swappable 48V E-Scooter Module';
-      parsedConstraints.push('Application: Swappable 48V E-Scooter Module');
-    } else if (/\b(?:icu|medical|hospital|cart|clinical|patient|healthcare)\b/i.test(text)) {
-      nextApp = '24V ICU Medical Cart Backup';
-      parsedConstraints.push('Application: 24V ICU Medical Cart Backup');
-    } else if (/\b(?:drone|uav|agri(?:cultural)?|spray(?:ing)?|flight|payload|quadcopter)\b/i.test(text)) {
-      nextApp = '22.2V Agricultural Drone Pack';
-      parsedConstraints.push('Application: 22.2V Agricultural Drone Pack');
-    } else if (/\b(?:microgrid|solar|bess|ess|grid|rack|stationary|inverter|storage)\b/i.test(text)) {
-      nextApp = '48V Microgrid Rack';
-      parsedConstraints.push('Application: 48V Microgrid Rack');
-    }
-
-    const profile = APPLICATION_PROFILES[nextApp] || APPLICATION_PROFILES['Swappable 48V E-Scooter Module'];
-    const usageCfg = APP_USAGE[nextApp] || APP_USAGE['Swappable 48V E-Scooter Module'];
-    const isScooterApp = /scooter/i.test(nextApp);
-
-    // 2. Operating conditions (ambient °C, C-rate, daily duty, AIS-156)
-    const nextParams = { ...params };
-    const tempMatch = text.match(/(-?\d+(?:\.\d+)?)\s*°c\b/i);
-    if (tempMatch) {
-      nextParams.ambientTemp = Math.max(-10, Math.min(55, parseFloat(tempMatch[1])));
-      parsedConstraints.push(`Ambient temp: ${nextParams.ambientTemp}°C`);
-    }
-
-    const cRateMatch = text.match(/\b(\d+(?:\.\d+)?)\s*c(?:\s*(?:discharge|rate|load|dchg))?\b/i);
-    if (cRateMatch) {
-      nextParams.cRate = Math.max(0.2, Math.min(5.0, parseFloat(cRateMatch[1])));
-      parsedConstraints.push(`Discharge rate: ${nextParams.cRate.toFixed(1)}C`);
-    }
-
-    let nextSwaps = swapsPerDay;
-    const swapMatch = text.match(/\b(\d+(?:\.\d+)?)\s*(?:swaps?|cycles?|flights?)\s*(?:\/|\s*per\s*)\s*day\b/i);
-    if (swapMatch) {
-      nextSwaps = Math.max(usageCfg.min, Math.min(usageCfg.max, parseFloat(swapMatch[1])));
-      parsedConstraints.push(`Duty rate: ${nextSwaps.toFixed(1)} ${usageCfg.perDayUnit}`);
-    } else if (/\b(?:delivery|zomato|swiggy|fleet|commercial|heavy\s*duty)\b/i.test(text)) {
-      nextSwaps = Math.min(usageCfg.max, Math.max(usageCfg.def, 3.5));
-      parsedConstraints.push(`High-duty fleet profile: ${nextSwaps.toFixed(1)} ${usageCfg.perDayUnit}`);
-    }
-
-    const enforceAis156 = isScooterApp || isAffirmed(/\bais-?156\b/i);
-    if (enforceAis156) {
-      parsedConstraints.push('Compliance: AIS-156 Rev 3 gap & CAN BMS');
-    }
-
-    // 3. Explicit numeric constraints (Voltage, S/P, Energy Wh/kWh, Mass kg, Peak Temp °C)
-    const spMatch = text.match(/\b(\d{1,2})\s*s\s*[x×\-/]?\s*(\d{1,2})\s*p\b/i);
-    const sMatch = text.match(/\b(\d{1,2})\s*s(?:\s+series|\b)/i);
-    const pMatch = text.match(/\b(\d{1,2})\s*p(?:\s+parallel|\b)/i);
-    const voltMatch = text.match(/\b(\d{1,3}(?:\.\d+)?)\s*v\b(?!\s*\/)/i);
-    const energyMatch = text.match(/\b(\d+(?:\.\d+)?)\s*(kwh|wh)\b/i);
-    const massCapMatch = text.match(/(?:under|below|less\s*than|<|<=|max(?:imum)?(?:\s*mass|\s*weight)?(?:\s*of)?)\s*(\d+(?:\.\d+)?)\s*kg\b/i);
-    const maxTempMatch = text.match(/(?:peak|cell|max(?:imum)?)\s*(?:temp(?:erature)?\s*)?(?:under|below|<|<=|at\s*most)\s*(\d+(?:\.\d+)?)\s*°c\b/i);
-
-    const targetVoltage = voltMatch ? parseFloat(voltMatch[1]) : null;
-  const targetWh = energyMatch
-      ? (energyMatch[2].toLowerCase() === 'kwh' ? parseFloat(energyMatch[1]) * 1000 : parseFloat(energyMatch[1]))
-      : profile.usableEnergyMinWh;
-    const maxMassKg = massCapMatch ? parseFloat(massCapMatch[1]) : null;
-    const maxPeakTempC = maxTempMatch ? parseFloat(maxTempMatch[1]) : Math.min(nextParams.bmsTempTrip, profile.maxTemp1CCelsius + 3);
-
-    if (targetVoltage) parsedConstraints.push(`Nominal voltage: ~${targetVoltage}V`);
-    if (spMatch) parsedConstraints.push(`Topology: ${spMatch[1]}S${spMatch[2]}P`);
-    else {
-      if (sMatch) parsedConstraints.push(`Series: ${sMatch[1]}S`);
-      if (pMatch) parsedConstraints.push(`Parallel: ${pMatch[1]}P`);
-    }
-    if (targetWh) parsedConstraints.push(`Target energy: ≥ ${Math.round(targetWh)} Wh`);
-    if (maxMassKg !== null) parsedConstraints.push(`Mass cap: ≤ ${maxMassKg} kg`);
-    if (maxTempMatch) parsedConstraints.push(`Peak temp cap: ≤ ${maxPeakTempC}°C`);
-
-    // 4. Objective weights
-    const weights = {
-      cost: isAffirmed(/\b(?:₹\s*\/\s*km|cost|cheap|lcos|economy|economical|budget|affordable)\b/i) ? 2.4 : 0.8,
-      life: isAffirmed(/\b(?:life|cycle|durable|longevity|long[\s-]*last(?:ing)?|aging|degradation|soh)\b/i) ? 2.2 : 0.7,
-      thermal: isAffirmed(/\b(?:cool|thermal|overheat|heat|hot|summer|margin|safe(?:ty)?)\b/i) ? 2.0 : 0.9,
-      mass: (maxMassKg !== null || isAffirmed(/\b(?:light|lightweight|weight|compact|portable)\b/i)) ? 1.8 : 0.7,
-      charge: isAffirmed(/\b(?:fast\s*charg(?:e|ing)|quick\s*charge|turnaround|rapid)\b/i) ? 1.8 : 0.5
-    };
-
-    // 5. Enumerate & score candidate designs through evaluatePack()
-    const cellKeys = Object.keys(CELL_LIBRARY);
-    const coolingKeys = Object.keys(COOLING_SPECS);
-    const busbarKeys = Object.keys(BUSBAR_SPECS);
-    const candidates = [];
-
-    cellKeys.forEach((chemKey) => {
-      const cSpec = CELL_LIBRARY[chemKey];
-      const cellRegexMap = {
-        'Samsung 35E': /\b(?:35e|18650|samsung)\b/i,
-        'Molicel P42A': /\b(?:molicel|p42a|21700)\b/i,
-        'A123 26650 LFP': /\b(?:a123|26650|anr26650)\b/i,
-        'EVE LF50K': /\b(?:lf50k|prismatic)\b/i,
-        'EVE C33 15Ah LFP': /\b(?:c33|15\s*ah)\b/i
-      };
-
-      const explicitCellMatch = cellRegexMap[chemKey] && isAffirmed(cellRegexMap[chemKey]);
-      const bannedCell =
-        (cellRegexMap[chemKey] && isNegated(cellRegexMap[chemKey])) ||
-        (cSpec.family === 'LFP' && isNegated(/\blfp\b/i)) ||
-        (cSpec.family === 'NMC' && isNegated(/\bnmc\b/i));
-
-      if (bannedCell && !explicitCellMatch) return;
-
-      const familyBonus =
-        (cSpec.family === 'LFP' && isAffirmed(/\blfp\b/i) ? -35 : 0) +
-        (cSpec.family === 'NMC' && isAffirmed(/\bnmc\b/i) ? -35 : 0) +
-        (explicitCellMatch ? -80 : 0);
-
-      let sVal = baseSlot.series;
-      if (spMatch) sVal = parseInt(spMatch[1], 10);
-      else if (targetVoltage) sVal = Math.max(1, Math.min(60, Math.round(targetVoltage / cSpec.voltage)));
-      else if (sMatch) sVal = parseInt(sMatch[1], 10);
-      else sVal = Math.max(4, Math.min(40, Math.round(((profile.vMinReq + profile.vMaxReq) / 2) / cSpec.voltage)));
-
-      const pMax = cSpec.capacity >= 25 ? 4 : 16;
-      const pCandidates = (spMatch || pMatch)
-        ? [spMatch ? parseInt(spMatch[2], 10) : parseInt(pMatch[1], 10)]
-        : Array.from({ length: pMax }, (_, idx) => idx + 1);
-
-      pCandidates.forEach((pVal) => {
-        if (targetWh && !spMatch && !pMatch) {
-          const whAtP = sVal * pVal * cSpec.voltage * cSpec.capacity;
-          if (whAtP < targetWh * 0.85 && pVal < pMax) return;
-        }
-
-        coolingKeys.forEach((coolKey) => {
-          const coolSpec = COOLING_SPECS[coolKey];
-          const coolRegexMap = {
-            'Passive (Natural Convection)': /\b(?:passive|natural\s*convection|silent|no\s*fan)\b/i,
-            'Active Air (Forced Fans)': /\b(?:active\s*air|fan(?:s)?|forced\s*air|blower|airflow)\b/i,
-            'Liquid Cooling Plate (Bottom)': /\b(?:liquid|cold\s*plate|chiller|water\s*cool)\b/i,
-            'Phase Change Material (PCM)': /\b(?:pcm|phase\s*change|paraffin|latent)\b/i
-          };
-          const coolBanned = coolRegexMap[coolKey] && isNegated(coolRegexMap[coolKey]);
-          const coolExplicit = coolRegexMap[coolKey] && isAffirmed(coolRegexMap[coolKey]);
-          if (coolBanned && !coolExplicit) return;
-
-          const requiredCellA = (nextParams.cRate * pVal * cSpec.capacity) / Math.max(1, pVal);
-          const busKey = busbarKeys.find((b) => BUSBAR_SPECS[b].ampLimitPerBranch >= requiredCellA * 1.1)
-            || (cSpec.capacity >= 25 ? 'Heavy Copper Busbars (Prismatic)' : 'Copper-Nickel Sandwich (0.2mm)');
-
-          const spacingKey = enforceAis156
-            ? '3.5mm AIS-156 Thermal Gap'
-            : (isAffirmed(/\b5\s*mm\b/i) ? '5mm High-Airflow Matrix' : '2mm Cylindrical Holders');
-
-          const bmsKey = enforceAis156
-            ? 'Advanced (Active Balancing, CAN bus)'
-            : (isAffirmed(/\b(?:asil|automotive|dual\s*mcu)\b/i)
-                ? 'Automotive-Grade (ASIL-C, Dual MCU)'
-                : isAffirmed(/\b(?:can|active\s*balanc|advanced)\b/i)
-                  ? 'Advanced (Active Balancing, CAN bus)'
-                  : 'Standard (Passive Balancing)');
-
-          const candDesign = {
-            application: nextApp,
-            cellChemistry: chemKey,
-            series: sVal,
-            parallel: pVal,
-            busbars: busKey,
-            cooling: coolKey,
-            spacing: spacingKey,
-            bmsTier: bmsKey
-          };
-
-          const ev = evaluatePack(candDesign, nextParams, evalOptions);
-          const appM = getAppMetrics(nextApp, ev, nextSwaps, money);
-
-          const hardViolations = [];
-          if (maxMassKg !== null && ev.totalMassEst > maxMassKg) {
-            hardViolations.push(`Mass ${ev.totalMassEst.toFixed(2)} kg > ${maxMassKg} kg`);
-          }
-          if (targetWh !== null && ev.usableEnergyAt1CWh < targetWh) {
-            hardViolations.push(`Usable energy ${Math.round(ev.usableEnergyAt1CWh)} Wh < ${Math.round(targetWh)} Wh`);
-          }
-          if (ev.steadyPeakTemp > maxPeakTempC) {
-            hardViolations.push(`Peak temp ${ev.steadyPeakTemp.toFixed(1)}°C > ${maxPeakTempC}°C`);
-          }
-          if (ev.cellCurrentA > cSpec.maxContDischargeA) {
-            hardViolations.push(`Cell current ${ev.cellCurrentA.toFixed(1)}A > ${cSpec.maxContDischargeA}A`);
-          }
-          if (enforceAis156 && (!ev.spacing.ais156Pass || !ev.bms.ais156Compliant)) {
-            hardViolations.push('AIS-156 spacing/BMS requirement unmet');
-          }
-
-          const penalty = hardViolations.length * 400
-            + (maxMassKg !== null ? Math.max(0, ev.totalMassEst - maxMassKg) * 60 : 0)
-            + (targetWh !== null ? Math.max(0, (targetWh - ev.usableEnergyAt1CWh) / 25) : 0)
-            + Math.max(0, ev.steadyPeakTemp - maxPeakTempC) * 20;
-
-          const objectiveScore =
-            penalty +
-            familyBonus +
-            (coolExplicit ? -30 : 0) +
-            (coolSpec.parasiticW > 0 && isNegated(/\b(?:fan|active|power\s*draw)\b/i) ? 25 : 0) +
-            weights.cost * (appM.costPerCycleUsd * 120 + ev.packCostPerKWh * 0.12) +
-            weights.life * ((4000 - ev.effectiveCycles) * 0.04) +
-            weights.thermal * (Math.max(0, ev.steadyPeakTemp - 35) * 1.4) +
-            weights.mass * (ev.totalMassEst * 5.0) +
-            weights.charge * (ev.chargeTimeMinutes * 0.35);
-
-          candidates.push({
-            design: candDesign,
-            ev,
-            appM,
-            hardViolations,
-            score: objectiveScore
-          });
-        });
-      });
-    });
-
-    candidates.sort((a, b) => a.score - b.score);
-    const primary = candidates[0];
-    if (!primary) return;
-
-    // Pick a distinct LFP / cost-or-longevity alternative for Option B when populating both slots
-    const lfpAlternatives = candidates.filter(
-      (c) => c.ev.cell.family === 'LFP' && c.design.cellChemistry !== primary.design.cellChemistry
-    );
-    const secondary = (lfpAlternatives[0] || candidates[1] || primary);
-
-    setApplication(nextApp);
-    setParams(nextParams);
-    setSwapsPerDay(nextSwaps);
-
-    setAllAppDesigns((prev) => {
-      const appMap = { ...(prev[nextApp] || {}) };
-      if (targetMode === 'both_ab') {
-        appMap['Option A (High Energy, Active Cooling)'] = { ...primary.design };
-        appMap['Option B (High Power, LFP Chemistry)'] = { ...secondary.design };
-      } else {
-        appMap[designSelection] = { ...primary.design };
-      }
-      return { ...prev, [nextApp]: appMap };
-    });
-
-    if (targetMode === 'both_ab') {
-      setDesignSelection('Option A (High Energy, Active Cooling)');
-    }
-    setSimData([]);
-
-    autoChoices.push(
-      `${primary.design.series}S${primary.design.parallel}P ${primary.design.cellChemistry}`,
-      `Cooling: ${primary.design.cooling.split(' (')[0]}`,
-      `Busbars: ${primary.design.busbars.split(' (')[0]}`,
-      `BMS: ${primary.design.bmsTier.split(' (')[0]}`
-    );
-
-    if (primary.hardViolations.length > 0) {
-      tradeOffs.push(...primary.hardViolations);
-    }
-    if (targetMode === 'both_ab' && secondary !== primary) {
-      tradeOffs.push(
-        `Option B alternative: ${secondary.design.series}S${secondary.design.parallel}P ${secondary.design.cellChemistry} (${secondary.ev.totalMassEst.toFixed(2)} kg, ${secondary.ev.effectiveCycles.toLocaleString()} cyc, ${secondary.appM.unitCost.value})`
-      );
-    }
-setSynthesisReport({
-      headline: `${primary.design.series}S${primary.design.parallel}P ${primary.design.cellChemistry} — ${primary.ev.totalMassEst.toFixed(2)} kg · ${Math.round(primary.ev.usableEnergyAt1CWh)} Wh · ${primary.ev.steadyPeakTemp.toFixed(1)}°C @ ${nextParams.ambientTemp}°C · ${primary.appM.unitCost.value}`,
-      parsedConstraints,
-      autoChoices,
-      tradeOffs
-    });
- 
-  };
-  const [geminiApiKey, setGeminiApiKey] = useState('');
-  const [isSynthesizing, setIsSynthesizing] = useState(false);
-
-  const parseBriefWithGemini = async (rawPrompt, apiKey) => {
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
-
-    const systemPrompt = [
-      'You extract battery pack design requirements into JSON.',
-      `Allowed applications: ${JSON.stringify(Object.keys(APPLICATION_PROFILES))}`,
-      `Allowed cellChemistry: ${JSON.stringify(Object.keys(CELL_LIBRARY))}`,
-      `Allowed cooling: ${JSON.stringify(Object.keys(COOLING_SPECS))}`,
-      `Allowed busbars: ${JSON.stringify(Object.keys(BUSBAR_SPECS))}`,
-      `Allowed spacing: ${JSON.stringify(Object.keys(SPACING_SPECS))}`,
-      `Allowed bmsTier: ${JSON.stringify(Object.keys(BMS_SPECS))}`,
-      'Return ONLY valid JSON with optional keys: application, cellChemistry, series, parallel, targetWh, maxMassKg, ambientTemp, cRate, swapsPerDay, cooling, busbars, spacing, bmsTier, priority.'
-    ].join('\n');
-
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ role: 'user', parts: [{ text: `${systemPrompt}\n\nRequirement: ${rawPrompt}` }] }],
-        generationConfig: {
-          responseMimeType: 'application/json',
-          temperature: 0.1
-        }
-      })
-    });
-
-    if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
-    const data = await res.json();
-    const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!rawJson) throw new Error('Empty Gemini response');
-    return JSON.parse(rawJson);
-  };
-
-  const handleSynthesizeClick = async () => {
-    const trimmed = String(reqText || '').trim();
-    if (!trimmed) return;
-
-    if (!geminiApiKey.trim()) {
-      synthesizeAdvancedDesign(trimmed, reqTargetSlot);
-      return;
-    }
-
-    setIsSynthesizing(true);
-    try {
-      const parsed = await parseBriefWithGemini(trimmed, geminiApiKey);
-      const translatedParts = [trimmed];
-      if (parsed.application) translatedParts.push(`application ${parsed.application}`);
-      if (parsed.cellChemistry) translatedParts.push(`cell ${parsed.cellChemistry}`);
-      if (parsed.series) translatedParts.push(`${parsed.series}S`);
-      if (parsed.parallel) translatedParts.push(`${parsed.parallel}P`);
-      if (parsed.targetWh) translatedParts.push(`${parsed.targetWh} Wh`);
-      if (parsed.maxMassKg) translatedParts.push(`under ${parsed.maxMassKg} kg`);
-      if (typeof parsed.ambientTemp === 'number') translatedParts.push(`${parsed.ambientTemp}°C`);
-      if (typeof parsed.cRate === 'number') translatedParts.push(`${parsed.cRate}C`);
-      if (typeof parsed.swapsPerDay === 'number') translatedParts.push(`${parsed.swapsPerDay} swaps/day`);
-      if (parsed.cooling) translatedParts.push(parsed.cooling);
-      if (parsed.busbars) translatedParts.push(parsed.busbars);
-      if (parsed.spacing) translatedParts.push(parsed.spacing);
-      if (parsed.bmsTier) translatedParts.push(parsed.bmsTier);
-      if (parsed.priority) translatedParts.push(`priority ${parsed.priority}`);
-
-      synthesizeAdvancedDesign(translatedParts.join(', '), reqTargetSlot);
-    } catch {
-      synthesizeAdvancedDesign(trimmed, reqTargetSlot);
-    } finally {
-      setIsSynthesizing(false);
-    }
-  };
-const applyRequirementsText = (inputText) => {
-    const raw = String(inputText || '').trim();
-    if (!raw) return;
-
-    const text = raw
-      .toLowerCase()
-      .replace(/\bvolts?\b/g, 'v')
-      .replace(/\bamp(?:s|ere(?:s)?|-?hour(?:s)?)\b/g, 'ah')
-      .replace(/\bkilo\s*watt[\s-]*hours?\b/g, 'kwh')
-      .replace(/\bwatt[\s-]*hours?\b/g, 'wh')
-      .replace(/\bdegrees?\s*(?:c|celsius)?\b/g, '°c')
-      .replace(/\bcelcius\b/g, '°c')
-      .replace(/\bkilos?\b/g, 'kg');
-
-    const currentSlot = allAppDesigns[application]?.[designSelection] || {
-      cellChemistry: 'Samsung 35E',
-      series: 14,
-      parallel: 8,
-      busbars: 'Nickel Strips (0.15mm)',
-      cooling: 'Passive (Natural Convection)',
-      spacing: '2mm Cylindrical Holders',
-      bmsTier: 'Standard (Passive Balancing)'
-    };
-
-    // Helper: checks if a pattern appears without an immediate negation right before it
-    const hasPositive = (pattern) => {
-      const m = text.match(pattern);
-      if (!m || m.index === undefined) return false;
-      const prefix = text.slice(Math.max(0, m.index - 18), m.index);
-      return !/\b(?:no|not|without|avoid|skip|never|zero)\b\s*$/i.test(prefix);
-    };
-
-    const hasNegation = (pattern) => {
-      const m = text.match(pattern);
-      if (!m || m.index === undefined) return false;
-      const prefix = text.slice(Math.max(0, m.index - 18), m.index);
-      return /\b(?:no|not|without|avoid|skip|never|zero)\b\s*$/i.test(prefix);
-    };
-
-    // 1. Application profile matching
-    let nextApp = application;
-    if (/\b(?:scooter|e-?scooter|zomato|swiggy|ev\s*2w|two[\s-]*wheeler|moped|swap(?:pable)?|rider|commuter)\b/i.test(text)) {
-      nextApp = 'Swappable 48V E-Scooter Module';
-    } else if (/\b(?:icu|medical|hospital|cart|clinical|patient|healthcare)\b/i.test(text)) {
-      nextApp = '24V ICU Medical Cart Backup';
-    } else if (/\b(?:drone|uav|agri(?:cultural)?|spray(?:ing)?|flight|payload|quadcopter)\b/i.test(text)) {
-      nextApp = '22.2V Agricultural Drone Pack';
-    } else if (/\b(?:microgrid|solar|bess|ess|grid|rack|stationary|inverter|storage)\b/i.test(text)) {
-      nextApp = '48V Microgrid Rack';
-    }
-
-    const profile = APPLICATION_PROFILES[nextApp] || APPLICATION_PROFILES['Swappable 48V E-Scooter Module'];
-    const isScooterApp = /scooter/i.test(nextApp);
-
-    // 2. Cell chemistry scoring (respecting negations like "no LFP" or "not NMC")
-    const availableCells = Object.keys(CELL_LIBRARY);
-    const cellScores = Object.fromEntries(availableCells.map((k) => [k, 0]));
-
-    if (/\b(?:molicel|p42a|21700)\b/i.test(text)) cellScores['Molicel P42A'] += 10;
-    if (/\b(?:a123|26650|anr26650)\b/i.test(text)) cellScores['A123 26650 LFP'] += 10;
-    if (/\b(?:lf50k|prismatic)\b/i.test(text)) cellScores['EVE LF50K'] += 10;
-    if (/\b(?:c33|15\s*ah)\b/i.test(text) && CELL_LIBRARY['EVE C33 15Ah LFP']) {
-      cellScores['EVE C33 15Ah LFP'] += 10;
-    }
-    if (/\b(?:35e|18650|samsung)\b/i.test(text)) cellScores['Samsung 35E'] += 10;
-
-    if (hasPositive(/\blfp\b/i)) {
-      availableCells.forEach((k) => {
-        if (CELL_LIBRARY[k].family === 'LFP') cellScores[k] += 4;
-      });
-    }
-    if (hasNegation(/\blfp\b/i)) {
-      availableCells.forEach((k) => {
-        if (CELL_LIBRARY[k].family === 'LFP') cellScores[k] -= 20;
-      });
-    }
-    if (hasPositive(/\bnmc\b/i)) {
-      availableCells.forEach((k) => {
-        if (CELL_LIBRARY[k].family === 'NMC') cellScores[k] += 4;
-      });
-    }
-    if (hasNegation(/\bnmc\b/i)) {
-      availableCells.forEach((k) => {
-        if (CELL_LIBRARY[k].family === 'NMC') cellScores[k] -= 20;
-      });
-    }
-
-    // Intent-based cell hints when chemistry wasn't explicitly named
-    if (/\b(?:high\s*(?:c|power|discharge|current|punch)|burst|fast\s*charg(?:e|ing))\b/i.test(text)) {
-      cellScores['Molicel P42A'] += 2;
-      if (CELL_LIBRARY['A123 26650 LFP']) cellScores['A123 26650 LFP'] += 2;
-    }
-    if (/\b(?:long\s*(?:life|cycle)|high\s*cycle|durable|longevity|safe(?:ty)?|thermal\s*runaway)\b/i.test(text)) {
-      availableCells.forEach((k) => {
-        if (CELL_LIBRARY[k].family === 'LFP') cellScores[k] += 2;
-      });
-    }
-
-    let nextCellKey = currentSlot.cellChemistry;
-    const bestScoredCell = Object.entries(cellScores).sort((a, b) => b[1] - a[1])[0];
-    if (bestScoredCell && bestScoredCell[1] > 0) {
-      nextCellKey = bestScoredCell[0];
-    }
-    const cellSpec = CELL_LIBRARY[nextCellKey] || CELL_LIBRARY['Samsung 35E'];
-
-    // 3. Topology (S / P), nominal voltage, or target Wh/kWh
-    let nextSeries = currentSlot.series;
-    let nextParallel = currentSlot.parallel;
-
-    const spMatch = text.match(/\b(\d{1,2})\s*s\s*[x×\-/]?\s*(\d{1,2})\s*p\b/i);
-    if (spMatch) {
-      nextSeries = Math.max(1, Math.min(60, parseInt(spMatch[1], 10)));
-      nextParallel = Math.max(1, Math.min(60, parseInt(spMatch[2], 10)));
-    } else {
-      const sMatch = text.match(/\b(\d{1,2})\s*s(?:\s+series|\b)/i);
-      const pMatch = text.match(/\b(\d{1,2})\s*p(?:\s+parallel|\b)/i);
-      const vMatch = text.match(/\b(\d{1,3}(?:\.\d+)?)\s*v\b(?!\s*\/)/i);
-
-      if (vMatch) {
-        const targetV = parseFloat(vMatch[1]);
-        nextSeries = Math.max(1, Math.min(60, Math.round(targetV / cellSpec.voltage)));
-      } else if (sMatch) {
-        nextSeries = Math.max(1, Math.min(60, parseInt(sMatch[1], 10)));
-      }
-
-      if (pMatch) {
-        nextParallel = Math.max(1, Math.min(60, parseInt(pMatch[1], 10)));
-      }
-    }
-
-    const energyMatch = text.match(/\b(\d+(?:\.\d+)?)\s*(kwh|wh)\b/i);
-    if (energyMatch && !spMatch && !/\b\d{1,2}\s*p\b/i.test(text)) {
-      const targetWh = energyMatch[2].toLowerCase() === 'kwh'
-        ? parseFloat(energyMatch[1]) * 1000
-        : parseFloat(energyMatch[1]);
-      const perSeriesWh = Math.max(1, nextSeries * cellSpec.voltage * cellSpec.capacity);
-      nextParallel = Math.max(1, Math.min(40, Math.ceil(targetWh / perSeriesWh)));
-    }
-
-    // 4. Cooling, busbars, spacing, and BMS
-    let nextCooling = currentSlot.cooling;
-    if (hasPositive(/\b(?:liquid|cold\s*plate|chiller|water\s*cool)\b/i)) {
-      nextCooling = 'Liquid Cooling Plate (Bottom)';
-    } else if (hasPositive(/\b(?:pcm|phase\s*change|paraffin|latent)\b/i)) {
-      nextCooling = 'Phase Change Material (PCM)';
-    } else if (hasPositive(/\b(?:active\s*air|fan(?:s)?|forced\s*air|blower|airflow)\b/i)) {
-      nextCooling = 'Active Air (Forced Fans)';
-    } else if (hasPositive(/\b(?:passive|natural\s*convection|silent|no\s*fan)\b/i) || hasNegation(/\b(?:fan|active\s*cool|pump)\b/i)) {
-      nextCooling = 'Passive (Natural Convection)';
-    }
-
-    let nextBusbar = currentSlot.busbars;
-    if (/\b(?:heavy\s*copper|cu\s*busbar|copper\s*bar|2\.0\s*mm)\b/i.test(text)) {
-      nextBusbar = 'Heavy Copper Busbars (Prismatic)';
-    } else if (/\b(?:laser.*al(?:uminum)?|al(?:uminum)?\s*busbar|0\.8\s*mm)\b/i.test(text)) {
-      nextBusbar = 'Laser-welded Aluminum';
-    } else if (/\b(?:cu[\s-]*ni|copper[\s-]*nickel|sandwich|0\.2\s*mm)\b/i.test(text)) {
-      nextBusbar = 'Copper-Nickel Sandwich (0.2mm)';
-    } else if (/\b(?:nickel|ni\s*strip|0\.15\s*mm)\b/i.test(text)) {
-      nextBusbar = 'Nickel Strips (0.15mm)';
-    }
-
-    let nextSpacing = currentSlot.spacing;
-    if (/\b5\s*mm\b/i.test(text)) {
-      nextSpacing = '5mm High-Airflow Matrix';
-    } else if (/\b3\.5\s*mm\b/i.test(text) || /\bais-?156\b/i.test(text)) {
-      nextSpacing = isScooterApp ? '3.5mm AIS-156 Thermal Gap' : '2mm Cylindrical Holders';
-    } else if (/\b2\s*mm\b/i.test(text)) {
-      nextSpacing = '2mm Cylindrical Holders';
-    } else if (/\b(?:1\.5\s*mm|compact)\b/i.test(text)) {
-      nextSpacing = '1.5mm Compact Holders';
-    }
-    if (!isScooterApp && /ais-?156/i.test(nextSpacing)) {
-      nextSpacing = '2mm Cylindrical Holders';
-    }
-
-    let nextBms = currentSlot.bmsTier;
-    if (/\b(?:asil|automotive|dual\s*mcu|pyro)\b/i.test(text)) {
-      nextBms = 'Automotive-Grade (ASIL-C, Dual MCU)';
-    } else if (/\b(?:can|active\s*balanc|advanced|telemetry)\b/i.test(text)) {
-      nextBms = 'Advanced (Active Balancing, CAN bus)';
-    } else if (/\b(?:standard|passive\s*balanc|basic\s*bms)\b/i.test(text)) {
-      nextBms = 'Standard (Passive Balancing)';
-    }
-
-    // 5. Operating parameters (ambient °C, C-rate, cutoff V, daily swaps)
-    const nextParams = { ...params };
-    const tempMatch = text.match(/(-?\d+(?:\.\d+)?)\s*°c\b/i);
-    if (tempMatch) {
-      nextParams.ambientTemp = Math.max(-10, Math.min(55, parseFloat(tempMatch[1])));
-    }
-
-    const cRateMatch = text.match(/\b(\d+(?:\.\d+)?)\s*c(?:\s*(?:discharge|rate|load))?\b/i);
-    if (cRateMatch) {
-      nextParams.cRate = Math.max(0.2, Math.min(5.0, parseFloat(cRateMatch[1])));
-    }
-
-    const swapMatch = text.match(/\b(\d+(?:\.\d+)?)\s*(?:swaps?|cycles?|flights?)\s*(?:\/|\s*per\s*)\s*day\b/i);
-    if (swapMatch) {
-      const usageCfg = APP_USAGE[nextApp] || APP_USAGE['Swappable 48V E-Scooter Module'];
-      setSwapsPerDay(Math.max(usageCfg.min, Math.min(usageCfg.max, parseFloat(swapMatch[1]))));
-    }
-
-    // 6. Mass cap handling (if user wrote "under X kg" / "< X kg" and didn't lock a specific P count)
-    const massCapMatch = text.match(/(?:under|below|less\s*than|<|<=|max(?:imum)?(?:\s*mass|\s*weight)?(?:\s*of)?)\s*(\d+(?:\.\d+)?)\s*kg\b/i);
-    if (massCapMatch && !spMatch && !/\b\d{1,2}\s*p\b/i.test(text)) {
-      const massCap = parseFloat(massCapMatch[1]);
-      while (nextParallel > 1) {
-        const probe = evaluatePack(
-          {
-            application: nextApp,
-            cellChemistry: nextCellKey,
-            series: nextSeries,
-            parallel: nextParallel,
-            busbars: nextBusbar,
-            cooling: nextCooling,
-            spacing: nextSpacing,
-            bmsTier: nextBms
-          },
-          nextParams,
-          evalOptions
-        );
-        if (probe.totalMassEst <= massCap) break;
-        nextParallel -= 1;
-      }
-    }
-
-    // 7. Auto-upgrade cooling/busbar if user explicitly asks to "prevent overheating" / "run cool" without specifying cooling
-    const wantsCoolRun = /\b(?:don'?t\s*overheat|no\s*overheat|keep\s*cool|run\s*cool|low\s*temp(?:erature)?|thermal\s*margin)\b/i.test(text);
-    const hasExplicitCooling = /\b(?:passive|natural|active\s*air|fan|liquid|cold\s*plate|pcm|phase\s*change)\b/i.test(text);
-    if (wantsCoolRun && !hasExplicitCooling) {
-      nextCooling = nextParams.ambientTemp >= 40 ? 'Liquid Cooling Plate (Bottom)' : 'Active Air (Forced Fans)';
-      if (nextBusbar === 'Nickel Strips (0.15mm)') {
-        nextBusbar = 'Copper-Nickel Sandwich (0.2mm)';
-      }
-    }
-
-    const updatedDesign = {
-      cellChemistry: nextCellKey,
-      series: nextSeries,
-      parallel: nextParallel,
-      busbars: nextBusbar,
-      cooling: nextCooling,
-      spacing: nextSpacing,
-      bmsTier: nextBms
-    };
-
-    setApplication(nextApp);
-    setParams(nextParams);
-    setAllAppDesigns((prev) => ({
-      ...prev,
-      [nextApp]: {
-        ...(prev[nextApp] || {}),
-        [designSelection]: updatedDesign
-      }
-    }));
-    setSimData([]);
-
-    const finalEv = evaluatePack({ application: nextApp, designSelection, ...updatedDesign }, nextParams, evalOptions);
-    const tempLimit = Math.min(nextParams.bmsTempTrip, profile.maxTemp1CCelsius + 3);
-    const notes = [];
-    if (massCapMatch && finalEv.totalMassEst > parseFloat(massCapMatch[1])) {
-      notes.push(`mass still ${finalEv.totalMassEst.toFixed(2)} kg > ${parseFloat(massCapMatch[1])} kg at 1P`);
-    }
-    if (finalEv.steadyPeakTemp > tempLimit) {
-      notes.push(`peak temp ${finalEv.steadyPeakTemp.toFixed(1)}°C > ${tempLimit}°C limit`);
-    }
-    if (finalEv.cellCurrentA > cellSpec.maxContDischargeA) {
-      notes.push(`cell current ${finalEv.cellCurrentA.toFixed(1)}A > ${cellSpec.maxContDischargeA}A rating`);
-    }
-
-    setAppliedSummary(
-      `Applied to ${designSelection.split(' (')[0]} (${nextApp}): ${nextSeries}S${nextParallel}P ${nextCellKey} · ${nextCooling.split(' (')[0]} · ${nextBusbar.split(' (')[0]} · ${nextBms.split(' (')[0]} | ${finalEv.totalMassEst.toFixed(2)} kg, ${Math.round(finalEv.usableEnergyAt1CWh)} Wh, ${finalEv.steadyPeakTemp.toFixed(1)}°C @ ${nextParams.ambientTemp}°C${notes.length ? ` — Watch: ${notes.join('; ')}` : ' — Within thermal & current limits'}.`
-    );
-  };
-  // Active Application & Active Slot ('Baseline Starting Design' | 'Option A...' | 'Option B...')
   const [application, setApplication] = useState('Swappable 48V E-Scooter Module');
   const [designSelection, setDesignSelection] = useState('Baseline Starting Design');
   React.useEffect(() => {
-  setSwapsPerDay((APP_USAGE[application] || APP_USAGE['Swappable 48V E-Scooter Module']).def);
-}, [application]);
+    setSwapsPerDay((APP_USAGE[application] || APP_USAGE['Swappable 48V E-Scooter Module']).def);
+    setHoveredCell(null);
+  }, [application]);
 
-  // All 3 Design Slots stored as live configurations per application (Fixes D1/C1)
   const [allAppDesigns, setAllAppDesigns] = useState(() => {
     const initial = {};
     Object.keys(APPLICATION_PROFILES).forEach(appKey => {
@@ -1724,21 +1082,18 @@ const applyRequirementsText = (inputText) => {
     return initial;
   });
 
-  // Tab 3 State (Operating & BMS Parameters + Mission Mode)
   const [params, setParams] = useState({
-    cRate: 1.0,            // Continuous Discharge C-Rate
-    busbarResistance: 2.5, // mOhm terminal/connector resistance
-    ambientTemp: 30,       // °C (Indian urban ambient baseline; IMD ref)
-    bmsTempTrip: 60,       // °C
-    bmsVoltCutoff: 2.7,    // V per cell
-    simMode: 'constant'    // 'constant' | 'wmtc' | 'charge'
+    cRate: 1.0,
+    busbarResistance: 2.5,
+    ambientTemp: 30,
+    bmsTempTrip: 60,
+    bmsVoltCutoff: 2.7,
+    simMode: 'constant'
   });
 
-  // Simulation State
   const [simData, setSimData] = useState([]);
   const [isSimulating, setIsSimulating] = useState(false);
 
-  // Current active slot configuration object
   const activeSlotConfig = allAppDesigns[application][designSelection];
   const config = {
     application,
@@ -1746,7 +1101,6 @@ const applyRequirementsText = (inputText) => {
     ...activeSlotConfig
   };
 
-  // Evaluate all 3 options live using the unified pure model (Fixes D1/C1)
   const evalOptions = useMemo(() => ({ modelMode, costBasis, currency }), [modelMode, costBasis, currency]);
 
   const evalBaseline = useMemo(() => evaluatePack(
@@ -1773,28 +1127,27 @@ const applyRequirementsText = (inputText) => {
     return evalBaseline;
   }, [designSelection, evalBaseline, evalOptionA, evalOptionB]);
 
-  // Extract convenient aliases matching original variables
   const {
     cell, seriesCount, parallelCount, packVoltage, packCapacity,
-    packEnergyWh, packEnergyKWh, usableEnergyWh, usableEnergyAt1CWh,
+    packEnergyWh, usableEnergyAt1CWh,
     totalMassEst, totalCostEst, packCostPerKWh, lcos, fullLcosPerKWh,
     totalResistance, I_load, qGen, rTh, tauSec, steadyPeakTemp, tempAtStated1C,
     chargeTimeMinutes, effectiveCycles, lengthMm, widthMm, heightMm, packVolumeLiters,
     cellVariationStats, contracts, appProfile, totalCells
   } = currentEval;
 
-  // Money helpers (one currency at a time) and chart cost scaling
   const money = (usd, usdDigits = 0, inrDigits = usdDigits) => fmtMoney(usd, currency, usdDigits, inrDigits);
   const isScooter = application.includes('Scooter');
-const appMetrics = getAppMetrics(application, currentEval, swapsPerDay, money);
+  const appMetrics = getAppMetrics(application, currentEval, swapsPerDay, money);
   const currencySymbol = currency === 'INR' ? '₹' : '$';
-  const costChart = (usd) => (currency === 'INR' ? Math.round((usd * USD_TO_INR) / 100) / 10 : Math.round(usd)); // ₹ thousand or $
+  const costChart = (usd) => (currency === 'INR' ? Math.round((usd * USD_TO_INR) / 100) / 10 : Math.round(usd));
 
-  // Design-contract rows: failures first, passing rows collapsible
   const rankRule = (r) => (r.passed ? 3 : r.severity === 'CRITICAL' ? 0 : r.severity === 'WARNING' ? 1 : 2);
   const failingRules = contracts.rules.filter(r => !r.passed).sort((a, b) => rankRule(a) - rankRule(b));
   const passingRules = contracts.rules.filter(r => r.passed);
-const applyRuleFix = (rule) => {
+  const fixableCount = failingRules.filter(r => r.fixPatch).length;
+
+  const applyRuleFix = (rule) => {
     if (!rule.fixPatch) return;
     if (rule.fixPatch.design) {
       setAllAppDesigns(prev => ({
@@ -1816,45 +1169,102 @@ const applyRuleFix = (rule) => {
     }
   };
 
-  const renderRuleRow = (rule) => (
-    <div
-      key={rule.id}
-      title={rule.source}
-      className={`flex flex-col lg:flex-row lg:items-center gap-2 lg:gap-4 px-6 py-3 border-t border-slate-800 text-xs ${
-        !rule.passed && rule.severity === 'CRITICAL' ? 'bg-rose-950/40' : ''
-      }`}
-    >
-      <div className="lg:w-20 shrink-0">
-        <span className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
-          rule.passed
-            ? 'bg-emerald-950 text-emerald-400 border border-emerald-800'
-            : rule.severity === 'CRITICAL'
-            ? 'bg-rose-600 text-slate-950'
-            : rule.severity === 'WARNING'
-            ? 'bg-amber-500 text-slate-950'
-            : 'bg-slate-700 text-white'
-        }`}>
-          {rule.passed ? 'Pass' : rule.severity === 'CRITICAL' ? 'Critical' : rule.severity === 'WARNING' ? 'Warning' : 'Info'}
-        </span>
+  const applyAllFixes = () => {
+    const mergedDesign = {};
+    const mergedParams = {};
+    let nextCostBasis = null;
+
+    failingRules.forEach(rule => {
+      if (!rule.fixPatch) return;
+      if (rule.fixPatch.design) Object.assign(mergedDesign, rule.fixPatch.design);
+      if (rule.fixPatch.params) Object.assign(mergedParams, rule.fixPatch.params);
+      if (rule.fixPatch.costBasis) nextCostBasis = rule.fixPatch.costBasis;
+    });
+
+    if (Object.keys(mergedDesign).length > 0) {
+      setAllAppDesigns(prev => ({
+        ...prev,
+        [application]: {
+          ...prev[application],
+          [designSelection]: {
+            ...prev[application][designSelection],
+            ...mergedDesign
+          }
+        }
+      }));
+    }
+    if (Object.keys(mergedParams).length > 0) {
+      setParams(prev => ({ ...prev, ...mergedParams }));
+    }
+    if (nextCostBasis) setCostBasis(nextCostBasis);
+  };
+
+  const resetActiveSlot = () => {
+    const preset = APPLICATION_PROFILES[application]?.presets?.[designSelection];
+    if (!preset) return;
+    setAllAppDesigns(prev => ({
+      ...prev,
+      [application]: {
+        ...prev[application],
+        [designSelection]: { ...preset }
+      }
+    }));
+    setSimData([]);
+    setHoveredCell(null);
+  };
+
+  const renderRuleRow = (rule) => {
+    const badgeClass = rule.passed
+      ? 'ui-badge-pass'
+      : rule.severity === 'CRITICAL'
+      ? 'ui-badge-fail'
+      : rule.severity === 'WARNING'
+      ? 'ui-badge-warn'
+      : 'ui-well';
+    const labelText = rule.passed
+      ? 'Pass'
+      : rule.severity === 'CRITICAL'
+      ? 'Action needed'
+      : rule.severity === 'WARNING'
+      ? 'Warning'
+      : 'Advisory';
+
+    return (
+      <div
+        key={rule.id}
+        title={rule.source}
+        className={`flex flex-col lg:flex-row lg:items-center gap-2 lg:gap-4 px-5 py-3.5 border-t ui-divider text-xs ${
+          !rule.passed && rule.severity === 'CRITICAL' ? 'ui-status-fail' : ''
+        }`}
+      >
+        <div className="lg:w-28 shrink-0">
+          <span className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${badgeClass}`}>
+            {labelText}
+          </span>
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>{rule.title}</p>
+          {!rule.passed && (
+            <p className="mt-0.5 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+              <strong>How to fix:</strong> {rule.fixHint}
+            </p>
+          )}
+        </div>
+        <div className="font-mono lg:w-52 shrink-0" style={{ color: 'var(--text-primary)' }}>{rule.measured}</div>
+        <div className="font-mono lg:w-60 shrink-0 lg:text-right" style={{ color: 'var(--text-muted)' }}>{rule.limit}</div>
+        {!rule.passed && rule.fixPatch && (
+          <button
+            type="button"
+            onClick={() => applyRuleFix(rule)}
+            className="ui-btn-primary inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs shrink-0"
+          >
+            <Check className="w-3.5 h-3.5" /> Apply fix
+          </button>
+        )}
       </div>
-      <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold text-slate-100">{rule.title}</p>
-        {!rule.passed && <p className="text-slate-400 mt-0.5">Fix: {rule.fixHint}</p>}
-      </div>
-      <div className="font-mono text-slate-300 lg:w-56 shrink-0">{rule.measured}</div>
-      <div className="font-mono text-slate-500 lg:w-64 shrink-0 lg:text-right">{rule.limit}</div>
-      {!rule.passed && rule.fixPatch && (
-        <button
-          type="button"
-          onClick={() => applyRuleFix(rule)}
-          className="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-bold text-xs shrink-0 transition"
-        >
-          <Check className="w-3.5 h-3.5" /> Apply fix
-        </button>
-      )}
-    </div>
-  );
-  // Dynamic Radar & Bar data driven live by the 3 configurations (Fixes D1)
+    );
+  };
+
   const liveRadarData = useMemo(() => [
     { subject: 'Specific Energy', Baseline: evalBaseline.scores.specificEnergy, OptionA: evalOptionA.scores.specificEnergy, OptionB: evalOptionB.scores.specificEnergy, fullMark: 100 },
     { subject: 'Thermal Margin', Baseline: evalBaseline.scores.thermalStability, OptionA: evalOptionA.scores.thermalStability, OptionB: evalOptionB.scores.thermalStability, fullMark: 100 },
@@ -1889,7 +1299,8 @@ const applyRuleFix = (rule) => {
       mass: parseFloat(evalOptionB.totalMassEst.toFixed(1)),
       cost: costChart(evalOptionB.totalCostEst)
     }
-  ], [evalBaseline, evalOptionA, evalOptionB]);
+  ], [evalBaseline, evalOptionA, evalOptionB, currency]);
+
   const liveCostBreakdown = useMemo(() => {
     const buildRow = (label, ev) => {
       const busbarUsd = ev.totalCells * ev.busbar.costPerCell;
@@ -1914,128 +1325,125 @@ const applyRuleFix = (rule) => {
     ];
   }, [evalBaseline, evalOptionA, evalOptionB, currency]);
 
-  // Concept B (H2): Pareto Frontier & Monte Carlo Risk Sweeper
+  const paretoAnalysis = useMemo(() => {
+    const candidates = [];
+    const sMid = Math.round((appProfile.vMinReq + appProfile.vMaxReq) / (2 * 3.5));
+    const chemistries = Object.keys(CELL_LIBRARY);
+    const coolings = Object.keys(COOLING_SPECS);
+    const isScooterApp = /scooter/i.test(`${application} ${appProfile?.roleBadge ?? ''}`);
+    const spacingCandidates = isScooterApp
+      ? ['3.5mm AIS-156 Thermal Gap']
+      : ['2mm Cylindrical Holders'];
+    const selectedBmsTier =
+      params?.bmsTier ||
+      appProfile?.bmsTier ||
+      'Advanced (Active Balancing, CAN bus)';
 
-const paretoAnalysis = useMemo(() => {
-  const candidates = [];
-  const sMid = Math.round((appProfile.vMinReq + appProfile.vMaxReq) / (2 * 3.5));
-  const chemistries = Object.keys(CELL_LIBRARY);
-  const coolings = Object.keys(COOLING_SPECS);
-  const isScooterApp = /scooter/i.test(`${application} ${appProfile?.roleBadge ?? ''}`);
-const spacingCandidates = isScooterApp
-  ? ['3.5mm AIS-156 Thermal Gap']
-  : ['2mm Cylindrical Holders'];
-  const selectedBmsTier =
-    params?.bmsTier ||
-    appProfile?.bmsTier ||
-    'Advanced (Active Balancing, CAN bus)';
+    const trialOffsets = [
+      { dAmb: -5, dIr: -0.04 },
+      { dAmb: -5, dIr: 0.04 },
+      { dAmb: 0, dIr: -0.04 },
+      { dAmb: 0, dIr: 0.04 },
+      { dAmb: 5, dIr: -0.04 },
+      { dAmb: 5, dIr: 0.04 }
+    ];
 
-  const trialOffsets = [
-    { dAmb: -5, dIr: -0.04 },
-    { dAmb: -5, dIr: 0.04 },
-    { dAmb: 0, dIr: -0.04 },
-    { dAmb: 0, dIr: 0.04 },
-    { dAmb: 5, dIr: -0.04 },
-    { dAmb: 5, dIr: 0.04 }
-  ];
+    chemistries.forEach(chemKey => {
+      const cSpec = CELL_LIBRARY[chemKey];
+      const sNom = Math.max(4, Math.round(((appProfile.vMinReq + appProfile.vMaxReq) / 2) / cSpec.voltage));
+      const pCandidates = cSpec.capacity >= 25
+        ? [1, 2, 3]
+        : [4, 5, 6, 7, 8, 9, 10, 11, 12, 14];
 
-  chemistries.forEach(chemKey => {
-    const cSpec = CELL_LIBRARY[chemKey];
-    const sNom = Math.max(4, Math.round(((appProfile.vMinReq + appProfile.vMaxReq) / 2) / cSpec.voltage));
-    const pCandidates = cSpec.capacity >= 25
-      ? [1, 2, 3]
-      : [4, 5, 6, 7, 8, 9, 10, 11, 12, 14];
+      pCandidates.forEach(pVal => {
+        coolings.forEach(coolKey => {
+          spacingCandidates.forEach(spacingVal => {
+            const candDesign = {
+              application,
+              cellChemistry: chemKey,
+              series: sNom,
+              parallel: pVal,
+              busbars: cSpec.capacity >= 25 ? 'Heavy Copper Busbars (Prismatic)' : 'Copper-Nickel Sandwich (0.2mm)',
+              cooling: coolKey,
+              spacing: spacingVal,
+              bmsTier: selectedBmsTier
+            };
+            const ev = evaluatePack(candDesign, params, evalOptions);
+            const checks = [
+              ev.usableEnergyAt1CWh >= appProfile.usableEnergyMinWh,
+              ev.tempAtStated1C <= appProfile.maxTemp1CCelsius,
+              ev.totalMassEst <= appProfile.maxMassKg,
+              ev.chargeTimeMinutes <= appProfile.maxChargeTimeMin,
+              ev.contracts.criticalCount === 0
+            ];
+            const isFeasible = checks.every(Boolean);
+            const failCount = checks.filter(ok => !ok).length;
 
-    pCandidates.forEach(pVal => {
-      coolings.forEach(coolKey => {
-        spacingCandidates.forEach(spacingVal => {
-          const candDesign = {
-            application,
-            cellChemistry: chemKey,
-            series: sNom,
-            parallel: pVal,
-            busbars: cSpec.capacity >= 25 ? 'Heavy Copper Busbars (Prismatic)' : 'Copper-Nickel Sandwich (0.2mm)',
-            cooling: coolKey,
-            spacing: spacingVal,
-            bmsTier: selectedBmsTier
-          };
-          const ev = evaluatePack(candDesign, params, evalOptions);
-          const checks = [
-            ev.usableEnergyAt1CWh >= appProfile.usableEnergyMinWh,
-            ev.tempAtStated1C <= appProfile.maxTemp1CCelsius,
-            ev.totalMassEst <= appProfile.maxMassKg,
-            ev.chargeTimeMinutes <= appProfile.maxChargeTimeMin,
-            ev.contracts.criticalCount === 0
-          ];
-          const isFeasible = checks.every(Boolean);
-          const failCount = checks.filter(ok => !ok).length;
+            const breaches = trialOffsets.filter(({ dAmb, dIr }) => {
+              const trialEv = evaluatePack(
+                candDesign,
+                {
+                  ...params,
+                  ambientTemp: (params.ambientTemp ?? 30) + dAmb,
+                  busbarResistance: Math.max(0.1, (params.busbarResistance ?? 2.5) * (1 + dIr))
+                },
+                evalOptions
+              );
+              return (
+                trialEv.tempAtStated1C > appProfile.maxTemp1CCelsius ||
+                trialEv.cellCurrentA > cSpec.maxContDischargeA
+              );
+            }).length;
+            const riskPct = Math.round((breaches / trialOffsets.length) * 100);
 
-          const breaches = trialOffsets.filter(({ dAmb, dIr }) => {
-            const trialEv = evaluatePack(
-              candDesign,
-              {
-                ...params,
-                ambientTemp: (params.ambientTemp ?? 30) + dAmb,
-                busbarResistance: Math.max(0.1, (params.busbarResistance ?? 2.5) * (1 + dIr))
-              },
-              evalOptions
-            );
-            return (
-              trialEv.tempAtStated1C > appProfile.maxTemp1CCelsius ||
-              trialEv.cellCurrentA > cSpec.maxContDischargeA
-            );
-          }).length;
-          const riskPct = Math.round((breaches / trialOffsets.length) * 100);
-
-          candidates.push({
-            ...candDesign,
-            designObj: candDesign,
-            label: `${sNom}S${pVal}P ${chemKey} (${coolKey.split(' (')[0]})`,
-            ev,
-            usableWh: Math.round(ev.usableEnergyAt1CWh),
-            massKg: parseFloat(ev.totalMassEst.toFixed(2)),
-            costUsd: Math.round(ev.totalCostEst),
-            tempC: parseFloat(ev.tempAtStated1C.toFixed(1)),
-            chargeMin: ev.chargeTimeMinutes,
-            riskPct,
-            isFeasible,
-            failCount,
-            isPareto: false
+            candidates.push({
+              ...candDesign,
+              designObj: candDesign,
+              label: `${sNom}S${pVal}P ${chemKey} (${coolKey.split(' (')[0]})`,
+              ev,
+              usableWh: Math.round(ev.usableEnergyAt1CWh),
+              massKg: parseFloat(ev.totalMassEst.toFixed(2)),
+              costUsd: Math.round(ev.totalCostEst),
+              tempC: parseFloat(ev.tempAtStated1C.toFixed(1)),
+              chargeMin: ev.chargeTimeMinutes,
+              riskPct,
+              isFeasible,
+              failCount,
+              isPareto: false
+            });
           });
         });
       });
     });
-  });
 
-  const feasibleList = candidates.filter(c => c.isFeasible);
-  feasibleList.forEach(c => {
-    c.isPareto = !feasibleList.some(other =>
-      other !== c &&
-      other.usableWh >= c.usableWh &&
-      other.massKg <= c.massKg &&
-      other.costUsd <= c.costUsd &&
-      (other.usableWh > c.usableWh || other.massKg < c.massKg || other.costUsd < c.costUsd)
+    const feasibleList = candidates.filter(c => c.isFeasible);
+    feasibleList.forEach(c => {
+      c.isPareto = !feasibleList.some(other =>
+        other !== c &&
+        other.usableWh >= c.usableWh &&
+        other.massKg <= c.massKg &&
+        other.costUsd <= c.costUsd &&
+        (other.usableWh > c.usableWh || other.massKg < c.massKg || other.costUsd < c.costUsd)
+      );
+    });
+
+    const paretoFront = feasibleList.filter(c => c.isPareto);
+    const kneePick = paretoFront.length > 0
+      ? paretoFront.reduce((best, cur) => {
+          const curScore = (cur.usableWh / appProfile.usableEnergyMinWh) * 40 - (cur.massKg / appProfile.maxMassKg) * 25 - (cur.riskPct * 0.35);
+          const bestScore = (best.usableWh / appProfile.usableEnergyMinWh) * 40 - (best.massKg / appProfile.maxMassKg) * 25 - (best.riskPct * 0.35);
+          return curScore > bestScore ? cur : best;
+        }, paretoFront[0])
+      : null;
+
+    const closest = kneePick ? null : candidates.reduce(
+      (b, c) => (c.failCount < b.failCount || (c.failCount === b.failCount && c.usableWh > b.usableWh)) ? c : b,
+      candidates[0]
     );
-  });
 
-  const paretoFront = feasibleList.filter(c => c.isPareto);
-  const kneePick = paretoFront.length > 0
-    ? paretoFront.reduce((best, cur) => {
-        const curScore = (cur.usableWh / appProfile.usableEnergyMinWh) * 40 - (cur.massKg / appProfile.maxMassKg) * 25 - (cur.riskPct * 0.35);
-        const bestScore = (best.usableWh / appProfile.usableEnergyMinWh) * 40 - (best.massKg / appProfile.maxMassKg) * 25 - (best.riskPct * 0.35);
-        return curScore > bestScore ? cur : best;
-      }, paretoFront[0])
-    : null;
+    return { candidates, paretoFront, kneePick, closest, sMid };
+  }, [application, appProfile, params, evalOptions]);
 
-  const closest = kneePick ? null : candidates.reduce(
-    (b, c) => (c.failCount < b.failCount || (c.failCount === b.failCount && c.usableWh > b.usableWh)) ? c : b,
-    candidates[0]
-  );
-
-  return { candidates, paretoFront, kneePick, closest, sMid };
-}, [application, appProfile, params, evalOptions]);
-
-  // Sensitivity Tornado Analysis: What moves Peak Temperature (°C) most?
   const sensitivityTornado = useMemo(() => {
     const baseTemp = currentEval.steadyPeakTemp;
     const evalDelta = (modDesign, modParams) => {
@@ -2071,40 +1479,39 @@ const spacingCandidates = isScooterApp
     ];
   }, [config, params, currentEval.steadyPeakTemp, parallelCount, evalOptions]);
 
-  // Handlers
   const handleConfigChange = (e) => {
     const { name, value } = e.target;
     if (name === 'application') {
-    const isScooter = /scooter/i.test(value);
-    setApplication(value);
-    setAllAppDesigns(prev => {
-      const appSlots = prev[value];
-      if (!appSlots) return prev;
-      const updatedSlots = Object.fromEntries(
-        Object.entries(appSlots).map(([slotKey, slotCfg]) => [
-          slotKey,
-          {
-            ...slotCfg,
-            spacing: isScooter
-              ? '3.5mm AIS-156 Thermal Gap'
-              : /ais-156/i.test(slotCfg.spacing)
-              ? '2mm Cylindrical Holders'
-              : slotCfg.spacing,
-          },
-        ])
-      );
-      return { ...prev, [value]: updatedSlots };
-    });
-    setSimData([]);
-    return;
-  }
+      const isScooter = /scooter/i.test(value);
+      setApplication(value);
+      setAllAppDesigns(prev => {
+        const appSlots = prev[value];
+        if (!appSlots) return prev;
+        const updatedSlots = Object.fromEntries(
+          Object.entries(appSlots).map(([slotKey, slotCfg]) => [
+            slotKey,
+            {
+              ...slotCfg,
+              spacing: isScooter
+                ? '3.5mm AIS-156 Thermal Gap'
+                : /ais-156/i.test(slotCfg.spacing)
+                ? '2mm Cylindrical Holders'
+                : slotCfg.spacing,
+            },
+          ])
+        );
+        return { ...prev, [value]: updatedSlots };
+      });
+      setSimData([]);
+      return;
+    }
     if (name === 'designSelection') {
       setDesignSelection(value);
       setSimData([]);
       return;
     }
     const parsedVal = (name === 'series' || name === 'parallel')
-      ? Math.max(1, parseInt(value, 10) || 1)
+      ? Math.max(1, Math.min(100, parseInt(value, 10) || 1))
       : value;
 
     setAllAppDesigns(prev => ({
@@ -2118,6 +1525,11 @@ const spacingCandidates = isScooterApp
       }
     }));
     setSimData([]);
+  };
+
+  const stepTopology = (field, delta) => {
+    const nextVal = Math.max(1, Math.min(100, (Number(config[field]) || 1) + delta));
+    handleConfigChange({ target: { name: field, value: String(nextVal) } });
   };
 
   const handleParamChange = (e) => {
@@ -2152,7 +1564,6 @@ const spacingCandidates = isScooterApp
     setDesignSelection('Option A (High Energy, Active Cooling)');
   };
 
-  // Structured Engineering Report & JSON Export (Fixes C6)
   const buildStructuredReportText = () => {
     return `AlchoCells: Simulate First. Build Next.
 =====================================================================
@@ -2171,7 +1582,7 @@ const spacingCandidates = isScooterApp
 
 3. SIMULATED PERFORMANCE INDICATORS
    Nominal Voltage:    ${packVoltage.toFixed(1)} V (Window: ${appProfile.vMinReq}–${appProfile.vMaxReq} V)
-   Nominal / Usable:   ${packEnergyWh.toFixed(0)} Wh gross | ${usableEnergyAt1CWh.toFixed(0)} Wh usable @ 1C (${(currentEval.bms.dodWindow*100).toFixed(0)}% DoD)
+   Nominal / Usable:   ${packEnergyWh.toFixed(0)} Wh gross | ${usableEnergyAt1CWh.toFixed(0)} Wh usable @ 1C (${(currentEval.bms.dodWindow * 100).toFixed(0)}% DoD)
    Mass & Volume:      ${totalMassEst.toFixed(2)} kg | ${packVolumeLiters.toFixed(2)} L (${lengthMm}×${widthMm}×${heightMm} mm)
    Thermal @ 1C:       ${tempAtStated1C.toFixed(1)} °C (R_th = ${rTh.toFixed(3)} K/W, tau = ${Math.round(tauSec)} s, Q_1C = ${currentEval.qGen1C.toFixed(1)} W)
    Fast-Charge Time:   ${chargeTimeMinutes} mins (10–90% CC-CV @ max ${cell.maxChargeA}A/cell)
@@ -2187,9 +1598,9 @@ const spacingCandidates = isScooterApp
    Stated Limitations: Lumped-capacitance thermal model (Bi < 0.1 assumption); convection coefficients h are textbook engineering estimates; does not replace physical AIS-156 thermal propagation nail-penetration testing.
    Recommended Next Step: Construct a safe 4S2P (<16.8V) low-voltage bench sub-module with a 15A blade fuse, 4x NTC thermistors, and fireproof containment to empirically calibrate R_th and tau.`;
   };
-const exportSummary = () => {
+
+  const exportSummary = () => {
     try {
-      // WinAnsi-safe text sanitizer (preserves real ° degree symbol via \260)
       const sanitize = (str) =>
         String(str ?? '')
           .replace(/₹/g, 'INR ')
@@ -2224,10 +1635,9 @@ const exportSummary = () => {
 
       const ev = currentEval || {};
       const ops = [];
-      const L = 44;   // Left margin
-      const R = 551;  // Right margin (usable width = 507 pt)
+      const L = 44;
+      const R = 551;
 
-      // Fonts: /F1 = Helvetica, /F2 = Helvetica-Bold, /F3 = Times-Roman, /F4 = Times-Bold, /F5 = Courier-Bold
       const line = (x1, y1, x2, y2, lw = 0.6, gray = '0.15') => {
         ops.push(`${lw} w ${gray} G ${x1} ${y1} m ${x2} ${y2} l S`);
       };
@@ -2235,15 +1645,10 @@ const exportSummary = () => {
         ops.push(`${rgb} rg BT ${font} ${size} Tf ${x} ${y} Td (${sanitize(str)}) Tj ET`);
       };
 
-      // =========================================================================
-      // 1. TECHNICAL DOCUMENT MASTHEAD (White Paper / Datasheet Style)
-      // =========================================================================
-      // Minimalist vector pulse mark on white background
-      ops.push('1.4 w 1 J 1 j 0.05 0.35 0.45 RG 44 794 m 50 794 l 54 804 l 59 783 l 63 798 l 69 794 l S');
+      ops.push('1.4 w 1 J 1 j 0.72 0.32 0.16 RG 44 794 m 50 794 l 54 804 l 59 783 l 63 798 l 69 794 l S');
       text('AlchoCells', 76, 790, 16, '/F2', '0.06 0.08 0.12');
       text('BATTERY PACK ENGINEERING SPECIFICATION & VERIFICATION REPORT', 76, 777, 8, '/F2', '0.35 0.40 0.46');
 
-      // Right-aligned Document Control Block
       const docCode = `DOC ID: AC-${seriesCount}S${parallelCount}P-${new Date().getFullYear()}`;
       const dateStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
       text(docCode, 425, 797, 8, '/F5', '0.15 0.18 0.22');
@@ -2253,7 +1658,6 @@ const exportSummary = () => {
       line(L, 768, R, 768, 1.4, '0.08');
       line(L, 765, R, 765, 0.4, '0.35');
 
-      // Paper Title & Abstract / Scope Line
       let y = 747;
       text(
         `Technical Dossier: ${seriesCount}S${parallelCount}P ${cell?.fullName || config.cellChemistry} Pack Architecture`,
@@ -2273,9 +1677,6 @@ const exportSummary = () => {
         '0.28 0.32 0.38'
       );
 
-      // =========================================================================
-      // SECTION I. KEY PERFORMANCE & PHYSICAL PARAMETERS (Booktabs Style Table)
-      // =========================================================================
       y -= 24;
       text('I. EXECUTIVE PERFORMANCE & PHYSICAL PARAMETERS', L, y, 9.5, '/F2', '0.06 0.08 0.12');
       y -= 5;
@@ -2284,7 +1685,7 @@ const exportSummary = () => {
       const tempLimit = Math.min(params.bmsTempTrip, (appProfile?.maxTemp1CCelsius ?? 55) + 3);
       const perfRows = [
         ['Nominal Bus Voltage', `${Number(packVoltage || 0).toFixed(1)} V`, 'Rated Pack Capacity', `${Number(packCapacity || 0).toFixed(1)} Ah (${totalCells} cells)`],
-       ['Usable Energy (1C)', `${Math.round(usableEnergyAt1CWh || 0).toLocaleString()} Wh (Target >= ${appProfile?.usableEnergyMinWh ?? '-'} Wh)`, 'Peak Cell Temp (1C)', `${Number(tempAtStated1C || 0).toFixed(1)}°C (Limit <= ${tempLimit}°C)`],
+        ['Usable Energy (1C)', `${Math.round(usableEnergyAt1CWh || 0).toLocaleString()} Wh (Target >= ${appProfile?.usableEnergyMinWh ?? '-'} Wh)`, 'Peak Cell Temp (1C)', `${Number(tempAtStated1C || 0).toFixed(1)}°C (Limit <= ${tempLimit}°C)`],
         ['Total Pack Mass', `${Number(totalMassEst || 0).toFixed(2)} kg (Limit <= ${appProfile?.maxMassKg ?? '-'} kg)`, 'Envelope & Volume', `${lengthMm} x ${widthMm} x ${heightMm} mm (${Number(packVolumeLiters || 0).toFixed(1)} L)`],
         ['CC-CV Charge (10-90%)', `${chargeTimeMinutes} min (Limit <= ${appProfile?.maxChargeTimeMin ?? '-'} min)`, 'Cycle Life (80% SOH)', `${Number(effectiveCycles || 0).toLocaleString()} cycles`],
         ['Estimated BOM Cost', `${money(totalCostEst)} (${money(packCostPerKWh)}/kWh)`, 'Levelized Cost (LCOS)', `${money(fullLcosPerKWh, 2)} / kWh`]
@@ -2301,15 +1702,12 @@ const exportSummary = () => {
       y -= 6;
       line(L, y, R, y, 1.0, '0.10');
 
-      // =========================================================================
-      // SECTION II. SUBSYSTEM BILL OF MATERIALS & ARCHITECTURE
-      // =========================================================================
       y -= 22;
       text('II. SUBSYSTEM BILL OF MATERIALS & ARCHITECTURE', L, y, 9.5, '/F2', '0.06 0.08 0.12');
       y -= 5;
       line(L, y, R, y, 1.0, '0.10');
 
-const rIntVal = cell?.irDcMohm ?? cell?.irAcMohm ?? ev?.cell?.irDcMohm ?? ev?.cell?.irAcMohm ?? cell?.internalResMOhm ?? cell?.rIntMOhm ?? cell?.internalRes ?? ev?.cell?.internalResMOhm ?? '';
+      const rIntVal = cell?.irDcMohm ?? cell?.irAcMohm ?? ev?.cell?.irDcMohm ?? ev?.cell?.irAcMohm ?? '';
       const bomRows = [
         ['Cell Chemistry', `${cell?.fullName || config.cellChemistry}  -  ${cell?.voltage ?? ''} V nominal, ${cell?.capacity ?? ''} Ah${rIntVal ? `, ${rIntVal} mOhm DCIR` : ''}`],
         ['Interconnect Busbars', `${config.busbars}${ev.busbar?.ampLimitPerBranch ? `  (Continuous branch rating: ${ev.busbar.ampLimitPerBranch} A)` : ''}`],
@@ -2327,9 +1725,6 @@ const rIntVal = cell?.irDcMohm ?? cell?.irAcMohm ?? ev?.cell?.irDcMohm ?? ev?.ce
       y -= 6;
       line(L, y, R, y, 1.0, '0.10');
 
-      // =========================================================================
-      // SECTION III. COMPARATIVE DESIGN TRADE-OFF MATRIX
-      // =========================================================================
       y -= 22;
       text('III. COMPARATIVE DESIGN TRADE-OFF MATRIX', L, y, 9.5, '/F2', '0.06 0.08 0.12');
       y -= 5;
@@ -2370,9 +1765,6 @@ const rIntVal = cell?.irDcMohm ?? cell?.irAcMohm ?? ev?.cell?.irDcMohm ?? ev?.ce
       y -= 6;
       line(L, y, R, y, 1.0, '0.10');
 
-      // =========================================================================
-      // SECTION IV. DESIGN CONTRACT & AIS-156 COMPLIANCE VERIFICATION
-      // =========================================================================
       const rules = contracts?.rules || [];
       const violations = contracts?.violations || [];
       const passCount = rules.length - violations.length;
@@ -2403,9 +1795,6 @@ const rIntVal = cell?.irDcMohm ?? cell?.irAcMohm ?? ev?.cell?.irDcMohm ?? ev?.ce
       y -= 5;
       line(L, y, R, y, 1.0, '0.10');
 
-      // =========================================================================
-      // DOCUMENT FOOTER
-      // =========================================================================
       line(L, 42, R, 42, 0.5, '0.45');
       text('AlchoCells Engineering Workbench  -  Automated Physics & Compliance Verification Sheet', L, 30, 7.8, '/F3', '0.35 0.38 0.42');
       text('Sheet 1 of 1', R - 42, 30, 7.8, '/F4', '0.25 0.28 0.32');
@@ -2446,15 +1835,13 @@ const rIntVal = cell?.irDcMohm ?? cell?.irAcMohm ?? ev?.cell?.irDcMohm ?? ev?.ce
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-      setCopySuccess('PDF downloaded!');
+      setCopySuccess('PDF downloaded');
       setTimeout(() => setCopySuccess(''), 3000);
     } catch (err) {
       console.error('PDF export failed:', err);
       alert('PDF export error: ' + err.message);
     }
   };
-
-   
 
   // ============================================================================
   // 9. TRANSIENT SIMULATION ENGINE (Fixes D3, D4, D10 + Concept C WMTC & Charge)
@@ -2473,7 +1860,7 @@ const rIntVal = cell?.irDcMohm ?? cell?.irAcMohm ?? ev?.cell?.irDcMohm ?? ev?.ce
     const tau = activeEval.tauSec;
     const mode = currentParams.simMode || 'constant';
 
-   const maxSimMinutes = 150;
+    const maxSimMinutes = 150;
     const totalTimeSec = mode === 'charge'
       ? (activeEval.chargeTimeMinutes * 60)
       : (maxSimMinutes * 60);
@@ -2486,17 +1873,15 @@ const rIntVal = cell?.irDcMohm ?? cell?.irAcMohm ?? ev?.cell?.irDcMohm ?? ev?.ce
     let currentSoc = mode === 'charge' ? 10.0 : 100.0;
     let currentTemp = currentParams.ambientTemp;
     let remainingLatentJ = activeEval.cooling.isPcm
-  ? activeEval.totalCells * activeEval.cooling.pcmLatentJPerCell
-  : 0;
+      ? activeEval.totalCells * activeEval.cooling.pcmLatentJPerCell
+      : 0;
 
     for (let i = 0; i <= steps; i++) {
-const t = i * dt;
+      const t = i * dt;
       const dutyMult = mode === 'wmtc' ? generateWmtcDutyFactor(i, steps) : 1.0;
 
-      // Current in Amps (positive = discharge, negative = charge)
       let I_step = cRateActive * activeEval.packCapacity * dutyMult;
       if (mode === 'charge') {
-        // CC-CV taper above 80% SOC
         const taper = currentSoc > 80 ? Math.max(0.15, (100 - currentSoc) / 20) : 1.0;
         I_step = activeEval.maxSafeChargeC * activeEval.packCapacity * taper;
       }
@@ -2521,9 +1906,7 @@ const t = i * dt;
       currentTemp = modelMode === 'legacy'
         ? currentParams.ambientTemp + (Q_step * R_th) * (1 - Math.exp(-t / tau))
         : nextTemp;
-       
 
-      // Per-chemistry OCV lookup (Fixes D4)
       const cellOcv = modelMode === 'legacy'
         ? (currentParams.bmsVoltCutoff + ((activeEval.cell.voltage * 1.15 - currentParams.bmsVoltCutoff) * Math.pow(Math.max(0, currentSoc) / 100, 0.5)))
         : interpolateCellOcv(activeEval.cell.family, currentSoc);
@@ -2537,8 +1920,6 @@ const t = i * dt;
         V_load = V_min_pack;
       }
 
-     
-      // Fractional minutes (Fixes D10: prevents X-axis jitter at high C-rates)
       const timeMin = parseFloat((t / 60).toFixed(2));
 
       data.push({
@@ -2549,13 +1930,11 @@ const t = i * dt;
         currentA: parseFloat(I_step.toFixed(1))
       });
 
-      // Advance Coulomb-counted SOC with Peukert rate factor
       const dSoc = ((I_step * dt) / (activeEval.packCapacity * 3600)) * 100 * (mode === 'charge' ? 0.98 : (1 / activeEval.peukertFactor));
       currentSoc = mode === 'charge'
         ? Math.min(95, currentSoc + dSoc)
         : Math.max(0, currentSoc - dSoc);
 
-      // Stop on BMS voltage cutoff, thermal trip, or the usable-energy window (Legacy mode uses the full pack)
       if (currentTemp >= currentParams.bmsTempTrip) {
         break;
       }
@@ -2564,19 +1943,16 @@ const t = i * dt;
     setTimeout(() => setIsSimulating(false), 180);
   };
 
-  // Run the simulation automatically when the tab opens or any input changes
   React.useEffect(() => {
     if (activeTab === 'bms') runSimulation();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab, application, designSelection, allAppDesigns, params, modelMode, costBasis]);
 
-  // ---- Pack layout helpers: dot size shrinks as the pack grows ----
   const gridRows = cellVariationStats.grid.length;
   const gridCols = gridRows > 0 ? cellVariationStats.grid[0].length : 0;
-  const dotPx = Math.max(gridRows, gridCols) > 22 ? 10 : Math.max(gridRows, gridCols) > 14 ? 13 : 16;
+  const dotPx = Math.max(gridRows, gridCols) > 22 ? 11 : Math.max(gridRows, gridCols) > 14 ? 14 : 17;
   const dotGap = dotPx < 14 ? 4 : 6;
 
-  // ---- Simulation chart helpers (axes, limits, result cards, stop reason) ----
   const simLast = simData.length > 0 ? simData[simData.length - 1] : null;
   const simShowCutoff = params.simMode !== 'charge';
   const simTempLimit = Math.min(params.bmsTempTrip, appProfile.maxTemp1CCelsius + 3);
@@ -2608,13 +1984,13 @@ const t = i * dt;
     if (!simLast) return null;
     const mins = Math.round(simLast.time);
     if (simLast.temperature >= params.bmsTempTrip) {
-      return { tone: 'bad', text: `Stopped at ${mins} min: the pack reached the ${params.bmsTempTrip} °C over-temperature trip.` };
+      return { tone: 'bad', text: `Stopped at ${mins} min: pack reached the ${params.bmsTempTrip} °C over-temperature trip.` };
     }
     if (params.simMode !== 'charge' && simLast.voltage <= simCutoffV + 0.05) {
-      return { tone: 'volt', text: `Stopped at ${mins} min: the pack reached the ${simCutoffV.toFixed(1)} V under-voltage cutoff with ${simLast.soc.toFixed(1)}% charge left.` };
+      return { tone: 'volt', text: `Stopped at ${mins} min: pack reached the ${simCutoffV.toFixed(1)} V under-voltage cutoff with ${simLast.soc.toFixed(1)}% charge left.` };
     }
     if (params.simMode !== 'charge' && modelMode !== 'legacy' && simLast.soc <= (1 - currentEval.bms.dodWindow) * 100 + 0.5) {
-      return { tone: 'ok', text: `Stopped at ${mins} min: the usable-energy limit was reached (${(currentEval.bms.dodWindow * 100).toFixed(0)}% depth of discharge).` };
+      return { tone: 'ok', text: `Stopped at ${mins} min: usable-energy limit reached (${(currentEval.bms.dodWindow * 100).toFixed(0)}% depth of discharge).` };
     }
     if (params.simMode === 'charge') {
       return { tone: 'ok', text: `Charged from 10% to ${simLast.soc.toFixed(0)}% in ${mins} min.` };
@@ -2622,305 +1998,424 @@ const t = i * dt;
     return { tone: 'ok', text: `Run completed in ${mins} min with ${simLast.soc.toFixed(1)}% charge left.` };
   })();
 
+  // Locate hovered or hotspot cell for instant cell inspector
+  const inspectedCell = useMemo(() => {
+    if (hoveredCell) return hoveredCell;
+    for (const row of cellVariationStats.grid) {
+      const found = row.find(c => c.id === cellVariationStats.weakestCellLabel);
+      if (found) return found;
+    }
+    return cellVariationStats.grid[0]?.[0] || null;
+  }, [hoveredCell, cellVariationStats]);
+
+  const designSlotsMeta = [
+    { key: 'Baseline Starting Design', short: 'Baseline', ev: evalBaseline },
+    { key: 'Option A (High Energy, Active Cooling)', short: 'Option A', ev: evalOptionA },
+    { key: 'Option B (High Power, LFP Chemistry)', short: 'Option B', ev: evalOptionB }
+  ];
+
+  const scrollToContracts = () => {
+    contractSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-300 font-sans flex flex-col">
- {/* TOP BAR */}
-      <header className="bg-slate-900 border-b border-slate-800 text-white px-6 py-4 flex flex-wrap justify-between items-center gap-3 shrink-0">
-        <div className="flex items-center space-x-3.5">
-          <Activity className="text-cyan-400 w-8 h-8 shrink-0" />
+    <div className="min-h-screen app-shell font-sans flex flex-col">
+      {/* TOP BAR */}
+      <header className="ui-header border-b px-4 sm:px-6 py-3 flex flex-wrap justify-between items-center gap-3 shrink-0">
+        <div className="flex items-center gap-3">
+          <div
+            className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
+            style={{ backgroundColor: 'var(--accent-tint)', border: '1px solid var(--accent-border)' }}
+          >
+            <Activity className="w-5 h-5" style={{ color: 'var(--accent)' }} />
+          </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-2xl sm:text-[26px] font-bold tracking-tight leading-none">
-                AlchoCells
-              </h1>
-            </div>
-            <p className="text-xs text-slate-400 mt-1">Simulate First. Build Next.</p>
+            <h1 className="text-xl font-bold tracking-tight leading-none" style={{ color: 'var(--text-primary)' }}>
+              AlchoCells
+            </h1>
+            <p className="text-xs mt-1" style={{ color: 'var(--text-muted)' }}>
+              Simulate First. Build Next.
+            </p>
           </div>
         </div>
 
-        {/* Stage 6/7 Audit Controls: Physics-Corrected vs Legacy Toggle + Cost Basis Toggle */}
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center bg-slate-950 p-1 rounded border border-slate-800 text-xs">
-            <span className="text-slate-400 px-2">Model:</span>
+        {/* Grouped Controls */}
+        <div className="flex flex-wrap items-center gap-2.5">
+          {/* Model Mode */}
+          <div
+            className="ui-segment-group flex items-center text-xs"
+            title="Physics-Corrected models size-scaled thermal resistance, DCIR heating & OCV curves. Legacy uses simplified first-pass formulas."
+          >
+            <span className="px-2 font-medium" style={{ color: 'var(--text-muted)' }}>Model</span>
             <button
               type="button"
               onClick={() => setModelMode('physics')}
-              className={`px-2.5 py-1 rounded font-semibold transition ${modelMode === 'physics' ? 'bg-cyan-600 text-slate-950' : 'text-slate-400 hover:text-white'}`}
+              className={`ui-segment-btn px-2.5 py-1 ${modelMode === 'physics' ? 'is-active' : ''}`}
             >
-              Physics-Corrected
+              Physics
             </button>
             <button
               type="button"
               onClick={() => { setModelMode('legacy'); setShowLegacyInfo(true); }}
-              className={`px-2.5 py-1 rounded font-semibold transition ${modelMode === 'legacy' ? 'bg-amber-500 text-slate-950' : 'text-slate-400 hover:text-white'}`}
+              className={`ui-segment-btn px-2.5 py-1 ${modelMode === 'legacy' ? 'is-active-accent' : ''}`}
             >
               Legacy
             </button>
           </div>
 
-          <div className="flex items-center bg-slate-950 p-1 rounded border border-slate-800 text-xs">
-            <span className="text-slate-400 px-2">Pricing:</span>
+          {/* Pricing Basis */}
+          <div
+            className="ui-segment-group flex items-center text-xs"
+            title="Volume OEM uses pack-scale cell pricing (BNEF aligned). Retail uses single-unit distributor pricing."
+          >
+            <span className="px-2 font-medium" style={{ color: 'var(--text-muted)' }}>Cost</span>
             <button
               type="button"
               onClick={() => setCostBasis('volume')}
-              className={`px-2.5 py-1 rounded font-semibold transition ${costBasis === 'volume' ? 'bg-emerald-600 text-slate-950' : 'text-slate-400 hover:text-white'}`}
+              className={`ui-segment-btn px-2.5 py-1 ${costBasis === 'volume' ? 'is-active' : ''}`}
             >
-              Volume OEM (BNEF)
+              Volume OEM
             </button>
             <button
               type="button"
               onClick={() => setCostBasis('retail')}
-              className={`px-2.5 py-1 rounded font-semibold transition ${costBasis === 'retail' ? 'bg-slate-700 text-white' : 'text-slate-400 hover:text-white'}`}
+              className={`ui-segment-btn px-2.5 py-1 ${costBasis === 'retail' ? 'is-active' : ''}`}
             >
               Retail
             </button>
           </div>
-<div className="flex items-center bg-slate-950 p-1 rounded border border-slate-800 text-xs" title={`1 USD = ₹${USD_TO_INR}`}>
-            <span className="text-slate-400 px-2">Currency:</span>
+
+          {/* Currency */}
+          <div
+            className="ui-segment-group flex items-center text-xs"
+            title={`Display currency (1 USD = ₹${USD_TO_INR})`}
+          >
             <button
               type="button"
               onClick={() => setCurrency('INR')}
-              className={`px-2.5 py-1 rounded font-semibold transition ${currency === 'INR' ? 'bg-cyan-600 text-slate-950' : 'text-slate-400 hover:text-white'}`}
+              className={`ui-segment-btn px-2.5 py-1 ${currency === 'INR' ? 'is-active' : ''}`}
             >
               ₹ INR
             </button>
             <button
               type="button"
               onClick={() => setCurrency('USD')}
-              className={`px-2.5 py-1 rounded font-semibold transition ${currency === 'USD' ? 'bg-cyan-600 text-slate-950' : 'text-slate-400 hover:text-white'}`}
+              className={`ui-segment-btn px-2.5 py-1 ${currency === 'USD' ? 'is-active' : ''}`}
             >
               $ USD
             </button>
           </div>
-<button
-  type="button"
-  onClick={() => setLightMode(m => !m)}
-  className="px-3 py-2 rounded text-xs font-bold border border-slate-700 bg-slate-800 text-slate-200"
->
-  {lightMode ? 'Dark mode' : 'Light mode'}
-</button>
-          {copySuccess && <span className="text-emerald-400 text-sm flex items-center"><CheckCircle2 className="w-4 h-4 mr-1"/> {copySuccess}</span>}
+
+          <div className="h-5 w-px hidden sm:block" style={{ backgroundColor: 'var(--border-subtle)' }} />
+
+          {/* Theme Toggle */}
+          <button
+            type="button"
+            onClick={() => setLightMode(m => !m)}
+            title={lightMode ? 'Switch to dark mode' : 'Switch to light mode'}
+            className="ui-btn-secondary px-2.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5"
+          >
+            {lightMode ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
+            <span className="hidden sm:inline">{lightMode ? 'Dark' : 'Light'}</span>
+          </button>
+
+          {/* Guide */}
+          <button
+            type="button"
+            onClick={() => setShowWelcomeGuide(true)}
+            className="ui-btn-secondary px-2.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5"
+          >
+            <HelpCircle className="w-3.5 h-3.5" />
+            <span>Guide</span>
+          </button>
+
+          {/* Share */}
           <button
             type="button"
             onClick={copyShareLink}
-            className="px-3 py-2 rounded text-xs font-bold border border-slate-700 bg-slate-800 hover:bg-slate-700 text-cyan-300 transition"
+            className="ui-btn-secondary px-2.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5"
           >
-            Share Link
+            <Share2 className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">{copySuccess || 'Share'}</span>
           </button>
+
+          {/* Export PDF */}
           <button
-  type="button"
-  onClick={() => setShowWelcomeGuide(true)}
-  className="px-3 py-1.5 rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-xs font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-700 transition"
->
-  ? Quick Guide
-</button>
-          <button
+            type="button"
             onClick={exportSummary}
-            className="bg-cyan-600 hover:bg-cyan-500 text-slate-950 px-4 py-2 rounded flex items-center transition-colors text-sm font-bold shadow-sm"
+            className="ui-btn-primary px-3.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 shadow-sm"
           >
-            <Download className="w-4 h-4 mr-2" />
-            Export Report
+            <Download className="w-3.5 h-3.5" />
+            <span>Export PDF</span>
           </button>
         </div>
       </header>
 
-      {/* TABS NAVIGATION (Accessible role="tablist") */}
-     {/* TABS NAVIGATION (Plain titles + one-line purpose) */}
-      <div role="tablist" aria-label="Platform Views" className="sticky top-0 z-30 bg-slate-900 border-b border-slate-800 px-6 flex space-x-2 overflow-x-auto shrink-0">
+      {/* TABS NAVIGATION */}
+      <nav role="tablist" aria-label="Platform Views" className="ui-tabbar sticky top-0 z-30 border-b px-4 sm:px-6 flex gap-1 overflow-x-auto shrink-0">
         {[
-          { id: 'workbench', icon: Settings, label: 'Design', desc: 'Configure pack & fix rule violations' },
-          { id: 'tradeoff', icon: BarChart2, label: 'Compare', desc: 'Side-by-side options & Pareto frontier' },
-          { id: 'bms', icon: Cpu, label: 'Simulate', desc: 'Run discharge, WMTC & charge cycles' },
-          { id: 'traceability', icon: FileText, label: 'Evidence', desc: 'Requirements matrix & cell datasheets' },
-          { id: 'lifecycle', icon: Battery, label: 'Lifetime', desc: 'Cycle life, SOH & fleet economics' },
-        ].map((tab) => (
-          <button
-            key={tab.id}
-            role="tab"
-            aria-selected={activeTab === tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            className={`flex items-start gap-2.5 px-4 py-3 text-left border-b-2 transition-colors whitespace-nowrap ${
-              activeTab === tab.id
-                ? 'border-cyan-500 text-cyan-400 bg-slate-800/50'
-                : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-800'
-            }`}
-          >
-            <tab.icon className="w-4 h-4 mt-0.5 shrink-0" />
-            <div>
-              <div className="text-sm font-semibold leading-tight">{tab.label}</div>
-              <div className="text-[11px] font-normal text-slate-500 leading-tight mt-0.5">{tab.desc}</div>
-            </div>
-          </button>
-        ))}
-      </div>
+          { id: 'workbench', icon: Settings, label: 'Design', desc: 'Configure pack & fix rules' },
+          { id: 'tradeoff', icon: BarChart2, label: 'Compare', desc: 'Options & Pareto frontier' },
+          { id: 'bms', icon: Cpu, label: 'Simulate', desc: 'Discharge, WMTC & charge' },
+          { id: 'traceability', icon: FileText, label: 'Evidence', desc: 'Requirements & datasheets' },
+          { id: 'lifecycle', icon: Battery, label: 'Lifetime', desc: 'SOH fade & fleet cost' },
+        ].map((tab) => {
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => setActiveTab(tab.id)}
+              className="flex items-start gap-2.5 px-4 py-3 text-left border-b-2 transition-colors whitespace-nowrap"
+              style={{
+                borderBottomColor: isActive ? 'var(--accent)' : 'transparent',
+                backgroundColor: isActive ? 'var(--accent-tint)' : 'transparent',
+                color: isActive ? 'var(--accent-text)' : 'var(--text-secondary)'
+              }}
+            >
+              <tab.icon className="w-4 h-4 mt-0.5 shrink-0" />
+              <div>
+                <div className="text-sm font-semibold leading-tight flex items-center gap-1.5">
+                  <span>{tab.label}</span>
+                  {tab.id === 'workbench' && (
+                    <span
+                      className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
+                        contracts.criticalCount > 0
+                          ? 'ui-badge-fail'
+                          : contracts.warningCount > 0
+                          ? 'ui-badge-warn'
+                          : 'ui-badge-pass'
+                      }`}
+                    >
+                      {contracts.violations.length > 0 ? contracts.violations.length : '✓'}
+                    </span>
+                  )}
+                </div>
+                <div className="text-[11px] font-normal leading-tight mt-0.5" style={{ color: 'var(--text-muted)' }}>
+                  {tab.desc}
+                </div>
+              </div>
+            </button>
+          );
+        })}
+      </nav>
 
       {/* MAIN CONTENT AREA */}
-      <main className="flex-1 p-6 overflow-y-auto">
+      <main className="flex-1 p-4 sm:p-6 overflow-y-auto">
         <div className="max-w-7xl mx-auto space-y-6">
 
           {/* =====================================================================
-              TAB 1: MULTI-DOMAIN WORKBENCH
+              TAB 1: DESIGN WORKBENCH
              ===================================================================== */}
           {activeTab === 'workbench' && (
             <div className="space-y-6">
-              {/* ITEM 1: DISMISSIBLE WELCOME STRIP */}
+              {/* DISMISSIBLE WELCOME STRIP */}
               {showWelcome && (
-                <div className="bg-slate-900 border border-cyan-800/70 rounded-xl p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-sm">
-                  <div className="space-y-1.5">
-                    <p className="text-sm font-semibold text-slate-100">
-                      Design a battery pack, see which safety and performance rules it breaks, and fix it before you build.
+                <div
+                  className="ui-card rounded-xl p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4"
+                  style={{ borderLeft: '4px solid var(--accent)' }}
+                >
+                  <div className="space-y-1">
+                    <p className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
+                      Design a battery pack, see which safety or performance rules it breaks, and fix them before building.
                     </p>
-                    <p className="text-xs text-slate-400">
-                      <span className="text-cyan-400 font-semibold">1.</span> Pick what you're powering.{' '}
-                      <span className="text-cyan-400 font-semibold">2.</span> Choose a design.{' '}
-                      <span className="text-cyan-400 font-semibold">3.</span> Fix anything red.
+                    <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+                      <strong style={{ color: 'var(--accent-text)' }}>1.</strong> Pick your application &amp; cell.{' '}
+                      <strong style={{ color: 'var(--accent-text)' }}>2.</strong> Tune Series/Parallel &amp; subsystems.{' '}
+                      <strong style={{ color: 'var(--accent-text)' }}>3.</strong> Resolve any flagged contract checks below.
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={dismissWelcome}
-                    className="px-4 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-bold text-xs shrink-0 transition"
+                    className="ui-btn-primary px-4 py-2 rounded-lg text-xs shrink-0"
                   >
                     Got it
                   </button>
                 </div>
               )}
-    
-            
 
-        
-
-              {/* HEADLINE: design name + contract status */}
-              <div className="flex flex-wrap items-end justify-between gap-3">
+              {/* ONE-CLICK DESIGN SLOT SWITCHER + HEADLINE */}
+              <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
                 <div>
-                  <p className="text-[11px] uppercase tracking-widest text-slate-500 font-semibold">
-                    {config.application} · {config.designSelection.split(' (')[0].replace(' Starting', '')}
+                  <p className="text-[11px] uppercase tracking-widest font-semibold" style={{ color: 'var(--text-muted)' }}>
+                    {config.application} · {appProfile.roleBadge}
                   </p>
-                  <h2 className="text-3xl font-bold text-slate-100 mt-1">{seriesCount}S{parallelCount}P {config.cellChemistry}</h2>
-                  <p className="text-xs text-slate-500 mt-1">{appProfile.roleBadge}</p>
+                  <div className="flex flex-wrap items-center gap-3 mt-1">
+                    <h2 className="text-2xl sm:text-3xl font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+                      {seriesCount}S{parallelCount}P {config.cellChemistry}
+                    </h2>
+                    <span
+                      className={`px-2.5 py-1 rounded-full text-xs font-semibold border ${
+                        contracts.criticalCount > 0
+                          ? 'ui-status-fail'
+                          : contracts.warningCount > 0
+                          ? 'ui-status-warn'
+                          : 'ui-status-pass'
+                      }`}
+                    >
+                      {contracts.criticalCount > 0
+                        ? `${contracts.criticalCount} critical issue${contracts.criticalCount > 1 ? 's' : ''}`
+                        : contracts.warningCount > 0
+                        ? `${contracts.warningCount} warning${contracts.warningCount > 1 ? 's' : ''}`
+                        : 'All rules satisfied'}
+                    </span>
+                  </div>
                 </div>
-                <div className="flex flex-wrap items-center gap-2 text-xs">
-                  {contracts.criticalCount > 0 && (
-                    <span className="px-2.5 py-1 rounded-full border bg-rose-950/80 border-rose-700 text-rose-300 font-semibold">{contracts.criticalCount} critical</span>
-                  )}
-                  {contracts.warningCount > 0 && (
-                    <span className="px-2.5 py-1 rounded-full border bg-amber-950/80 border-amber-700 text-amber-300 font-semibold">{contracts.warningCount} warning</span>
-                  )}
-                  <span className="text-slate-400">{contracts.rules.length - contracts.violations.length} of {contracts.rules.length} rules satisfied</span>
+
+                {/* 3-Slot Quick Switcher */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="ui-segment-group flex flex-wrap items-center gap-1 p-1">
+                    {designSlotsMeta.map((slot) => {
+                      const active = designSelection === slot.key;
+                      const dotColor =
+                        slot.ev.contracts.criticalCount > 0
+                          ? 'var(--fail-badge-bg)'
+                          : slot.ev.contracts.warningCount > 0
+                          ? 'var(--warn-badge-bg)'
+                          : 'var(--pass-badge-bg)';
+                      return (
+                        <button
+                          key={slot.key}
+                          type="button"
+                          onClick={() => { setDesignSelection(slot.key); setSimData([]); setHoveredCell(null); }}
+                          className={`ui-segment-btn px-3 py-1.5 text-xs flex items-center gap-2 ${active ? 'is-active' : ''}`}
+                        >
+                          <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: dotColor }} />
+                          <span>{slot.short}</span>
+                          <span className="font-mono text-[11px] opacity-75">
+                            {slot.ev.seriesCount}S{slot.ev.parallelCount}P
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={resetActiveSlot}
+                    title="Reset this slot to its default preset"
+                    className="ui-btn-secondary px-2.5 py-2 rounded-lg text-xs inline-flex items-center gap-1"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">Reset</span>
+                  </button>
                 </div>
               </div>
 
-         {/* KPI STRIP */}
+              {/* ACTIONABLE KPI STRIP (Theme-aware for both Light & Dark mode) */}
               {(() => {
                 const tempLimit = Math.min(params.bmsTempTrip, appProfile.maxTemp1CCelsius + 3);
+                const energyDiff = Math.round(usableEnergyAt1CWh - appProfile.usableEnergyMinWh);
+                const tempDiff = steadyPeakTemp - tempLimit;
+                const massDiff = totalMassEst - appProfile.maxMassKg;
+                const timeDiff = chargeTimeMinutes - appProfile.maxChargeTimeMin;
+
                 const kpis = [
                   {
                     key: 'energy',
                     label: 'Usable energy',
                     value: `${Math.round(usableEnergyAt1CWh).toLocaleString()} Wh`,
-                    sub: `Target ≥ ${appProfile.usableEnergyMinWh.toLocaleString()} Wh`,
-                    status: usableEnergyAt1CWh >= appProfile.usableEnergyMinWh ? 'pass' : 'fail',
-                    icon: (
-                      <svg className="w-8 h-8 shrink-0" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
-                      </svg>
-                    )
+                    limit: `Target ≥ ${appProfile.usableEnergyMinWh.toLocaleString()} Wh`,
+                    margin: energyDiff >= 0 ? `+${energyDiff} Wh spare` : `${Math.abs(energyDiff)} Wh short`,
+                    status: energyDiff >= 0 ? 'pass' : 'fail',
+                    badge: energyDiff >= 0 ? 'Pass' : 'Below target'
                   },
                   {
                     key: 'temp',
                     label: 'Peak temperature',
                     value: `${steadyPeakTemp.toFixed(1)} °C`,
-                    sub: `Limit ≤ ${tempLimit} °C`,
-                    status: steadyPeakTemp <= tempLimit ? 'pass' : 'fail',
-                    icon: (
-                      <svg className="w-8 h-8 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M14 14.76V5a2 2 0 10-4 0v9.76a4 4 0 104 0z" />
-                        <path d="M12 10v7" />
-                        <circle cx="12" cy="17.5" r="2" fill="currentColor" />
-                      </svg>
-                    )
+                    limit: `Limit ≤ ${tempLimit} °C`,
+                    margin: tempDiff <= 0 ? `${Math.abs(tempDiff).toFixed(1)} °C margin` : `+${tempDiff.toFixed(1)} °C over`,
+                    status: tempDiff <= 0 ? 'pass' : 'fail',
+                    badge: tempDiff <= 0 ? 'Pass' : 'Over limit'
                   },
                   {
                     key: 'mass',
-                    label: 'Mass',
+                    label: 'Total mass',
                     value: `${totalMassEst.toFixed(2)} kg`,
-                    sub: `Limit ≤ ${appProfile.maxMassKg} kg`,
-                    status: totalMassEst <= appProfile.maxMassKg ? 'pass' : 'fail',
-                    icon: (
-                      <svg className="w-8 h-8 shrink-0" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12 3a3 3 0 00-2.83 2H7.5a1.5 1.5 0 00-1.47 1.21l-1.8 11A1.5 1.5 0 005.7 19h12.6a1.5 1.5 0 001.47-1.79l-1.8-11A1.5 1.5 0 0016.5 5h-1.67A3 3 0 0012 3zm0 1.8a1.2 1.2 0 011.13.8h-2.26A1.2 1.2 0 0112 4.8z" />
-                      </svg>
-                    )
+                    limit: `Limit ≤ ${appProfile.maxMassKg} kg`,
+                    margin: massDiff <= 0 ? `${Math.abs(massDiff).toFixed(2)} kg spare` : `+${massDiff.toFixed(2)} kg over`,
+                    status: massDiff <= 0 ? 'pass' : 'fail',
+                    badge: massDiff <= 0 ? 'Pass' : 'Overweight'
                   },
                   {
                     key: 'time',
-                    label: 'Charge time',
+                    label: 'Charge time (10–90%)',
                     value: `${chargeTimeMinutes} min`,
-                    sub: `Limit ≤ ${appProfile.maxChargeTimeMin} min`,
-                    status: chargeTimeMinutes <= appProfile.maxChargeTimeMin ? 'pass' : 'fail',
-                    icon: (
-                      <svg className="w-8 h-8 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                        <circle cx="12" cy="12" r="9" />
-                        <polyline points="12 7 12 12 15 14" />
-                      </svg>
-                    )
+                    limit: `Limit ≤ ${appProfile.maxChargeTimeMin} min`,
+                    margin: timeDiff <= 0 ? `${Math.abs(timeDiff)} min faster` : `+${timeDiff} min slow`,
+                    status: timeDiff <= 0 ? 'pass' : 'fail',
+                    badge: timeDiff <= 0 ? 'Pass' : 'Slow charge'
                   },
                   {
                     key: 'cost',
-                    label: 'Pack cost',
+                    label: 'Estimated pack cost',
                     value: money(totalCostEst),
-                    sub: `${money(packCostPerKWh)} / kWh`,
+                    limit: `${money(packCostPerKWh)} / kWh`,
+                    margin: `${costBasis === 'volume' ? 'Volume OEM' : 'Retail'} basis`,
                     status: 'neutral',
-                    icon: (
-                      <svg className="w-8 h-8 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M6 5h12" />
-                        <path d="M6 9.5h12" />
-                        <path d="M6 5c4.5 0 7 2 7 4.5S10.5 14 6 14l8.5 6" />
-                      </svg>
-                    )
+                    badge: `${totalCells} cells`
                   }
                 ];
-
-                const themeMap = {
-                  pass: {
-                    card: 'bg-[#dcfce7] border-[#86efac]',
-                    icon: 'text-[#16a34a]',
-                    label: 'text-[#166534]',
-                    value: 'text-[#052e16]',
-                    sub: 'text-[#15803d]'
-                  },
-                  fail: {
-                    card: 'bg-[#f6e1dc] border-[#d29c91]',
-                    icon: 'text-[#b8513c]',
-                    label: 'text-[#9c3c2a]',
-                    value: 'text-[#822b1b]',
-                    sub: 'text-[#b8513c]'
-                  },
-                  neutral: {
-                    card: 'bg-[#f6e6fa] border-[#e7cef0]',
-                    icon: 'text-[#28467a]',
-                    label: 'text-[#334155]',
-                    value: 'text-[#0f2537]',
-                    sub: 'text-[#475569]'
-                  }
-                };
 
                 return (
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 w-full">
                     {kpis.map((k) => {
-                      const t = themeMap[k.status];
+                      const isFail = k.status === 'fail';
+                      const isPass = k.status === 'pass';
+                      const accentBar = isFail
+                        ? 'var(--fail-badge-bg)'
+                        : isPass
+                        ? 'var(--pass-badge-bg)'
+                        : 'var(--steel)';
+                      const badgeCls = isFail
+                        ? 'ui-badge-fail'
+                        : isPass
+                        ? 'ui-badge-pass'
+                        : 'ui-well';
                       return (
                         <div
                           key={k.key}
-                          className={`flex items-center gap-4 px-5 py-4 rounded-xl border transition-all duration-200 ${t.card}`}
+                          onClick={isFail ? scrollToContracts : undefined}
+                          role={isFail ? 'button' : undefined}
+                          tabIndex={isFail ? 0 : undefined}
+                          onKeyDown={isFail ? (e) => { if (e.key === 'Enter') scrollToContracts(); } : undefined}
+                          className={`ui-card rounded-xl p-4 flex flex-col justify-between transition ${
+                            isFail ? 'cursor-pointer hover:opacity-95' : ''
+                          }`}
+                          style={{
+                            borderTop: `3px solid ${accentBar}`,
+                            backgroundColor: isFail ? 'var(--fail-bg)' : 'var(--bg-surface)'
+                          }}
                         >
-                          <div className={t.icon}>{k.icon}</div>
-                          <div className="flex flex-col gap-0.5 min-w-0">
-                            <span className={`text-xs font-medium ${t.label}`}>{k.label}</span>
-                            <span className={`text-2xl font-bold tracking-tight leading-tight ${t.value}`}>
-                              {k.value}
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
+                              {k.label}
                             </span>
-                            <span className={`text-xs font-semibold ${t.sub}`}>{k.sub}</span>
+                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${badgeCls}`}>
+                              {k.badge}
+                            </span>
+                          </div>
+                          <div className="mt-2">
+                            <div className="text-2xl font-bold tracking-tight tabular-nums" style={{ color: 'var(--text-primary)' }}>
+                              {k.value}
+                            </div>
+                            <div className="flex items-center justify-between text-[11px] mt-1.5 gap-2">
+                              <span style={{ color: 'var(--text-muted)' }}>{k.limit}</span>
+                              <span
+                                className="font-semibold"
+                                style={{
+                                  color: isFail
+                                    ? 'var(--fail-text)'
+                                    : isPass
+                                    ? 'var(--pass-text)'
+                                    : 'var(--text-secondary)'
+                                }}
+                              >
+                                {k.margin}
+                              </span>
+                            </div>
                           </div>
                         </div>
                       );
@@ -2929,82 +2424,189 @@ const t = i * dt;
                 );
               })()}
 
-       {/* CONFIGURATION + PACK LAYOUT */}
-              <div className="grid grid-cols-1 lg:grid-cols-[1.25fr_1fr] gap-6">
+              {/* CONFIGURATION + PACK LAYOUT */}
+              <div className="grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-6">
 
-          {/* Configuration card */}
-                <div className="bg-slate-900 rounded-xl border border-slate-800 shadow-sm p-6 space-y-5">
-                  <div className="flex items-center gap-2">
-                    <Sliders className="w-4 h-4 text-cyan-400 shrink-0" />
-                    <p className="text-xs uppercase tracking-widest text-slate-400 font-bold">Configuration</p>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label htmlFor="select-application" className="block text-xs font-medium text-slate-400 mb-1.5">Target application</label>
-                      <select id="select-application" name="application" value={config.application} onChange={handleConfigChange} className="w-full p-2.5 bg-slate-800 border border-slate-700 text-slate-200 rounded-lg focus:ring-2 focus:ring-cyan-500 outline-none text-base">
-                        <option>Swappable 48V E-Scooter Module</option>
-                        <option>24V ICU Medical Cart Backup</option>
-                        <option>22.2V Agricultural Drone Pack</option>
-                        <option>48V Microgrid Rack</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label htmlFor="select-designSelection" className="block text-xs font-medium text-slate-400 mb-1.5">Design slot (edits live option)</label>
-                      <select id="select-designSelection" name="designSelection" value={config.designSelection} onChange={handleConfigChange} className="w-full p-2.5 bg-slate-800 border border-cyan-700/60 text-cyan-300 font-semibold rounded-lg focus:ring-2 focus:ring-cyan-500 outline-none text-base">
-                        <option>Baseline Starting Design</option>
-                        <option>Option A (High Energy, Active Cooling)</option>
-                        <option>Option B (High Power, LFP Chemistry)</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label htmlFor="select-cellChemistry" className="block text-xs font-medium text-slate-400 mb-1.5">Cell chemistry</label>
-                      <select id="select-cellChemistry" name="cellChemistry" value={config.cellChemistry} onChange={handleConfigChange} className="w-full p-2.5 bg-slate-800 border border-slate-700 text-slate-200 rounded-lg focus:ring-2 focus:ring-cyan-500 outline-none text-base">
-                        <option>Samsung 35E</option>
-                        <option>Molicel P42A</option>
-                        <option>A123 26650 LFP</option>
-                        <option>EVE LF50K</option>
-                      </select>
-                    </div>
-                    <div className="grid grid-cols-2 gap-2.5">
-                      <div>
-                        <label htmlFor="input-series" className="block text-xs font-medium text-slate-400 mb-1.5">Series (S)</label>
-                        <input id="input-series" type="number" name="series" value={config.series} onChange={handleConfigChange} min="1" max="100" className="w-full p-2.5 bg-slate-800 border border-slate-700 text-slate-200 rounded-lg focus:ring-2 focus:ring-cyan-500 outline-none text-base font-mono" />
-                      </div>
-                      <div>
-                        <label htmlFor="input-parallel" className="block text-xs font-medium text-slate-400 mb-1.5">Parallel (P)</label>
-                        <input id="input-parallel" type="number" name="parallel" value={config.parallel} onChange={handleConfigChange} min="1" max="100" className="w-full p-2.5 bg-slate-800 border border-slate-700 text-slate-200 rounded-lg focus:ring-2 focus:ring-cyan-500 outline-none text-base font-mono" />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="border-t border-slate-800 pt-5 space-y-4">
+                {/* Configuration card */}
+                <div className="ui-card rounded-xl p-5 sm:p-6 space-y-5">
+                  <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Layers className="w-4 h-4 text-cyan-400 shrink-0" />
-                      <p className="text-xs uppercase tracking-widest text-slate-400 font-bold">Subsystems</p>
+                      <Sliders className="w-4 h-4 shrink-0" style={{ color: 'var(--accent)' }} />
+                      <p className="text-xs uppercase tracking-widest font-bold" style={{ color: 'var(--text-secondary)' }}>
+                        Pack Configuration
+                      </p>
+                    </div>
+                    <span className="text-xs font-mono" style={{ color: 'var(--text-muted)' }}>
+                      Editing: {designSelection.split(' (')[0].replace(' Starting', '')}
+                    </span>
+                  </div>
+
+                  {/* Step 1: Application & Cell */}
+                  <div className="space-y-3">
+                    <p className="text-xs font-semibold flex items-center gap-2" style={{ color: 'var(--text-primary)' }}>
+                      <span className="w-5 h-5 rounded-full text-[11px] font-bold inline-flex items-center justify-center ui-badge-accent">1</span>
+                      Application &amp; Cell Chemistry
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                      <div>
+                        <label htmlFor="select-application" className="block text-xs font-medium mb-1.5" style={{ color: 'var(--text-secondary)' }}>
+                          Target application
+                        </label>
+                        <select id="select-application" name="application" value={config.application} onChange={handleConfigChange} className="w-full p-2.5 text-sm">
+                          <option>Swappable 48V E-Scooter Module</option>
+                          <option>24V ICU Medical Cart Backup</option>
+                          <option>22.2V Agricultural Drone Pack</option>
+                          <option>48V Microgrid Rack</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label htmlFor="select-cellChemistry" className="block text-xs font-medium mb-1.5" style={{ color: 'var(--text-secondary)' }}>
+                          Cell chemistry
+                        </label>
+                        <select id="select-cellChemistry" name="cellChemistry" value={config.cellChemistry} onChange={handleConfigChange} className="w-full p-2.5 text-sm">
+                          <option>Samsung 35E</option>
+                          <option>Molicel P42A</option>
+                          <option>A123 26650 LFP</option>
+                          <option>EVE LF50K</option>
+                        </select>
+                      </div>
+                    </div>
+                    {/* Helpful Cell Spec Summary Pill */}
+                    <div className="ui-well rounded-lg px-3.5 py-2 text-xs flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-medium" style={{ color: 'var(--text-primary)' }}>
+                        {cell.fullName} ({cell.family})
+                      </span>
+                      <span className="font-mono text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+                        {cell.voltage}V · {cell.capacity}Ah · Max {cell.maxContDischargeA}A dchg / {cell.maxChargeA}A chg · {(cell.mass * 1000).toFixed(0)}g
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Step 2: Topology S x P with Steppers */}
+                  <div className="border-t ui-divider pt-4 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-xs font-semibold flex items-center gap-2" style={{ color: 'var(--text-primary)' }}>
+                        <span className="w-5 h-5 rounded-full text-[11px] font-bold inline-flex items-center justify-center ui-badge-accent">2</span>
+                        Pack Sizing (Series × Parallel)
+                      </p>
+                      <span className="text-xs font-mono font-semibold" style={{ color: 'var(--accent-text)' }}>
+                        = {packVoltage.toFixed(1)} V · {packCapacity.toFixed(1)} Ah · {totalCells} cells
+                      </span>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                       <div>
-                        <label htmlFor="select-busbars" className="block text-xs font-medium text-slate-400 mb-1.5">Busbars</label>
-                        <select id="select-busbars" name="busbars" value={config.busbars} onChange={handleConfigChange} className="w-full p-2.5 bg-slate-800 border border-slate-700 text-slate-200 rounded-lg focus:ring-2 focus:ring-cyan-500 outline-none text-base">
+                        <label htmlFor="input-series" className="block text-xs font-medium mb-1.5" style={{ color: 'var(--text-secondary)' }}>
+                          Series (S) — sets voltage ({appProfile.vMinReq}–{appProfile.vMaxReq} V window)
+                        </label>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => stepTopology('series', -1)}
+                            aria-label="Decrease series count"
+                            className="ui-btn-secondary p-2.5 rounded-lg"
+                          >
+                            <Minus className="w-3.5 h-3.5" />
+                          </button>
+                          <input
+                            id="input-series"
+                            type="number"
+                            name="series"
+                            value={config.series}
+                            onChange={handleConfigChange}
+                            min="1"
+                            max="100"
+                            className="w-full p-2 text-center text-sm font-mono font-semibold"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => stepTopology('series', 1)}
+                            aria-label="Increase series count"
+                            className="ui-btn-secondary p-2.5 rounded-lg"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label htmlFor="input-parallel" className="block text-xs font-medium mb-1.5" style={{ color: 'var(--text-secondary)' }}>
+                          Parallel (P) — sets capacity &amp; runtime
+                        </label>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => stepTopology('parallel', -1)}
+                            aria-label="Decrease parallel count"
+                            className="ui-btn-secondary p-2.5 rounded-lg"
+                          >
+                            <Minus className="w-3.5 h-3.5" />
+                          </button>
+                          <input
+                            id="input-parallel"
+                            type="number"
+                            name="parallel"
+                            value={config.parallel}
+                            onChange={handleConfigChange}
+                            min="1"
+                            max="100"
+                            className="w-full p-2 text-center text-sm font-mono font-semibold"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => stepTopology('parallel', 1)}
+                            aria-label="Increase parallel count"
+                            className="ui-btn-secondary p-2.5 rounded-lg"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Step 3: Subsystems */}
+                  <div className="border-t ui-divider pt-4 space-y-3">
+                    <p className="text-xs font-semibold flex items-center gap-2" style={{ color: 'var(--text-primary)' }}>
+                      <span className="w-5 h-5 rounded-full text-[11px] font-bold inline-flex items-center justify-center ui-badge-accent">3</span>
+                      Subsystems &amp; Protection
+                    </p>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                      <div>
+                        <label htmlFor="select-busbars" className="block text-xs font-medium mb-1" style={{ color: 'var(--text-secondary)' }}>
+                          Interconnect busbars
+                        </label>
+                        <select id="select-busbars" name="busbars" value={config.busbars} onChange={handleConfigChange} className="w-full p-2.5 text-sm">
                           <option>Nickel Strips (0.15mm)</option>
                           <option>Copper-Nickel Sandwich (0.2mm)</option>
                           <option>Laser-welded Aluminum</option>
                           <option>Heavy Copper Busbars (Prismatic)</option>
                         </select>
+                        <p className="text-[11px] mt-1 leading-snug" style={{ color: 'var(--text-muted)' }}>
+                          Rated ≤ {currentEval.busbar.ampLimitPerBranch} A/branch
+                        </p>
                       </div>
+
                       <div>
-                        <label htmlFor="select-cooling" className="block text-xs font-medium text-slate-400 mb-1.5">Cooling</label>
-                        <select id="select-cooling" name="cooling" value={config.cooling} onChange={handleConfigChange} className="w-full p-2.5 bg-slate-800 border border-slate-700 text-slate-200 rounded-lg focus:ring-2 focus:ring-cyan-500 outline-none text-base">
+                        <label htmlFor="select-cooling" className="block text-xs font-medium mb-1" style={{ color: 'var(--text-secondary)' }}>
+                          Thermal management
+                        </label>
+                        <select id="select-cooling" name="cooling" value={config.cooling} onChange={handleConfigChange} className="w-full p-2.5 text-sm">
                           <option>Passive (Natural Convection)</option>
                           <option>Active Air (Forced Fans)</option>
                           <option>Liquid Cooling Plate (Bottom)</option>
                           <option>Phase Change Material (PCM)</option>
                         </select>
+                        <p className="text-[11px] mt-1 leading-snug truncate" title={currentEval.cooling.note} style={{ color: 'var(--text-muted)' }}>
+                          {currentEval.cooling.note}
+                        </p>
                       </div>
+
                       <div>
-                        <label htmlFor="select-spacing" className="block text-xs font-medium text-slate-400 mb-1.5">Cell holder spacing</label>
+                        <label htmlFor="select-spacing" className="block text-xs font-medium mb-1" style={{ color: 'var(--text-secondary)' }}>
+                          Cell holder spacing
+                        </label>
                         <select
                           id="select-spacing"
                           name="spacing"
@@ -3014,117 +2616,186 @@ const t = i * dt;
                               : config.spacing
                           }
                           onChange={handleConfigChange}
-                          className="w-full p-2.5 bg-slate-800 border border-slate-700 text-slate-200 rounded-lg focus:ring-2 focus:ring-cyan-500 outline-none text-base"
+                          className="w-full p-2.5 text-sm"
                         >
                           <option>1.5mm Compact Holders</option>
                           <option>2mm Cylindrical Holders</option>
                           {/scooter/i.test(config.application) && <option>3.5mm AIS-156 Thermal Gap</option>}
                           <option>5mm High-Airflow Matrix</option>
                         </select>
+                        <p className="text-[11px] mt-1 leading-snug" style={{ color: 'var(--text-muted)' }}>
+                          {currentEval.spacing.gapMm} mm inter-cell gap
+                        </p>
                       </div>
+
                       <div>
-                        <label htmlFor="select-bmsTier" className="block text-xs font-medium text-slate-400 mb-1.5">BMS tier</label>
-                        <select id="select-bmsTier" name="bmsTier" value={config.bmsTier} onChange={handleConfigChange} className="w-full p-2.5 bg-slate-800 border border-slate-700 text-slate-200 rounded-lg focus:ring-2 focus:ring-cyan-500 outline-none text-base">
+                        <label htmlFor="select-bmsTier" className="block text-xs font-medium mb-1" style={{ color: 'var(--text-secondary)' }}>
+                          BMS tier
+                        </label>
+                        <select id="select-bmsTier" name="bmsTier" value={config.bmsTier} onChange={handleConfigChange} className="w-full p-2.5 text-sm">
                           <option>Standard (Passive Balancing)</option>
                           <option>Advanced (Active Balancing, CAN bus)</option>
                           <option>Automotive-Grade (ASIL-C, Dual MCU)</option>
                         </select>
+                        <p className="text-[11px] mt-1 leading-snug truncate" title={currentEval.bms.asilRating} style={{ color: 'var(--text-muted)' }}>
+                          {currentEval.bms.asilRating}
+                        </p>
                       </div>
                     </div>
                   </div>
 
-                  {/* Derived thermal & economic strip with theme-matched icons */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-5 border-t border-slate-800">
-                    <div className="p-3.5 bg-slate-950 border border-slate-800 rounded-lg flex items-start gap-3">
-                      <Zap className="w-5 h-5 text-cyan-400 shrink-0 mt-0.5" />
+                  {/* Derived thermal & economic strip */}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t ui-divider">
+                    <div className="ui-well p-3 rounded-lg flex items-start gap-2.5">
+                      <Zap className="w-4 h-4 shrink-0 mt-0.5" style={{ color: 'var(--accent)' }} />
                       <div className="min-w-0">
-                        <span className="text-xs text-slate-400 block mb-1">Derived thermal R_th & τ:</span>
-                        <span className="text-sm font-mono text-cyan-400 font-bold">{rTh.toFixed(2)} K/W · τ = {Math.round(tauSec)} s</span>
+                        <span className="text-[11px] block" style={{ color: 'var(--text-muted)' }}>Thermal R_th &amp; τ</span>
+                        <span className="text-xs font-mono font-bold" style={{ color: 'var(--text-primary)' }}>
+                          {rTh.toFixed(2)} K/W · τ = {Math.round(tauSec)} s
+                        </span>
                       </div>
                     </div>
 
-                    <div className="p-3.5 bg-slate-950 border border-slate-800 rounded-lg flex items-start gap-3">
-                      <Activity className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+                    <div className="ui-well p-3 rounded-lg flex items-start gap-2.5">
+                      <Activity className="w-4 h-4 shrink-0 mt-0.5" style={{ color: 'var(--pass-text)' }} />
                       <div className="min-w-0">
-                        <span className="text-xs text-slate-400 block mb-1">CapEx / throughput:</span>
-                        <span className="text-sm font-mono text-emerald-400 font-bold">{money(lcos, 3, 2)}/kWh (Full LCOS: {money(fullLcosPerKWh, 2)})</span>
+                        <span className="text-[11px] block" style={{ color: 'var(--text-muted)' }}>CapEx / throughput</span>
+                        <span className="text-xs font-mono font-bold" style={{ color: 'var(--text-primary)' }}>
+                          {money(lcos, 3, 2)}/kWh (Full {money(fullLcosPerKWh, 2)})
+                        </span>
                       </div>
                     </div>
 
-                    <div className="p-3.5 bg-slate-950 border border-slate-800 rounded-lg flex items-start gap-3">
-                      <Battery className="w-5 h-5 text-cyan-400 shrink-0 mt-0.5" />
+                    <div className="ui-well p-3 rounded-lg flex items-start gap-2.5">
+                      <Battery className="w-4 h-4 shrink-0 mt-0.5" style={{ color: 'var(--steel)' }} />
                       <div className="min-w-0">
-                        <span className="text-xs text-slate-400 block mb-1">CC-CV charge (10–90%):</span>
-                        <span className="text-sm font-mono text-slate-200 font-bold">{chargeTimeMinutes} mins (≤{cell.maxChargeA}A/cell)</span>
+                        <span className="text-[11px] block" style={{ color: 'var(--text-muted)' }}>Fast charge (10–90%)</span>
+                        <span className="text-xs font-mono font-bold" style={{ color: 'var(--text-primary)' }}>
+                          {chargeTimeMinutes} min (≤{cell.maxChargeA}A/cell)
+                        </span>
                       </div>
                     </div>
                   </div>
                 </div>
 
                 {/* Pack layout card */}
-                <div className="bg-slate-900 rounded-xl border border-slate-800 shadow-sm p-6 flex flex-col">
-                  <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-                    <p className="text-xs uppercase tracking-widest text-slate-400 font-bold">Pack layout</p>
-                    <span className="text-xs font-mono text-slate-400">{lengthMm} × {widthMm} × {heightMm} mm · {packVolumeLiters.toFixed(1)} L</span>
+                <div className="ui-card rounded-xl p-5 sm:p-6 flex flex-col">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div className="flex items-center gap-2">
+                      <Layers className="w-4 h-4 shrink-0" style={{ color: 'var(--accent)' }} />
+                      <p className="text-xs uppercase tracking-widest font-bold" style={{ color: 'var(--text-secondary)' }}>
+                        Pack Layout &amp; Hotspot Map
+                      </p>
+                    </div>
+                    <span className="text-xs font-mono" style={{ color: 'var(--text-muted)' }}>
+                      {lengthMm} × {widthMm} × {heightMm} mm · {packVolumeLiters.toFixed(1)} L
+                    </span>
                   </div>
 
-                  <div className="p-4 bg-slate-950 rounded-lg overflow-x-auto flex flex-col items-center" style={{ gap: dotGap }}>
-                    {cellVariationStats.grid.map((row, rIdx) => (
-                      <div key={rIdx} className="flex items-center" style={{ gap: dotGap }}>
-                        {row.map((cellNode, cIdx) => {
-                          const isRed = cellNode.cellTempC > simTempLimit;
-                          const isAmber = !isRed && cellNode.cellTempC > appProfile.maxTemp1CCelsius;
-                          const isHotspot = cellNode.id === cellVariationStats.weakestCellLabel;
-                          const prismatic = config.cellChemistry === 'EVE LF50K';
-                          return (
-                            <div
-                              key={cIdx}
-                              title={`${cellNode.id}: ${cellNode.cellTempC.toFixed(1)}°C | ${cellNode.cellAmp.toFixed(1)}A | IR ${cellNode.irPct}% | Cap ${cellNode.capPct}%${cellNode.isNtcSensor ? ' | [NTC Sensor]' : ''}`}
-                              style={{ width: dotPx, height: prismatic ? Math.round(dotPx * 1.5) : dotPx, fontSize: Math.max(7, Math.round(dotPx * 0.55)) }}
-                              className={`${prismatic ? 'rounded-sm' : 'rounded-full'} shrink-0 flex items-center justify-center font-mono font-bold select-none text-white ${
-                                isRed ? 'bg-rose-500' : isAmber ? 'bg-amber-500' : 'bg-teal-600/80'
-                              } ${isHotspot ? 'ring-2 ring-rose-500 ring-offset-1' : ''}`}
-                            >
-                              {cellNode.isNtcSensor ? 'T' : ''}
-                            </div>
-                          );
-                        })}
+                  {/* Interactive Cell Grid */}
+                  <div className="ui-well p-4 rounded-lg overflow-x-auto flex flex-col items-center">
+                    <div className="text-[10px] font-mono uppercase tracking-wider mb-2" style={{ color: 'var(--text-muted)' }}>
+                      Series Strings (S1 → S{gridCols})
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="text-[10px] font-mono uppercase tracking-wider" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)', color: 'var(--text-muted)' }}>
+                        Parallel (P1–P{gridRows})
                       </div>
-                    ))}
+                      <div className="flex flex-col items-center" style={{ gap: dotGap }}>
+                        {cellVariationStats.grid.map((row, rIdx) => (
+                          <div key={rIdx} className="flex items-center" style={{ gap: dotGap }}>
+                            {row.map((cellNode, cIdx) => {
+                              const isRed = cellNode.cellTempC > simTempLimit;
+                              const isAmber = !isRed && cellNode.cellTempC > appProfile.maxTemp1CCelsius;
+                              const isHotspot = cellNode.id === cellVariationStats.weakestCellLabel;
+                              const isInspected = inspectedCell?.id === cellNode.id;
+                              const prismatic = config.cellChemistry === 'EVE LF50K';
+                              const cellBg = isRed
+                                ? (lightMode ? '#BD3832' : '#D96B66')
+                                : isAmber
+                                ? (lightMode ? '#C98518' : '#E5B65E')
+                                : (lightMode ? '#2C7A57' : '#4C9A77');
+                              return (
+                                <button
+                                  type="button"
+                                  key={cIdx}
+                                  onMouseEnter={() => setHoveredCell(cellNode)}
+                                  onClick={() => setHoveredCell(cellNode)}
+                                  onMouseLeave={() => setHoveredCell(null)}
+                                  style={{
+                                    width: dotPx,
+                                    height: prismatic ? Math.round(dotPx * 1.5) : dotPx,
+                                    fontSize: Math.max(7, Math.round(dotPx * 0.55)),
+                                    backgroundColor: cellBg,
+                                    outline: isInspected ? '2px solid var(--text-primary)' : isHotspot ? '2px solid var(--fail-badge-bg)' : 'none',
+                                    outlineOffset: '1px'
+                                  }}
+                                  className={`${prismatic ? 'rounded-sm' : 'rounded-full'} shrink-0 flex items-center justify-center font-mono font-bold select-none text-white cursor-pointer`}
+                                  aria-label={`Cell ${cellNode.id}, ${cellNode.cellTempC.toFixed(1)} degrees Celsius`}
+                                >
+                                  {cellNode.isNtcSensor ? 'T' : ''}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
                     {(seriesCount > gridCols || parallelCount > gridRows) && (
-                      <span className="text-xs text-slate-400 font-mono mt-1">
+                      <span className="text-[11px] font-mono mt-2" style={{ color: 'var(--text-muted)' }}>
                         Showing {gridCols}S × {gridRows}P of {seriesCount}S × {parallelCount}P pack
                       </span>
                     )}
                   </div>
 
-                  <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-slate-400 mt-3.5">
-                    <span><span className="inline-block w-3 h-3 rounded-full bg-teal-600/80 mr-1.5 align-middle"></span>Within target</span>
-                    <span><span className="inline-block w-3 h-3 rounded-full bg-amber-500 mr-1.5 align-middle"></span>Above {appProfile.maxTemp1CCelsius} °C target</span>
-                    <span><span className="inline-block w-3 h-3 rounded-full bg-rose-500 mr-1.5 align-middle"></span>Above {simTempLimit} °C limit</span>
+                  {/* Instant Cell Inspector Bar */}
+                  {inspectedCell && (
+                    <div className="mt-3 px-3.5 py-2.5 rounded-lg ui-well flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>
+                        {hoveredCell ? `Inspecting ${inspectedCell.id}` : `Hotspot ${inspectedCell.id}`}
+                        {inspectedCell.isNtcSensor && (
+                          <span className="ml-2 px-1.5 py-0.5 rounded text-[10px] font-bold ui-badge-accent">NTC Sensor</span>
+                        )}
+                      </span>
+                      <span className="font-mono text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+                        {inspectedCell.cellTempC.toFixed(1)} °C · {inspectedCell.cellAmp.toFixed(1)} A · IR {inspectedCell.irPct}% · Cap {inspectedCell.capPct}%
+                      </span>
+                    </div>
+                  )}
+
+                  {/* Legend */}
+                  <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs mt-3" style={{ color: 'var(--text-secondary)' }}>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: lightMode ? '#2C7A57' : '#4C9A77' }} />
+                      Within target
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: lightMode ? '#C98518' : '#E5B65E' }} />
+                      Above {appProfile.maxTemp1CCelsius} °C target
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: lightMode ? '#BD3832' : '#D96B66' }} />
+                      Above {simTempLimit} °C limit
+                    </span>
+                    <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>Hover any cell to inspect</span>
                   </div>
 
-                  <div className="flex flex-wrap justify-between gap-1 text-xs text-slate-400 mt-2.5">
-                    <span>{totalCells} cells · ±4% IR spread · T = NTC sensor</span>
-                    <span className="text-rose-400 font-mono font-semibold">Hotspot {cellVariationStats.weakestCellLabel} · {cellVariationStats.hottestCellTempC.toFixed(1)} °C</span>
-                  </div>
-
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 border-t border-slate-800 mt-5 pt-5">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 border-t ui-divider mt-4 pt-4">
                     <div>
-                      <p className="text-xs text-slate-400">Voltage</p>
-                      <p className="text-xl font-bold text-slate-100 mt-0.5">{packVoltage.toFixed(1)} V</p>
+                      <p className="text-xs" style={{ color: 'var(--text-muted)' }}>Voltage</p>
+                      <p className="text-lg font-bold mt-0.5" style={{ color: 'var(--text-primary)' }}>{packVoltage.toFixed(1)} V</p>
                     </div>
                     <div>
-                      <p className="text-xs text-slate-400">Capacity</p>
-                      <p className="text-xl font-bold text-slate-100 mt-0.5">{packCapacity.toFixed(1)} Ah</p>
+                      <p className="text-xs" style={{ color: 'var(--text-muted)' }}>Capacity</p>
+                      <p className="text-lg font-bold mt-0.5" style={{ color: 'var(--text-primary)' }}>{packCapacity.toFixed(1)} Ah</p>
                     </div>
                     <div>
-                      <p className="text-xs text-slate-400">Branch current</p>
-                      <p className="text-xl font-bold text-slate-100 mt-0.5">{cellVariationStats.maxBranchCurrentA.toFixed(1)} A max</p>
+                      <p className="text-xs" style={{ color: 'var(--text-muted)' }}>Branch current</p>
+                      <p className="text-lg font-bold mt-0.5" style={{ color: 'var(--text-primary)' }}>{cellVariationStats.maxBranchCurrentA.toFixed(1)} A max</p>
                     </div>
                     <div>
-                      <p className="text-xs text-slate-400">Cell mass</p>
-                      <p className="text-xl font-bold text-slate-100 mt-0.5">{currentEval.cellMassTotal.toFixed(2)} kg</p>
+                      <p className="text-xs" style={{ color: 'var(--text-muted)' }}>Cell mass</p>
+                      <p className="text-lg font-bold mt-0.5" style={{ color: 'var(--text-primary)' }}>{currentEval.cellMassTotal.toFixed(2)} kg</p>
                     </div>
                   </div>
 
@@ -3132,7 +2803,7 @@ const t = i * dt;
                   {(() => {
                     const tempMargin = simTempLimit - cellVariationStats.hottestCellTempC;
                     const stabilityLabel = tempMargin >= 10 ? 'Stable' : tempMargin >= 3 ? 'Marginal' : 'Critical';
-                    const stabilityColor = tempMargin >= 10 ? 'text-emerald-400' : tempMargin >= 3 ? 'text-amber-400' : 'text-rose-400';
+                    const stabilityColor = tempMargin >= 10 ? 'var(--pass-text)' : tempMargin >= 3 ? 'var(--warn-text)' : 'var(--fail-text)';
 
                     const swellPct = config.cellChemistry === 'EVE LF50K' ? 3.5 : cell.family === 'LFP' ? 1.2 : 0.8;
                     const deltaT = Math.max(0, steadyPeakTemp - params.ambientTemp);
@@ -3142,46 +2813,46 @@ const t = i * dt;
 
                     const safeguardActive = currentEval.spacing.ais156Pass && currentEval.bms.ais156Compliant;
                     return (
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-slate-800 mt-4 pt-4">
-                        <div className="p-3.5 bg-slate-950 border border-slate-800 rounded-lg">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 border-t ui-divider mt-4 pt-4">
+                        <div className="ui-well p-3 rounded-lg">
                           <div className="flex items-center justify-between gap-1">
-                            <p className="text-xs text-slate-400">Thermal stability</p>
-                            <span className={`text-xs font-semibold ${stabilityColor}`}>{stabilityLabel}</span>
+                            <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>Thermal margin</p>
+                            <span className="text-[11px] font-semibold" style={{ color: stabilityColor }}>{stabilityLabel}</span>
                           </div>
-                          <p className="text-base font-bold text-slate-100 mt-1 font-mono">
-                            {tempMargin >= 0 ? `+${tempMargin.toFixed(1)} °C` : `${tempMargin.toFixed(1)} °C`} margin
+                          <p className="text-sm font-bold mt-1 font-mono" style={{ color: 'var(--text-primary)' }}>
+                            {tempMargin >= 0 ? `+${tempMargin.toFixed(1)} °C` : `${tempMargin.toFixed(1)} °C`}
                           </p>
-                          <p className="text-xs text-slate-400 mt-1">
+                          <p className="text-[11px] mt-0.5" style={{ color: 'var(--text-muted)' }}>
                             R_th {rTh.toFixed(2)} K/W · τ {Math.round(tauSec)} s
                           </p>
                         </div>
 
-                        <div className="p-3.5 bg-slate-950 border border-slate-800 rounded-lg">
+                        <div className="ui-well p-3 rounded-lg">
                           <div className="flex items-center justify-between gap-1">
-                            <p className="text-xs text-slate-400">Expansion</p>
-                            <span className={`text-xs font-semibold ${expansionOk ? 'text-emerald-400' : 'text-amber-400'}`}>
+                            <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>Swelling &amp; exp.</p>
+                            <span className="text-[11px] font-semibold" style={{ color: expansionOk ? 'var(--pass-text)' : 'var(--warn-text)' }}>
                               {expansionOk ? 'Absorbed' : 'Tight fit'}
                             </span>
                           </div>
-                          <p className="text-base font-bold text-slate-100 mt-1 font-mono">
-                            +{thermalExpMm.toFixed(2)} mm <span className="text-xs font-normal text-slate-400">({swellPct}% EOL)</span>
+                          <p className="text-sm font-bold mt-1 font-mono" style={{ color: 'var(--text-primary)' }}>
+                            +{thermalExpMm.toFixed(2)} mm
                           </p>
-                          <p className="text-xs text-slate-400 mt-1">
-                            {currentEval.spacing.gapMm} mm cell gap ({totalGapBudgetMm.toFixed(1)} mm total)
+                          <p className="text-[11px] mt-0.5" style={{ color: 'var(--text-muted)' }}>
+                            {currentEval.spacing.gapMm} mm gap ({totalGapBudgetMm.toFixed(1)} mm total)
                           </p>
                         </div>
 
-                        <div className="p-3.5 bg-slate-950 border border-slate-800 rounded-lg">
+                        <div className="ui-well p-3 rounded-lg">
                           <div className="flex items-center justify-between gap-1">
-                            <p className="text-xs text-slate-400">Thermal safeguard</p>
-                            <span className={`text-xs font-semibold ${safeguardActive ? 'text-emerald-400' : 'text-rose-400'}`}>
-                              {/scooter/i.test(application) ? `${appProfile.safetyStandard} Ready` : `${appProfile.safetyStandard} Profile`}
+                            <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>Safeguard</p>
+                            <span className="text-[11px] font-semibold" style={{ color: safeguardActive ? 'var(--pass-text)' : 'var(--fail-text)' }}>
+                              {/scooter/i.test(application) ? `${appProfile.safetyStandard}` : `${appProfile.safetyStandard}`}
                             </span>
                           </div>
-                          <p className="text-base font-bold text-slate-100 mt-1 font-mono">
-                            {currentEval.bms.ntcCount} NTC · Trip {params.bmsTempTrip}°C
+                          <p className="text-sm font-bold mt-1 font-mono" style={{ color: 'var(--text-primary)' }}>
+                            {currentEval.bms.ntcCount} NTC · {params.bmsTempTrip}°C
                           </p>
-                          <p className="text-xs text-slate-400 mt-1 truncate" title={config.cooling}>
+                          <p className="text-[11px] mt-0.5 truncate" title={config.cooling} style={{ color: 'var(--text-muted)' }}>
                             {config.cooling.split(' (')[0]}
                           </p>
                         </div>
@@ -3190,12 +2861,30 @@ const t = i * dt;
                   })()}
                 </div>
               </div>
-             
-              {/* DESIGN CONTRACT CHECKS (failures first, passing rows collapsible) */}
-              <div className="bg-slate-900 rounded-xl border border-slate-800 shadow-sm overflow-hidden">
-                <div className="flex items-center justify-between px-6 py-4">
-                  <p className="text-[11px] uppercase tracking-widest text-slate-500 font-semibold">Design contract checks</p>
-                  <span className="text-xs text-slate-500">{failingRules.length > 0 ? 'Needs attention first' : 'All checks pass'}</span>
+
+              {/* DESIGN CONTRACT CHECKS */}
+              <div ref={contractSectionRef} className="ui-card rounded-xl overflow-hidden">
+                <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+                  <div>
+                    <p className="text-xs uppercase tracking-widest font-bold" style={{ color: 'var(--text-secondary)' }}>
+                      Design Contract Checks
+                    </p>
+                    <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
+                      {failingRules.length > 0
+                        ? `${failingRules.length} check${failingRules.length === 1 ? '' : 's'} need attention before building`
+                        : 'All safety, thermal, and datasheet checks pass'}
+                    </p>
+                  </div>
+                  {fixableCount > 1 && (
+                    <button
+                      type="button"
+                      onClick={applyAllFixes}
+                      className="ui-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs"
+                    >
+                      <Wrench className="w-3.5 h-3.5" />
+                      Apply all {fixableCount} fixes
+                    </button>
+                  )}
                 </div>
                 {failingRules.map(renderRuleRow)}
                 {passingRules.length > 0 && (
@@ -3203,7 +2892,8 @@ const t = i * dt;
                     type="button"
                     aria-expanded={showPassing}
                     onClick={() => setShowPassing(s => !s)}
-                    className="w-full flex items-center justify-between px-6 py-3 border-t border-slate-800 text-xs font-semibold text-cyan-400 hover:bg-slate-800/50 transition"
+                    className="w-full flex items-center justify-between px-5 py-3 border-t ui-divider text-xs font-semibold transition"
+                    style={{ color: 'var(--accent-text)' }}
                   >
                     <span>{showPassing ? 'Hide' : 'Show'} {passingRules.length} passing check{passingRules.length === 1 ? '' : 's'}</span>
                     <span aria-hidden="true">{showPassing ? '▲' : '▼'}</span>
@@ -3215,126 +2905,162 @@ const t = i * dt;
           )}
 
           {/* =====================================================================
-              TAB 2: DESIGN TRADE-OFF COMPARISON (Live Model + Pareto + Tornado)
+              TAB 2: DESIGN TRADE-OFF COMPARISON
              ===================================================================== */}
           {activeTab === 'tradeoff' && (
             <div className="space-y-6">
 
-              {/* Concept B: Pareto Frontier Knee Recommendation Banner */}
+              {/* Pareto Optimal Knee Recommendation Banner */}
               {paretoAnalysis.kneePick && (
-                <div className="bg-slate-900 rounded-md border border-cyan-800/70 p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div
+                  className="ui-card rounded-xl p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4"
+                  style={{ borderLeft: '4px solid var(--accent)' }}
+                >
                   <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 text-xs font-bold uppercase">
-                        Pareto Optimal Knee Recommendation
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="px-2 py-0.5 rounded text-[11px] font-bold uppercase ui-badge-accent">
+                        Pareto Optimal Knee Pick
                       </span>
-                      <span className="text-xs font-mono text-slate-400">
-                        Monte Carlo Thermal Breach Risk: <strong className="text-emerald-400">{paretoAnalysis.kneePick.riskPct}%</strong> (under ±5°C IMD ambient & ±4% IR spread)
+                      <span className="text-xs font-mono" style={{ color: 'var(--text-secondary)' }}>
+                        Thermal Breach Risk: <strong style={{ color: 'var(--pass-text)' }}>{paretoAnalysis.kneePick.riskPct}%</strong> (±5°C ambient &amp; ±4% IR spread)
                       </span>
                     </div>
-                    <h3 className="text-base font-bold text-white">
+                    <h3 className="text-base font-bold" style={{ color: 'var(--text-primary)' }}>
                       {paretoAnalysis.kneePick.label} — {paretoAnalysis.kneePick.usableWh} Wh Usable · {paretoAnalysis.kneePick.massKg} kg · {money(paretoAnalysis.kneePick.costUsd)} · {paretoAnalysis.kneePick.tempC}°C Peak
                     </h3>
-                    <p className="text-xs text-slate-400">
-                      Selected from {paretoAnalysis.candidates.length} enumerated designs across 4 chemistries × cooling topologies. Balances mass, thermal safety margin, and BNEF pack cost without violating datasheet current limits.
+                    <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+                      Selected from {paretoAnalysis.candidates.length} evaluated designs across 4 chemistries × cooling topologies.
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={loadKneeIntoOptionA}
-                    className="px-3.5 py-2 rounded bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-bold text-xs shrink-0 transition"
+                    className="ui-btn-primary px-4 py-2 rounded-lg text-xs shrink-0"
                   >
-                    Load Knee Pick into Option A
+                    Load into Option A
                   </button>
                 </div>
               )}
-                {!paretoAnalysis.kneePick && (
-                <div className="bg-slate-900 rounded-md border border-slate-800 shadow-sm p-5 text-sm text-slate-300">
-                  No design in our search meets every requirement for this application yet.
+              {!paretoAnalysis.kneePick && (
+                <div className="ui-card rounded-xl p-5 text-sm" style={{ color: 'var(--text-secondary)' }}>
+                  No design in the sweep meets every requirement for this application yet.
                   {paretoAnalysis.closest && (
                     <> Closest miss: {paretoAnalysis.closest.label} ({paretoAnalysis.closest.usableWh} Wh, {paretoAnalysis.closest.massKg} kg, {paretoAnalysis.closest.chargeMin} min charge), which still fails {paretoAnalysis.closest.failCount} requirement{paretoAnalysis.closest.failCount === 1 ? '' : 's'}.</>
                   )}
-                  {' '}Try relaxing a limit, or add a larger or higher-energy cell option.
                 </div>
               )}
 
-              {/* Live Scorecard Table (Fixes D1: Driven 100% by evaluatePack) */}
-              <div className="bg-slate-900 rounded-md border border-slate-800 shadow-sm p-6">
+              {/* Live Scorecard Table */}
+              <div className="ui-card rounded-xl p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                   <div>
-                    <h2 className="text-lg font-semibold text-slate-100">Live Multi-Option Engineering Scorecard</h2>
-                    <p className="text-xs text-slate-400">All values compute dynamically from the shared physics model ({modelMode === 'physics' ? 'Physics-Corrected' : 'Legacy'} mode)</p>
+                    <h2 className="text-lg font-semibold" style={{ color: 'var(--text-primary)' }}>
+                      Live Multi-Option Engineering Scorecard
+                    </h2>
+                    <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                      Computed from the shared physics model ({modelMode === 'physics' ? 'Physics-Corrected' : 'Legacy'} mode)
+                    </p>
                   </div>
-                  <div className="flex gap-2">
-                    {['Baseline Starting Design', 'Option A (High Energy, Active Cooling)', 'Option B (High Power, LFP Chemistry)'].map(slotName => (
+                  <div className="flex flex-wrap gap-2">
+                    {designSlotsMeta.map(slot => (
                       <button
-                        key={slotName}
+                        key={slot.key}
                         type="button"
-                        onClick={() => { setDesignSelection(slotName); setActiveTab('workbench'); }}
-                        className="text-xs px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700"
+                        onClick={() => { setDesignSelection(slot.key); setActiveTab('workbench'); }}
+                        className={`text-xs px-3 py-1.5 rounded-lg ${designSelection === slot.key ? 'ui-btn-primary' : 'ui-btn-secondary'}`}
                       >
-                        Edit {slotName.split(' ')[0]} {slotName.split(' ')[1]}
+                        Edit {slot.short}
                       </button>
                     ))}
                   </div>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm text-left">
-                    <thead className="text-xs text-slate-400 uppercase bg-slate-950 border-b border-slate-800">
+                    <thead className="text-xs uppercase ui-well border-b ui-divider" style={{ color: 'var(--text-secondary)' }}>
                       <tr>
-                        <th className="px-4 py-3">Metric & Engineering Basis</th>
+                        <th className="px-4 py-3">Metric &amp; Basis</th>
                         <th className="px-4 py-3">Target / Limit</th>
-                        <th className="px-4 py-3">Baseline ({evalBaseline.seriesCount}S{evalBaseline.parallelCount}P {evalBaseline.design.cellChemistry})</th>
-                        <th className="px-4 py-3">Option A ({evalOptionA.seriesCount}S{evalOptionA.parallelCount}P {evalOptionA.design.cellChemistry})</th>
-                        <th className="px-4 py-3">Option B ({evalOptionB.seriesCount}S{evalOptionB.parallelCount}P {evalOptionB.design.cellChemistry})</th>
+                        <th className="px-4 py-3">
+                          Baseline ({evalBaseline.seriesCount}S{evalBaseline.parallelCount}P {evalBaseline.design.cellChemistry})
+                          {designSelection === 'Baseline Starting Design' && <span className="ml-1.5 px-1.5 py-0.5 rounded text-[10px] ui-badge-accent">Active</span>}
+                        </th>
+                        <th className="px-4 py-3">
+                          Option A ({evalOptionA.seriesCount}S{evalOptionA.parallelCount}P {evalOptionA.design.cellChemistry})
+                          {designSelection.startsWith('Option A') && <span className="ml-1.5 px-1.5 py-0.5 rounded text-[10px] ui-badge-accent">Active</span>}
+                        </th>
+                        <th className="px-4 py-3">
+                          Option B ({evalOptionB.seriesCount}S{evalOptionB.parallelCount}P {evalOptionB.design.cellChemistry})
+                          {designSelection.startsWith('Option B') && <span className="ml-1.5 px-1.5 py-0.5 rounded text-[10px] ui-badge-accent">Active</span>}
+                        </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-800 text-slate-300 font-mono text-xs">
-                      <tr className="hover:bg-slate-800/50">
-                        <td className="px-4 py-3 font-sans font-medium text-slate-200">Usable Energy @ 1C (Wh) <span className="text-slate-500 block text-[11px]">Incl. DoD window, I²R sag & rate factor</span></td>
-                        <td className="px-4 py-3 text-slate-400">&gt; {appProfile.usableEnergyMinWh} Wh</td>
-                        <td className="px-4 py-3">{Math.round(evalBaseline.usableEnergyAt1CWh)} Wh <span className="text-slate-500">({Math.round(evalBaseline.packEnergyWh)} gross)</span></td>
-                        <td className="px-4 py-3 text-cyan-400 font-bold">{Math.round(evalOptionA.usableEnergyAt1CWh)} Wh <span className="text-slate-500">({Math.round(evalOptionA.packEnergyWh)} gross)</span></td>
-                        <td className="px-4 py-3 text-emerald-400 font-bold">{Math.round(evalOptionB.usableEnergyAt1CWh)} Wh <span className="text-slate-500">({Math.round(evalOptionB.packEnergyWh)} gross)</span></td>
+                    <tbody className="divide-y ui-divider font-mono text-xs" style={{ color: 'var(--text-secondary)' }}>
+                      <tr>
+                        <td className="px-4 py-3 font-sans font-medium" style={{ color: 'var(--text-primary)' }}>
+                          Usable Energy @ 1C (Wh)
+                          <span className="block text-[11px] font-normal" style={{ color: 'var(--text-muted)' }}>Incl. DoD window, I²R sag &amp; rate factor</span>
+                        </td>
+                        <td className="px-4 py-3">&gt; {appProfile.usableEnergyMinWh} Wh</td>
+                        <td className="px-4 py-3">{Math.round(evalBaseline.usableEnergyAt1CWh)} Wh <span style={{ color: 'var(--text-muted)' }}>({Math.round(evalBaseline.packEnergyWh)} gross)</span></td>
+                        <td className="px-4 py-3 font-bold" style={{ color: chartPalette.steel }}>{Math.round(evalOptionA.usableEnergyAt1CWh)} Wh <span className="font-normal" style={{ color: 'var(--text-muted)' }}>({Math.round(evalOptionA.packEnergyWh)} gross)</span></td>
+                        <td className="px-4 py-3 font-bold" style={{ color: chartPalette.pine }}>{Math.round(evalOptionB.usableEnergyAt1CWh)} Wh <span className="font-normal" style={{ color: 'var(--text-muted)' }}>({Math.round(evalOptionB.packEnergyWh)} gross)</span></td>
                       </tr>
-                      <tr className="hover:bg-slate-800/50">
-                        <td className="px-4 py-3 font-sans font-medium text-slate-200">Peak Temp @ 1C Discharge (°C) <span className="text-slate-500 block text-[11px]">Size-scaled R_th = 1/(h·A_eff), τ = R_th·C_th</span></td>
-                        <td className="px-4 py-3 text-slate-400">≤ {appProfile.maxTemp1CCelsius}°C</td>
-                        <td className={`px-4 py-3 ${evalBaseline.tempAtStated1C > appProfile.maxTemp1CCelsius ? 'text-rose-400 font-bold' : ''}`}>{evalBaseline.tempAtStated1C.toFixed(1)}°C</td>
-                        <td className="px-4 py-3">{evalOptionA.tempAtStated1C.toFixed(1)}°C</td>
-                        <td className="px-4 py-3 text-emerald-400 font-bold">{evalOptionB.tempAtStated1C.toFixed(1)}°C</td>
+                      <tr>
+                        <td className="px-4 py-3 font-sans font-medium" style={{ color: 'var(--text-primary)' }}>
+                          Peak Temp @ 1C (°C)
+                          <span className="block text-[11px] font-normal" style={{ color: 'var(--text-muted)' }}>Size-scaled R_th = 1/(h·A_eff), τ = R_th·C_th</span>
+                        </td>
+                        <td className="px-4 py-3">≤ {appProfile.maxTemp1CCelsius}°C</td>
+                        <td className="px-4 py-3 font-bold" style={{ color: evalBaseline.tempAtStated1C > appProfile.maxTemp1CCelsius ? 'var(--fail-text)' : 'var(--text-primary)' }}>{evalBaseline.tempAtStated1C.toFixed(1)}°C</td>
+                        <td className="px-4 py-3 font-bold" style={{ color: evalOptionA.tempAtStated1C > appProfile.maxTemp1CCelsius ? 'var(--fail-text)' : 'var(--text-primary)' }}>{evalOptionA.tempAtStated1C.toFixed(1)}°C</td>
+                        <td className="px-4 py-3 font-bold" style={{ color: chartPalette.pine }}>{evalOptionB.tempAtStated1C.toFixed(1)}°C</td>
                       </tr>
-                      <tr className="hover:bg-slate-800/50">
-                        <td className="px-4 py-3 font-sans font-medium text-slate-200">CC-CV Charge Time 10–90% (min) <span className="text-slate-500 block text-[11px]">Capped at datasheet max charge current</span></td>
-                        <td className="px-4 py-3 text-slate-400">≤ {appProfile.maxChargeTimeMin} min</td>
+                      <tr>
+                        <td className="px-4 py-3 font-sans font-medium" style={{ color: 'var(--text-primary)' }}>
+                          CC-CV Charge Time 10–90%
+                          <span className="block text-[11px] font-normal" style={{ color: 'var(--text-muted)' }}>Capped at datasheet max charge current</span>
+                        </td>
+                        <td className="px-4 py-3">≤ {appProfile.maxChargeTimeMin} min</td>
                         <td className="px-4 py-3">{evalBaseline.chargeTimeMinutes} min</td>
-                        <td className="px-4 py-3 text-cyan-400 font-bold">{evalOptionA.chargeTimeMinutes} min</td>
-                        <td className="px-4 py-3 text-emerald-400 font-bold">{evalOptionB.chargeTimeMinutes} min</td>
+                        <td className="px-4 py-3 font-bold" style={{ color: chartPalette.steel }}>{evalOptionA.chargeTimeMinutes} min</td>
+                        <td className="px-4 py-3 font-bold" style={{ color: chartPalette.pine }}>{evalOptionB.chargeTimeMinutes} min</td>
                       </tr>
-                      <tr className="hover:bg-slate-800/50">
-                        <td className="px-4 py-3 font-sans font-medium text-slate-200">Total Mass & Pack Volume <span className="text-slate-500 block text-[11px]">Cells + busbars + holders + cooling + BMS</span></td>
-                        <td className="px-4 py-3 text-slate-400">≤ {appProfile.maxMassKg} kg</td>
+                      <tr>
+                        <td className="px-4 py-3 font-sans font-medium" style={{ color: 'var(--text-primary)' }}>
+                          Total Mass &amp; Volume
+                          <span className="block text-[11px] font-normal" style={{ color: 'var(--text-muted)' }}>Cells + busbars + holders + cooling + BMS</span>
+                        </td>
+                        <td className="px-4 py-3">≤ {appProfile.maxMassKg} kg</td>
                         <td className="px-4 py-3">{evalBaseline.totalMassEst.toFixed(1)} kg / {evalBaseline.packVolumeLiters.toFixed(1)} L</td>
                         <td className="px-4 py-3">{evalOptionA.totalMassEst.toFixed(1)} kg / {evalOptionA.packVolumeLiters.toFixed(1)} L</td>
                         <td className="px-4 py-3">{evalOptionB.totalMassEst.toFixed(1)} kg / {evalOptionB.packVolumeLiters.toFixed(1)} L</td>
                       </tr>
-                      <tr className="hover:bg-slate-800/50">
-                        <td className="px-4 py-3 font-sans font-medium text-slate-200">Estimated BOM Cost ({costBasis}) <span className="text-slate-500 block text-[11px]">BNEF 2W/3W ref: {money(133)}/kWh</span></td>
-                        <td className="px-4 py-3 text-slate-400">{money(appProfile.bnefPackCostBandMin)}–{money(appProfile.bnefPackCostBandMax)}/kWh</td>
+                      <tr>
+                        <td className="px-4 py-3 font-sans font-medium" style={{ color: 'var(--text-primary)' }}>
+                          Estimated BOM Cost ({costBasis})
+                          <span className="block text-[11px] font-normal" style={{ color: 'var(--text-muted)' }}>BNEF 2W/3W ref: {money(133)}/kWh</span>
+                        </td>
+                        <td className="px-4 py-3">{money(appProfile.bnefPackCostBandMin)}–{money(appProfile.bnefPackCostBandMax)}/kWh</td>
                         <td className="px-4 py-3">{money(evalBaseline.totalCostEst)} ({money(evalBaseline.packCostPerKWh)}/kWh)</td>
                         <td className="px-4 py-3">{money(evalOptionA.totalCostEst)} ({money(evalOptionA.packCostPerKWh)}/kWh)</td>
                         <td className="px-4 py-3">{money(evalOptionB.totalCostEst)} ({money(evalOptionB.packCostPerKWh)}/kWh)</td>
                       </tr>
-                      <tr className="hover:bg-slate-800/50">
-                        <td className="px-4 py-3 font-sans font-medium text-slate-200">Cycle Life (80% SOH) & Throughput Cost <span className="text-slate-500 block text-[11px]">Temperature-adjusted cycle degradation</span></td>
-                        <td className="px-4 py-3 text-slate-400">≥ 600 cycles</td>
+                      <tr>
+                        <td className="px-4 py-3 font-sans font-medium" style={{ color: 'var(--text-primary)' }}>
+                          Cycle Life &amp; Throughput Cost
+                          <span className="block text-[11px] font-normal" style={{ color: 'var(--text-muted)' }}>Temperature-adjusted degradation</span>
+                        </td>
+                        <td className="px-4 py-3">≥ 600 cycles</td>
                         <td className="px-4 py-3">{evalBaseline.effectiveCycles} cyc · {money(evalBaseline.lcos, 3, 2)}/kWh</td>
                         <td className="px-4 py-3">{evalOptionA.effectiveCycles} cyc · {money(evalOptionA.lcos, 3, 2)}/kWh</td>
-                        <td className="px-4 py-3 text-emerald-400 font-bold">{evalOptionB.effectiveCycles} cyc · {money(evalOptionB.lcos, 3, 2)}/kWh</td>
+                        <td className="px-4 py-3 font-bold" style={{ color: chartPalette.pine }}>{evalOptionB.effectiveCycles} cyc · {money(evalOptionB.lcos, 3, 2)}/kWh</td>
                       </tr>
-                      <tr className="hover:bg-slate-800/50">
-                        <td className="px-4 py-3 font-sans font-medium text-slate-200">Design Contract Violations <span className="text-slate-500 block text-[11px]">Datasheet SOA & AIS-156 checks</span></td>
-                        <td className="px-4 py-3 text-slate-400">0 Critical</td>
+                      <tr>
+                        <td className="px-4 py-3 font-sans font-medium" style={{ color: 'var(--text-primary)' }}>
+                          Contract Violations
+                          <span className="block text-[11px] font-normal" style={{ color: 'var(--text-muted)' }}>Datasheet SOA &amp; AIS-156 checks</span>
+                        </td>
+                        <td className="px-4 py-3">0 Critical</td>
                         <td className="px-4 py-3">{evalBaseline.contracts.criticalCount} Crit / {evalBaseline.contracts.warningCount} Warn</td>
                         <td className="px-4 py-3">{evalOptionA.contracts.criticalCount} Crit / {evalOptionA.contracts.warningCount} Warn</td>
                         <td className="px-4 py-3">{evalOptionB.contracts.criticalCount} Crit / {evalOptionB.contracts.warningCount} Warn</td>
@@ -3344,116 +3070,137 @@ const t = i * dt;
                 </div>
               </div>
 
-              {/* Row 1 Charts: Pareto Scatter Explorer + Sensitivity Tornado */}
+              {/* Row 1 Charts: Pareto Scatter + Sensitivity Tornado */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="bg-slate-900 rounded-md border border-slate-800 shadow-sm p-6">
-                  <h2 className="text-base font-semibold text-slate-100 mb-1">Pareto Design-Space Explorer (Usable Wh vs Mass kg)</h2>
-                  <p className="text-xs text-slate-400 mb-3">Enumerates candidate packs across chemistries & cooling; green = best feasible trade-offs, blue = feasible, red = fails at least one requirement</p>
+                <div className="ui-card rounded-xl p-6">
+                  <h2 className="text-base font-semibold mb-1" style={{ color: 'var(--text-primary)' }}>
+                    Pareto Design-Space Explorer (Usable Wh vs Mass kg)
+                  </h2>
+                  <p className="text-xs mb-3" style={{ color: 'var(--text-muted)' }}>
+                    Green = best feasible trade-offs · Blue = feasible · Red = fails at least one requirement
+                  </p>
                   <div className="w-full h-80 min-h-[320px]">
                     <ResponsiveContainer width="100%" height="100%">
                       <ScatterChart margin={{ top: 15, right: 20, left: 0, bottom: 10 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
-                        <XAxis type="number" dataKey="massKg" name="Mass" unit=" kg" tick={{ fill: '#94a3b8', fontSize: 11 }} />
-                        <YAxis type="number" dataKey="usableWh" name="Usable Energy" unit=" Wh" tick={{ fill: '#94a3b8', fontSize: 11 }} />
+                        <CartesianGrid strokeDasharray="3 3" stroke={chartPalette.grid} />
+                        <XAxis type="number" dataKey="massKg" name="Mass" unit=" kg" tick={{ fill: chartPalette.tick, fontSize: 11 }} />
+                        <YAxis type="number" dataKey="usableWh" name="Usable Energy" unit=" Wh" tick={{ fill: chartPalette.tick, fontSize: 11 }} />
                         <ZAxis type="number" dataKey="costUsd" range={[45, 180]} name="BOM Cost" />
                         <Tooltip
                           cursor={{ strokeDasharray: '3 3' }}
-                          contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #334155', color: '#f8fafc', fontSize: '12px' }}
+                          contentStyle={{ backgroundColor: chartPalette.tooltipBg, border: `1px solid ${chartPalette.tooltipBorder}`, color: chartPalette.tooltipText, fontSize: '12px', borderRadius: '8px' }}
                           formatter={(val, name) => (name === 'BOM Cost' ? [money(val), name] : [val, name])}
                         />
-                        <Legend wrapperStyle={{ fontSize: '12px', color: '#cbd5e1' }} />
-                        <Scatter name="Pareto frontier (feasible)" data={paretoAnalysis.candidates.filter(c => c.isFeasible && c.isPareto)} fill="#10b981" />
-                        <Scatter name="Feasible, not on frontier" data={paretoAnalysis.candidates.filter(c => c.isFeasible && !c.isPareto)} fill="#38bdf8" />
-                        <Scatter name="Fails a requirement" data={paretoAnalysis.candidates.filter(c => !c.isFeasible)} fill="#f43f5e" />
+                        <Legend wrapperStyle={{ fontSize: '12px', color: chartPalette.tick }} />
+                        <Scatter name="Pareto frontier (feasible)" data={paretoAnalysis.candidates.filter(c => c.isFeasible && c.isPareto)} fill={chartPalette.pine} />
+                        <Scatter name="Feasible, not on frontier" data={paretoAnalysis.candidates.filter(c => c.isFeasible && !c.isPareto)} fill={chartPalette.steel} />
+                        <Scatter name="Fails a requirement" data={paretoAnalysis.candidates.filter(c => !c.isFeasible)} fill={chartPalette.rust} />
                       </ScatterChart>
                     </ResponsiveContainer>
                   </div>
                 </div>
 
-                <div className="bg-slate-900 rounded-md border border-slate-800 shadow-sm p-6">
-                  <h2 className="text-base font-semibold text-slate-100 mb-1">Sensitivity Tornado: What Moves Peak Temp (°C) Most?</h2>
-                  <p className="text-xs text-slate-400 mb-3">Temperature swing (Δ°C) around active design ({steadyPeakTemp.toFixed(1)}°C) per parameter perturbation</p>
+                <div className="ui-card rounded-xl p-6">
+                  <h2 className="text-base font-semibold mb-1" style={{ color: 'var(--text-primary)' }}>
+                    Sensitivity Tornado: Peak Temperature Drivers
+                  </h2>
+                  <p className="text-xs mb-3" style={{ color: 'var(--text-muted)' }}>
+                    Temperature swing (Δ°C) around active design ({steadyPeakTemp.toFixed(1)}°C)
+                  </p>
                   <div className="h-72 w-full">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={sensitivityTornado} layout="vertical" margin={{ top: 10, right: 25, left: 35, bottom: 5 }}>
-                        <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#334155" />
-                        <XAxis type="number" unit="°C" tick={{ fill: '#94a3b8', fontSize: 11 }} />
-                        <YAxis type="category" dataKey="factor" width={150} tick={{ fill: '#cbd5e1', fontSize: 11 }} />
-                        <Tooltip contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #334155', color: '#f8fafc' }} />
-                        <Legend wrapperStyle={{ fontSize: '12px', color: '#cbd5e1' }} />
-                        <ReferenceLine x={0} stroke="#94a3b8" />
-                        <Bar dataKey="highSwing" name="High Stress Swing (Δ°C)" fill="#f43f5e" radius={[0, 4, 4, 0]} />
-                        <Bar dataKey="lowSwing" name="Mitigation Swing (Δ°C)" fill="#0ea5e9" radius={[4, 0, 0, 4]} />
+                        <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke={chartPalette.grid} />
+                        <XAxis type="number" unit="°C" tick={{ fill: chartPalette.tick, fontSize: 11 }} />
+                        <YAxis type="category" dataKey="factor" width={150} tick={{ fill: chartPalette.tick, fontSize: 11 }} />
+                        <Tooltip contentStyle={{ backgroundColor: chartPalette.tooltipBg, border: `1px solid ${chartPalette.tooltipBorder}`, color: chartPalette.tooltipText, borderRadius: '8px' }} />
+                        <Legend wrapperStyle={{ fontSize: '12px', color: chartPalette.tick }} />
+                        <ReferenceLine x={0} stroke={chartPalette.tick} />
+                        <Bar dataKey="highSwing" name="High Stress Swing (Δ°C)" fill={chartPalette.rust} radius={[0, 4, 4, 0]} />
+                        <Bar dataKey="lowSwing" name="Mitigation Swing (Δ°C)" fill={chartPalette.steel} radius={[4, 0, 0, 4]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
                 </div>
               </div>
 
-              {/* Row 2 Charts: Absolute Metric Comparison (Energy, Temp, Time, Cost) + Normalized Radar */}
+              {/* Row 2 Charts */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="bg-slate-900 rounded-md border border-slate-800 shadow-sm p-6">
-                  <h2 className="text-base font-semibold text-slate-100 mb-1 text-center">Live Absolute Metric Comparison</h2>
-                  <p className="text-xs text-slate-400 mb-3 text-center">Usable Energy (Wh), Cost ({currency === 'INR' ? '₹ thousand' : '$'}), Peak Temp (°C), and Charge Time (min)</p>
+                <div className="ui-card rounded-xl p-6">
+                  <h2 className="text-base font-semibold mb-1 text-center" style={{ color: 'var(--text-primary)' }}>
+                    Live Absolute Metric Comparison
+                  </h2>
+                  <p className="text-xs mb-3 text-center" style={{ color: 'var(--text-muted)' }}>
+                    Usable Energy (Wh), Cost ({currency === 'INR' ? '₹ thousand' : '$'}), Peak Temp (°C), and Charge Time (min)
+                  </p>
                   <div className="h-72 w-full">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={liveBarData} margin={{ top: 15, right: 25, left: 0, bottom: 5 }}>
-                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#334155" />
-                        <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#94a3b8' }} />
-                        <YAxis yAxisId="left" orientation="left" stroke="#0ea5e9" tick={{ fontSize: 11 }} />
-                        <YAxis yAxisId="right" orientation="right" stroke="#f43f5e" tick={{ fontSize: 11 }} />
-                        <Tooltip contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #334155', color: '#f8fafc' }} cursor={{ fill: '#1e293b' }} />
-                        <Legend wrapperStyle={{ fontSize: '11px', color: '#cbd5e1' }}/>
-                        <Bar yAxisId="left" dataKey="energy" name="Usable Energy (Wh)" fill="#0ea5e9" radius={[4,4,0,0]} />
-                        <Bar yAxisId={currency === 'INR' ? 'right' : 'left'} dataKey="cost" name={currency === 'INR' ? 'BOM Cost (₹ thousand)' : 'BOM Cost ($)'} fill="#10b981" radius={[4,4,0,0]} />
-                        <Bar yAxisId="right" dataKey="temp" name="Peak Temp (°C)" fill="#f43f5e" radius={[4,4,0,0]} />
-                        <Bar yAxisId="right" dataKey="time" name="Charge Time (min)" fill="#f59e0b" radius={[4,4,0,0]} />
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chartPalette.grid} />
+                        <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: chartPalette.tick }} />
+                        <YAxis yAxisId="left" orientation="left" stroke={chartPalette.steel} tick={{ fontSize: 11 }} />
+                        <YAxis yAxisId="right" orientation="right" stroke={chartPalette.rust} tick={{ fontSize: 11 }} />
+                        <Tooltip contentStyle={{ backgroundColor: chartPalette.tooltipBg, border: `1px solid ${chartPalette.tooltipBorder}`, color: chartPalette.tooltipText, borderRadius: '8px' }} />
+                        <Legend wrapperStyle={{ fontSize: '11px', color: chartPalette.tick }} />
+                        <Bar yAxisId="left" dataKey="energy" name="Usable Energy (Wh)" fill={chartPalette.steel} radius={[4, 4, 0, 0]} />
+                        <Bar yAxisId={currency === 'INR' ? 'right' : 'left'} dataKey="cost" name={currency === 'INR' ? 'BOM Cost (₹ thousand)' : 'BOM Cost ($)'} fill={chartPalette.pine} radius={[4, 4, 0, 0]} />
+                        <Bar yAxisId="right" dataKey="temp" name="Peak Temp (°C)" fill={chartPalette.rust} radius={[4, 4, 0, 0]} />
+                        <Bar yAxisId="right" dataKey="time" name="Charge Time (min)" fill={chartPalette.copper} radius={[4, 4, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
                 </div>
 
-                <div className="bg-slate-900 rounded-md border border-slate-800 shadow-sm p-6">
-                  <h2 className="text-base font-semibold text-slate-100 mb-1 text-center">Normalized Multi-Axis Radar (Defined 0–100 Scales)</h2>
-                  <p className="text-xs text-slate-400 mb-3 text-center">100 = 180 Wh/kg, 25°C, 12C rating, {money(70)}/kWh, 3500 cycles</p>
+                <div className="ui-card rounded-xl p-6">
+                  <h2 className="text-base font-semibold mb-1 text-center" style={{ color: 'var(--text-primary)' }}>
+                    Normalized Multi-Axis Radar (0–100 Scales)
+                  </h2>
+                  <p className="text-xs mb-3 text-center" style={{ color: 'var(--text-muted)' }}>
+                    100 = 180 Wh/kg, 25°C, 12C rating, {money(70)}/kWh, 3500 cycles
+                  </p>
                   <div className="h-72 w-full">
                     <ResponsiveContainer width="100%" height="100%">
                       <RadarChart cx="50%" cy="50%" outerRadius="70%" data={liveRadarData}>
-                        <PolarGrid stroke="#334155" />
-                        <PolarAngleAxis dataKey="subject" tick={{ fill: '#94a3b8', fontSize: 11 }} />
+                        <PolarGrid stroke={chartPalette.grid} />
+                        <PolarAngleAxis dataKey="subject" tick={{ fill: chartPalette.tick, fontSize: 11 }} />
                         <PolarRadiusAxis angle={30} domain={[0, 100]} tick={false} axisLine={false} />
-                        <Radar name="Baseline" dataKey="Baseline" stroke="#94a3b8" fill="#64748b" fillOpacity={0.25} />
-                        <Radar name="Option A" dataKey="OptionA" stroke="#0ea5e9" fill="#0ea5e9" fillOpacity={0.35} />
-                        <Radar name="Option B" dataKey="OptionB" stroke="#10b981" fill="#10b981" fillOpacity={0.35} />
-                        <Legend wrapperStyle={{ fontSize: '12px', color: '#cbd5e1' }} />
-                        <Tooltip contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #334155', color: '#f8fafc' }}/>
+                        <Radar name="Baseline" dataKey="Baseline" stroke={chartPalette.slate} fill={chartPalette.slate} fillOpacity={0.22} />
+                        <Radar name="Option A" dataKey="OptionA" stroke={chartPalette.steel} fill={chartPalette.steel} fillOpacity={0.28} />
+                        <Radar name="Option B" dataKey="OptionB" stroke={chartPalette.pine} fill={chartPalette.pine} fillOpacity={0.28} />
+                        <Legend wrapperStyle={{ fontSize: '12px', color: chartPalette.tick }} />
+                        <Tooltip contentStyle={{ backgroundColor: chartPalette.tooltipBg, border: `1px solid ${chartPalette.tooltipBorder}`, color: chartPalette.tooltipText, borderRadius: '8px' }} />
                       </RadarChart>
                     </ResponsiveContainer>
                   </div>
                 </div>
               </div>
+
               {/* Stacked Subsystem BOM Cost Breakdown */}
-              <div className="bg-slate-900 rounded-md border border-slate-800 shadow-sm p-6">
+              <div className="ui-card rounded-xl p-6">
                 <div className="mb-3">
-                  <h2 className="text-base font-semibold text-slate-100">Subsystem BOM Cost Architecture ({currencySymbol})</h2>
-                  <p className="text-xs text-slate-400">Component-level cost split across cells, interconnects, thermal hardware, and BMS ({costBasis} basis)</p>
+                  <h2 className="text-base font-semibold" style={{ color: 'var(--text-primary)' }}>
+                    Subsystem BOM Cost Architecture ({currencySymbol})
+                  </h2>
+                  <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                    Component-level cost split across cells, interconnects, thermal hardware, and BMS ({costBasis} basis)
+                  </p>
                 </div>
                 <div className="h-64 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={liveCostBreakdown} layout="vertical" margin={{ top: 10, right: 30, left: 20, bottom: 5 }}>
-                      <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#334155" />
-                      <XAxis type="number" tick={{ fill: '#94a3b8', fontSize: 11 }} />
-                      <YAxis type="category" dataKey="name" width={110} tick={{ fill: '#cbd5e1', fontSize: 12 }} />
+                      <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke={chartPalette.grid} />
+                      <XAxis type="number" tick={{ fill: chartPalette.tick, fontSize: 11 }} />
+                      <YAxis type="category" dataKey="name" width={110} tick={{ fill: chartPalette.tick, fontSize: 12 }} />
                       <Tooltip
-                        contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #334155', color: '#f8fafc', fontSize: '12px' }}
+                        contentStyle={{ backgroundColor: chartPalette.tooltipBg, border: `1px solid ${chartPalette.tooltipBorder}`, color: chartPalette.tooltipText, fontSize: '12px', borderRadius: '8px' }}
                         formatter={(val, name) => [`${currencySymbol}${Number(val).toLocaleString()}`, name]}
                       />
-                      <Legend wrapperStyle={{ fontSize: '12px', color: '#cbd5e1' }} />
-                      <Bar dataKey="Cells" stackId="a" name="Cells" fill="#0ea5e9" />
-                      <Bar dataKey="BusbarsHolders" stackId="a" name="Busbars & Holders" fill="#6366f1" />
-                      <Bar dataKey="Cooling" stackId="a" name="Thermal / Cooling" fill="#f59e0b" />
-                      <Bar dataKey="BMS" stackId="a" name="BMS Electronics" fill="#10b981" />
-                      <Bar dataKey="Enclosure" stackId="a" name="Enclosure & Assembly" fill="#64748b" radius={[0, 4, 4, 0]} />
+                      <Legend wrapperStyle={{ fontSize: '12px', color: chartPalette.tick }} />
+                      <Bar dataKey="Cells" stackId="a" name="Cells" fill={chartPalette.steel} />
+                      <Bar dataKey="BusbarsHolders" stackId="a" name="Busbars & Holders" fill={chartPalette.ochre} />
+                      <Bar dataKey="Cooling" stackId="a" name="Thermal / Cooling" fill={chartPalette.copper} />
+                      <Bar dataKey="BMS" stackId="a" name="BMS Electronics" fill={chartPalette.pine} />
+                      <Bar dataKey="Enclosure" stackId="a" name="Enclosure & Assembly" fill={chartPalette.slate} radius={[0, 4, 4, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -3462,28 +3209,53 @@ const t = i * dt;
           )}
 
           {/* =====================================================================
-              TAB 3: SUBSYSTEM PARAMETER EXCHANGE & TRANSIENT SIMULATION
+              TAB 3: TRANSIENT SIMULATION
              ===================================================================== */}
           {activeTab === 'bms' && (
             <div className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
 
                 {/* Inputs & Controls (Span 4) */}
-                <div className="md:col-span-4 bg-slate-900 rounded-md border border-slate-800 shadow-sm p-6 flex flex-col h-full">
-                  <h2 className="text-lg font-semibold text-slate-100 mb-4 border-b border-slate-800 pb-2">Simulation Parameters</h2>
-                  <div className="space-y-4 flex-1">
+                <div className="md:col-span-4 ui-card rounded-xl p-6 flex flex-col h-full">
+                  <h2 className="text-lg font-semibold mb-3 border-b ui-divider pb-2" style={{ color: 'var(--text-primary)' }}>
+                    Simulation Parameters
+                  </h2>
 
-                    {/* Concept C: Mission Profile Mode Selector (Constant C-Rate vs WMTC vs CC-CV Charge) */}
+                  {/* One-click Test Scenarios */}
+                  <div className="mb-4">
+                    <p className="text-[11px] uppercase tracking-wider font-semibold mb-2" style={{ color: 'var(--text-muted)' }}>
+                      Quick Scenarios
+                    </p>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {[
+                        { label: 'City 1C · 25°C', patch: { simMode: 'constant', cRate: 1.0, ambientTemp: 25 } },
+                        { label: 'Summer 2C · 45°C', patch: { simMode: 'constant', cRate: 2.0, ambientTemp: 45 } },
+                        { label: 'WMTC Urban', patch: { simMode: 'wmtc', cRate: 1.2, ambientTemp: 32 } },
+                        { label: 'Fast Charge', patch: { simMode: 'charge', ambientTemp: 30 } }
+                      ].map(sc => (
+                        <button
+                          key={sc.label}
+                          type="button"
+                          onClick={() => setParams(prev => ({ ...prev, ...sc.patch }))}
+                          className="ui-btn-secondary px-2.5 py-1.5 rounded-lg text-[11px] text-left truncate"
+                        >
+                          {sc.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="space-y-4 flex-1">
                     <div>
-                      <label htmlFor="select-simMode" className="block text-xs font-semibold uppercase tracking-wider text-cyan-400 mb-1">
-                        Operating Duty Profile (Concept C)
+                      <label htmlFor="select-simMode" className="block text-xs font-semibold uppercase tracking-wider mb-1" style={{ color: 'var(--accent-text)' }}>
+                        Operating Duty Profile
                       </label>
                       <select
                         id="select-simMode"
                         name="simMode"
                         value={params.simMode}
                         onChange={handleParamChange}
-                        className="w-full p-2 bg-slate-800 border border-slate-700 text-slate-200 rounded text-xs focus:ring-2 focus:ring-cyan-500 outline-none"
+                        className="w-full p-2 text-xs"
                       >
                         <option value="constant">Constant C-Rate Discharge</option>
                         <option value="wmtc">UNECE GTR No. 2 (WMTC Urban Scooter Cycle)</option>
@@ -3491,92 +3263,87 @@ const t = i * dt;
                       </select>
                     </div>
 
-                    {/* C-Rate Slider */}
                     <div>
-                      <label htmlFor="slider-cRate" className="block text-sm font-medium text-slate-400 mb-1 flex justify-between">
+                      <label htmlFor="slider-cRate" className="block text-xs font-medium mb-1 flex justify-between" style={{ color: 'var(--text-secondary)' }}>
                         <span>Discharge C-Rate</span>
-                        <span className="text-cyan-400 font-mono font-bold">{params.cRate.toFixed(1)} C</span>
+                        <span className="font-mono font-bold" style={{ color: 'var(--accent-text)' }}>{params.cRate.toFixed(1)} C</span>
                       </label>
                       <input
                         id="slider-cRate"
                         type="range" name="cRate" value={params.cRate} onChange={handleParamChange}
                         min="0.2" max="5.0" step="0.1"
-                        className="w-full cursor-pointer accent-cyan-500 h-2 bg-slate-700 rounded-lg appearance-none"
+                        className="w-full cursor-pointer h-2 rounded-lg"
                       />
-                      <p className="text-xs text-slate-500 mt-1 flex justify-between">
-                        <span>Pack / Cell Current:</span>
-                        <span className="font-mono text-slate-300">{I_load.toFixed(1)} A ({currentEval.cellCurrentA.toFixed(1)} A/cell)</span>
+                      <p className="text-[11px] mt-1 flex justify-between" style={{ color: 'var(--text-muted)' }}>
+                        <span>Load current:</span>
+                        <span className="font-mono" style={{ color: 'var(--text-primary)' }}>{I_load.toFixed(1)} A ({currentEval.cellCurrentA.toFixed(1)} A/cell)</span>
                       </p>
                     </div>
 
-                    {/* Terminal / Harness Resistance Slider (Fixes D7: exposes busbarResistance) */}
                     <div>
-                      <label htmlFor="slider-busbarRes" className="block text-sm font-medium text-slate-400 mb-1 flex justify-between">
+                      <label htmlFor="slider-busbarRes" className="block text-xs font-medium mb-1 flex justify-between" style={{ color: 'var(--text-secondary)' }}>
                         <span>Harness / Contactor R_ext</span>
-                        <span className="text-indigo-400 font-mono font-bold">{params.busbarResistance.toFixed(1)} mΩ</span>
+                        <span className="font-mono font-bold" style={{ color: 'var(--steel)' }}>{params.busbarResistance.toFixed(1)} mΩ</span>
                       </label>
                       <input
                         id="slider-busbarRes"
                         type="range" name="busbarResistance" value={params.busbarResistance} onChange={handleParamChange}
                         min="0.5" max="10.0" step="0.5"
-                        className="w-full cursor-pointer accent-indigo-500 h-2 bg-slate-700 rounded-lg appearance-none"
+                        className="w-full cursor-pointer h-2 rounded-lg"
                       />
                     </div>
 
-                    {/* Ambient Temp Slider */}
                     <div>
-                      <label htmlFor="slider-ambientTemp" className="block text-sm font-medium text-slate-400 mb-1 flex justify-between">
+                      <label htmlFor="slider-ambientTemp" className="block text-xs font-medium mb-1 flex justify-between" style={{ color: 'var(--text-secondary)' }}>
                         <span>Ambient Temperature (IMD Ref)</span>
-                        <span className="text-orange-400 font-mono font-bold">{params.ambientTemp}°C</span>
+                        <span className="font-mono font-bold" style={{ color: 'var(--warn-text)' }}>{params.ambientTemp}°C</span>
                       </label>
                       <input
                         id="slider-ambientTemp"
                         type="range" name="ambientTemp" value={params.ambientTemp} onChange={handleParamChange}
                         min="-10" max="55" step="1"
-                        className="w-full cursor-pointer accent-orange-500 h-2 bg-slate-700 rounded-lg appearance-none"
+                        className="w-full cursor-pointer h-2 rounded-lg"
                       />
                     </div>
 
-                    {/* BMS Temp Cutoff */}
                     <div>
-                      <label htmlFor="slider-bmsTempTrip" className="block text-sm font-medium text-slate-400 mb-1 flex justify-between">
+                      <label htmlFor="slider-bmsTempTrip" className="block text-xs font-medium mb-1 flex justify-between" style={{ color: 'var(--text-secondary)' }}>
                         <span>BMS Over-Temp Trip</span>
-                        <span className="text-red-400 font-mono font-bold">{params.bmsTempTrip}°C</span>
+                        <span className="font-mono font-bold" style={{ color: 'var(--fail-text)' }}>{params.bmsTempTrip}°C</span>
                       </label>
                       <input
                         id="slider-bmsTempTrip"
                         type="range" name="bmsTempTrip" value={params.bmsTempTrip} onChange={handleParamChange}
                         min="45" max="85" step="1"
-                        className="w-full cursor-pointer accent-red-500 h-2 bg-slate-700 rounded-lg appearance-none"
+                        className="w-full cursor-pointer h-2 rounded-lg"
                       />
                     </div>
 
-                    {/* BMS Under-Volt Cutoff */}
                     <div>
-                      <label htmlFor="slider-bmsVoltCutoff" className="block text-sm font-medium text-slate-400 mb-1 flex justify-between">
+                      <label htmlFor="slider-bmsVoltCutoff" className="block text-xs font-medium mb-1 flex justify-between" style={{ color: 'var(--text-secondary)' }}>
                         <span>BMS Under-Volt (Per Cell)</span>
-                        <span className="text-blue-400 font-mono font-bold">{params.bmsVoltCutoff.toFixed(2)}V</span>
+                        <span className="font-mono font-bold" style={{ color: 'var(--steel)' }}>{params.bmsVoltCutoff.toFixed(2)}V</span>
                       </label>
                       <input
                         id="slider-bmsVoltCutoff"
                         type="range" name="bmsVoltCutoff" value={params.bmsVoltCutoff} onChange={handleParamChange}
                         min="2.0" max="3.3" step="0.05"
-                        className="w-full cursor-pointer accent-blue-500 h-2 bg-slate-700 rounded-lg appearance-none"
+                        className="w-full cursor-pointer h-2 rounded-lg"
                       />
                     </div>
 
-                    <div className="bg-slate-950 p-3.5 rounded border border-slate-800 text-xs text-slate-400 space-y-1.5">
+                    <div className="ui-well p-3.5 rounded-lg text-xs space-y-1.5">
                       <div className="flex justify-between">
-                        <span>Pack Internal Res (DCIR+Bus):</span>
-                        <span className="font-mono text-slate-200">{totalResistance.toFixed(2)} mΩ</span>
+                        <span style={{ color: 'var(--text-muted)' }}>Pack Internal Res (DCIR+Bus):</span>
+                        <span className="font-mono" style={{ color: 'var(--text-primary)' }}>{totalResistance.toFixed(2)} mΩ</span>
                       </div>
                       <div className="flex justify-between">
-                        <span>Active Heat Gen (Q = I²R):</span>
-                        <span className="font-mono text-red-400">{qGen.toFixed(1)} W</span>
+                        <span style={{ color: 'var(--text-muted)' }}>Active Heat Gen (Q = I²R):</span>
+                        <span className="font-mono font-semibold" style={{ color: 'var(--fail-text)' }}>{qGen.toFixed(1)} W</span>
                       </div>
                       <div className="flex justify-between">
-                        <span>Thermal R_th & Time Const τ:</span>
-                        <span className="font-mono text-cyan-400">{rTh.toFixed(2)} K/W · {Math.round(tauSec)} s</span>
+                        <span style={{ color: 'var(--text-muted)' }}>Thermal R_th &amp; τ:</span>
+                        <span className="font-mono" style={{ color: 'var(--accent-text)' }}>{rTh.toFixed(2)} K/W · {Math.round(tauSec)} s</span>
                       </div>
                     </div>
                   </div>
@@ -3584,45 +3351,45 @@ const t = i * dt;
                   <button
                     onClick={() => runSimulation()}
                     disabled={isSimulating}
-                    className="mt-5 w-full bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-bold py-3 px-4 rounded-md transition-all flex items-center justify-center disabled:opacity-50"
+                    className="mt-5 w-full ui-btn-primary py-3 px-4 rounded-lg flex items-center justify-center disabled:opacity-50"
                   >
-                    {isSimulating ? <Activity className="w-5 h-5 mr-2 animate-spin"/> : <PlayCircle className="w-5 h-5 mr-2" />}
+                    {isSimulating ? <Activity className="w-5 h-5 mr-2 animate-spin" /> : <PlayCircle className="w-5 h-5 mr-2" />}
                     {isSimulating ? 'Simulating...' : 'Run Transient Simulation'}
                   </button>
                 </div>
 
                 {/* Simulation Outputs (Span 8) */}
-                <div className="md:col-span-8 bg-slate-900 rounded-md border border-slate-800 shadow-sm p-6 flex flex-col">
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3 mb-4">
-                    <h2 className="text-lg font-semibold text-slate-100 flex items-center">
-                      <Zap className="w-5 h-5 mr-2 text-yellow-500"/>
+                <div className="md:col-span-8 ui-card rounded-xl p-6 flex flex-col">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b ui-divider pb-3 mb-4">
+                    <h2 className="text-lg font-semibold flex items-center" style={{ color: 'var(--text-primary)' }}>
+                      <Zap className="w-5 h-5 mr-2" style={{ color: 'var(--accent)' }} />
                       {params.simMode === 'charge' ? 'CC-CV Charge Profile' : params.simMode === 'wmtc' ? 'WMTC Scooter Duty Cycle Profile' : 'Transient Discharge Cycle Profile'}
                     </h2>
                   </div>
 
-                  {/* Plain-language stop reason + datasheet warning */}
                   {simLast && (
                     <div className="flex flex-wrap gap-2 mb-3">
                       {simStop && (
-                        <div className={`text-xs px-3 py-1.5 rounded border flex items-center ${
-                          simStop.tone === 'bad'
-                            ? 'bg-red-950/80 text-red-300 border-red-800'
-                            : simStop.tone === 'volt'
-                            ? 'bg-blue-950/80 text-blue-300 border-blue-800'
-                            : 'bg-emerald-950/80 text-emerald-300 border-emerald-700'
-                        }`}>
+                        <div
+                          className={`text-xs px-3 py-1.5 rounded-lg border flex items-center ${
+                            simStop.tone === 'bad'
+                              ? 'ui-status-fail'
+                              : simStop.tone === 'volt'
+                              ? 'ui-status-info'
+                              : 'ui-status-pass'
+                          }`}
+                        >
                           {simStop.text}
                         </div>
                       )}
                       {currentEval.cellCurrentA > cell.maxContDischargeA && (
-                        <div className="bg-amber-950/80 text-amber-300 text-xs px-3 py-1.5 rounded border border-amber-800 flex items-center">
+                        <div className="ui-status-warn text-xs px-3 py-1.5 rounded-lg border flex items-center">
                           Datasheet warning: cell current ({currentEval.cellCurrentA.toFixed(1)} A) exceeds the {cell.fullName} continuous rating ({cell.maxContDischargeA} A).
                         </div>
                       )}
                     </div>
                   )}
 
-                  {/* Result cards */}
                   {simStats && (
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
                       {[
@@ -3651,96 +3418,101 @@ const t = i * dt;
                           bad: simStats.peakTemp > simTempLimit
                         }
                       ].map(k => (
-                        <div key={k.label} className="bg-slate-950 border border-slate-800 rounded p-3">
-                          <p className="text-[11px] text-slate-500">{k.label}</p>
-                          <p className="text-xl font-bold text-slate-100 mt-0.5">{k.value}</p>
-                          <p className={`text-[11px] mt-0.5 ${k.bad ? 'text-rose-400' : 'text-slate-500'}`}>{k.sub}</p>
+                        <div key={k.label} className="ui-well rounded-lg p-3">
+                          <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>{k.label}</p>
+                          <p className="text-xl font-bold mt-0.5" style={{ color: 'var(--text-primary)' }}>{k.value}</p>
+                          <p className="text-[11px] mt-0.5" style={{ color: k.bad ? 'var(--fail-text)' : 'var(--text-muted)' }}>{k.sub}</p>
                         </div>
                       ))}
                     </div>
                   )}
 
                   {simData.length === 0 ? (
-                    <div className="flex-1 flex flex-col items-center justify-center text-slate-500 border-2 border-dashed border-slate-800 rounded-md bg-slate-950/50 min-h-[340px]">
+                    <div className="flex-1 flex flex-col items-center justify-center border-2 border-dashed ui-divider rounded-lg ui-well min-h-[340px]" style={{ color: 'var(--text-muted)' }}>
                       <Activity className="w-12 h-12 mb-3 opacity-30" />
                       <p className="text-sm">Adjust parameters and click "Run Transient Simulation"</p>
-                      <p className="text-xs text-slate-600 mt-1">Supports Constant C-Rate, UNECE WMTC Urban Cycle, and CC-CV Fast Charging</p>
+                      <p className="text-xs mt-1">Supports Constant C-Rate, UNECE WMTC Urban Cycle, and CC-CV Fast Charging</p>
                     </div>
                   ) : (
                     <div className="h-[390px] w-full relative">
                       <ResponsiveContainer width="100%" height="100%">
                         <LineChart data={simData} margin={{ top: 8, right: 8, left: 4, bottom: 28 }}>
-                          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#94a3b8" strokeOpacity={0.25} />
+                          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chartPalette.grid} />
                           <XAxis
                             dataKey="time" type="number" domain={[0, simTimeEnd]} ticks={simTimeTicks}
-                            tick={{ fill: '#64748b', fontSize: 11 }} stroke="#94a3b8" tickLine={false}
-                            label={{ value: 'Time (min)', position: 'insideBottom', offset: -14, fill: '#64748b', fontSize: 11 }}
+                            tick={{ fill: chartPalette.tick, fontSize: 11 }} stroke={chartPalette.grid} tickLine={false}
+                            label={{ value: 'Time (min)', position: 'insideBottom', offset: -14, fill: chartPalette.tick, fontSize: 11 }}
                           />
                           <YAxis
                             yAxisId="left" domain={[simVLow, simVHigh]} allowDecimals={false} width={56}
-                            tick={{ fill: '#64748b', fontSize: 11 }} tickLine={false} axisLine={false}
-                            label={{ value: 'Pack voltage (V)', angle: -90, position: 'insideLeft', fill: '#64748b', fontSize: 11, style: { textAnchor: 'middle' } }}
+                            tick={{ fill: chartPalette.tick, fontSize: 11 }} tickLine={false} axisLine={false}
+                            label={{ value: 'Pack voltage (V)', angle: -90, position: 'insideLeft', fill: chartPalette.tick, fontSize: 11, style: { textAnchor: 'middle' } }}
                           />
                           <YAxis
                             yAxisId="right" orientation="right" domain={[simTLow, simTHigh]} allowDecimals={false} width={56}
-                            tick={{ fill: '#64748b', fontSize: 11 }} tickLine={false} axisLine={false}
-                            label={{ value: 'Temperature (°C)', angle: 90, position: 'insideRight', fill: '#64748b', fontSize: 11, style: { textAnchor: 'middle' } }}
+                            tick={{ fill: chartPalette.tick, fontSize: 11 }} tickLine={false} axisLine={false}
+                            label={{ value: 'Temperature (°C)', angle: 90, position: 'insideRight', fill: chartPalette.tick, fontSize: 11, style: { textAnchor: 'middle' } }}
                           />
                           <Tooltip
-                            contentStyle={{ backgroundColor: '#020617', border: '1px solid #1e293b', color: '#f8fafc', fontSize: '12px' }}
+                            contentStyle={{ backgroundColor: chartPalette.tooltipBg, border: `1px solid ${chartPalette.tooltipBorder}`, color: chartPalette.tooltipText, fontSize: '12px', borderRadius: '8px' }}
                             labelFormatter={(value) => `Time: ${value} min`}
                           />
-                          <Legend verticalAlign="top" height={30} wrapperStyle={{ color: '#64748b', fontSize: '12px' }} />
+                          <Legend verticalAlign="top" height={30} wrapperStyle={{ color: chartPalette.tick, fontSize: '12px' }} />
                           {simShowCutoff && (
                             <ReferenceLine
-                              yAxisId="left" y={simCutoffV} stroke="#94a3b8" strokeDasharray="5 4"
-                              label={{ value: `Cutoff ${simCutoffV.toFixed(1)} V`, position: 'insideBottomLeft', fill: '#64748b', fontSize: 11 }}
+                              yAxisId="left" y={simCutoffV} stroke={chartPalette.tick} strokeDasharray="5 4"
+                              label={{ value: `Cutoff ${simCutoffV.toFixed(1)} V`, position: 'insideBottomLeft', fill: chartPalette.tick, fontSize: 11 }}
                             />
                           )}
                           <ReferenceLine
-                            yAxisId="right" y={simTempLimit} stroke="#94a3b8" strokeDasharray="5 4"
-                            label={{ value: `Temp limit ${simTempLimit} °C`, position: 'insideTopLeft', fill: '#64748b', fontSize: 11 }}
+                            yAxisId="right" y={simTempLimit} stroke={chartPalette.rust} strokeDasharray="5 4"
+                            label={{ value: `Temp limit ${simTempLimit} °C`, position: 'insideTopLeft', fill: chartPalette.rust, fontSize: 11 }}
                           />
-                          <Line yAxisId="left" type="monotone" dataKey="voltage" name="Pack voltage (V)" stroke="#38bdf8" strokeWidth={2} dot={false} isAnimationActive={false} />
-                          <Line yAxisId="right" type="monotone" dataKey="temperature" name="Pack temperature (°C)" stroke="#f87171" strokeWidth={2} dot={false} isAnimationActive={false} />
+                          <Line yAxisId="left" type="monotone" dataKey="voltage" name="Pack voltage (V)" stroke={chartPalette.steel} strokeWidth={2.2} dot={false} isAnimationActive={false} />
+                          <Line yAxisId="right" type="monotone" dataKey="temperature" name="Pack temperature (°C)" stroke={chartPalette.copper} strokeWidth={2.2} dot={false} isAnimationActive={false} />
                           <ReferenceDot
-                            yAxisId="left" x={simLast.time} y={simLast.voltage} r={5} fill="#38bdf8" stroke="#ffffff" strokeWidth={2}
-                            label={{ value: `${Math.round(simLast.time)} min`, position: 'top', fill: '#64748b', fontSize: 11 }}
+                            yAxisId="left" x={simLast.time} y={simLast.voltage} r={5} fill={chartPalette.steel} stroke={chartPalette.tooltipBg} strokeWidth={2}
+                            label={{ value: `${Math.round(simLast.time)} min`, position: 'top', fill: chartPalette.tick, fontSize: 11 }}
                           />
                         </LineChart>
                       </ResponsiveContainer>
                     </div>
                   )}
 
-                  {/* SOC Tracker & WMTC Fleet Economics Overlay at Bottom */}
                   {simData.length > 0 && (
-                    <div className="mt-5 pt-4 border-t border-slate-800 space-y-3">
+                    <div className="mt-5 pt-4 border-t ui-divider space-y-3">
                       <div>
-                        <div className="flex justify-between text-xs text-slate-400 mb-1">
+                        <div className="flex justify-between text-xs mb-1" style={{ color: 'var(--text-secondary)' }}>
                           <span>End-of-Run State of Charge (SOC)</span>
-                          <span className="font-mono text-slate-200">{simData[simData.length - 1].soc.toFixed(1)}% SOC</span>
+                          <span className="font-mono font-semibold" style={{ color: 'var(--text-primary)' }}>{simData[simData.length - 1].soc.toFixed(1)}% SOC</span>
                         </div>
-                        <div className="w-full bg-slate-950 rounded-full h-2.5 border border-slate-800 overflow-hidden">
-                          <div className="bg-gradient-to-r from-red-500 via-yellow-500 to-emerald-500 h-2.5 transition-all duration-300" style={{ width: `${simData[simData.length - 1].soc}%` }}></div>
+                        <div className="w-full ui-well rounded-full h-2.5 overflow-hidden">
+                          <div
+                            className="h-2.5 transition-all duration-300 rounded-full"
+                            style={{
+                              width: `${simData[simData.length - 1].soc}%`,
+                              backgroundColor: simData[simData.length - 1].soc > 25 ? chartPalette.pine : chartPalette.copper
+                            }}
+                          />
                         </div>
                       </div>
-                     <div className={`grid ${isScooter ? 'grid-cols-3' : 'grid-cols-2'} gap-3 text-xs font-mono bg-slate-950 p-3 rounded border border-slate-800`}>
-  {isScooter && (
-    <div>
-      <span className="text-slate-500 block font-sans">Range / swap:</span>
-      <strong className="text-emerald-400">{appMetrics.perf.value}</strong> <span className="text-slate-500">({appMetrics.perf.sub})</span>
-    </div>
-  )}
-  <div>
-    <span className="text-slate-500 block font-sans">{appMetrics.unitCost.label}:</span>
-    <strong className="text-cyan-400">{appMetrics.unitCost.value}</strong>
-  </div>
-  <div>
-    <span className="text-slate-500 block font-sans">Cell OCV Curve Model:</span>
-    <strong className="text-slate-200">{cell.family} Piecewise Lookup</strong>
-  </div>
-</div>
-                       
+                      <div className={`grid ${isScooter ? 'grid-cols-3' : 'grid-cols-2'} gap-3 text-xs font-mono ui-well p-3 rounded-lg`}>
+                        {isScooter && (
+                          <div>
+                            <span className="block font-sans" style={{ color: 'var(--text-muted)' }}>Range / swap:</span>
+                            <strong style={{ color: 'var(--pass-text)' }}>{appMetrics.perf.value}</strong>{' '}
+                            <span style={{ color: 'var(--text-muted)' }}>({appMetrics.perf.sub})</span>
+                          </div>
+                        )}
+                        <div>
+                          <span className="block font-sans" style={{ color: 'var(--text-muted)' }}>{appMetrics.unitCost.label}:</span>
+                          <strong style={{ color: 'var(--accent-text)' }}>{appMetrics.unitCost.value}</strong>
+                        </div>
+                        <div>
+                          <span className="block font-sans" style={{ color: 'var(--text-muted)' }}>Cell OCV Curve Model:</span>
+                          <strong style={{ color: 'var(--text-primary)' }}>{cell.family} Piecewise Lookup</strong>
+                        </div>
+                      </div>
                     </div>
                   )}
                 </div>
@@ -3753,92 +3525,94 @@ const t = i * dt;
              ===================================================================== */}
           {activeTab === 'traceability' && (
             <div className="space-y-6">
-
-              {/* Expanded 6-Row Application-Driven Requirement Validation Matrix (Fixes D5, D6, C4) */}
-              <div className="bg-slate-900 rounded-md border border-slate-800 shadow-sm overflow-hidden">
-                <div className="px-6 py-4 border-b border-slate-800 bg-slate-800/50 flex flex-wrap justify-between items-center gap-2">
+              <div className="ui-card rounded-xl overflow-hidden">
+                <div className="px-6 py-4 border-b ui-divider ui-well flex flex-wrap justify-between items-center gap-2">
                   <div>
-                    <h2 className="text-lg font-semibold text-slate-100">Application Requirement & Traceability Matrix</h2>
-                    <p className="text-xs text-slate-400">Evaluated for {config.application} at stated reference conditions (1C, 25°C) with linked model evidence</p>
+                    <h2 className="text-lg font-semibold" style={{ color: 'var(--text-primary)' }}>
+                      Application Requirement &amp; Traceability Matrix
+                    </h2>
+                    <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                      Evaluated for {config.application} at stated reference conditions (1C, 25°C) with linked model evidence
+                    </p>
                   </div>
-                  <span className="text-xs font-mono text-cyan-400">{config.designSelection}</span>
+                  <span className="text-xs font-mono font-semibold" style={{ color: 'var(--accent-text)' }}>{config.designSelection}</span>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm text-left">
-                    <thead className="text-xs text-slate-400 uppercase bg-slate-950 border-b border-slate-800">
+                    <thead className="text-xs uppercase ui-well border-b ui-divider" style={{ color: 'var(--text-secondary)' }}>
                       <tr>
                         <th className="px-4 py-3">Req ID</th>
-                        <th className="px-4 py-3">Requirement & Stated Condition</th>
+                        <th className="px-4 py-3">Requirement &amp; Stated Condition</th>
                         <th className="px-4 py-3">Target</th>
-                        <th className="px-4 py-3">Linked Subsystem & Model</th>
+                        <th className="px-4 py-3">Linked Subsystem &amp; Model</th>
                         <th className="px-4 py-3">Verified Status</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-800 text-slate-300 text-xs">
-                      <tr className="hover:bg-slate-800/50">
-                        <td className="px-4 py-3.5 font-mono text-cyan-400">REQ-001</td>
-                        <td className="px-4 py-3.5 font-medium text-slate-200">Nominal Bus Voltage Window ({config.application})</td>
+                    <tbody className="divide-y ui-divider text-xs" style={{ color: 'var(--text-secondary)' }}>
+                      <tr>
+                        <td className="px-4 py-3.5 font-mono font-semibold" style={{ color: 'var(--accent-text)' }}>REQ-001</td>
+                        <td className="px-4 py-3.5 font-medium" style={{ color: 'var(--text-primary)' }}>Nominal Bus Voltage Window ({config.application})</td>
                         <td className="px-4 py-3.5 font-mono">{appProfile.vMinReq}V – {appProfile.vMaxReq}V</td>
-                        <td className="px-4 py-3.5 text-slate-400">Series Count ({seriesCount}S) × {cell.voltage}V ({cell.fullName})</td>
+                        <td className="px-4 py-3.5">Series Count ({seriesCount}S) × {cell.voltage}V ({cell.fullName})</td>
                         <td className="px-4 py-3.5 font-mono">
                           {packVoltage >= appProfile.vMinReq && packVoltage <= appProfile.vMaxReq ?
-                            <span className="bg-emerald-900/50 text-emerald-400 px-2 py-1 rounded border border-emerald-800 font-bold">✓ PASS ({packVoltage.toFixed(1)}V)</span> :
-                            <span className="bg-red-900/50 text-red-400 px-2 py-1 rounded border border-red-800 font-bold">✗ FAIL ({packVoltage.toFixed(1)}V)</span>}
+                            <span className="ui-status-pass px-2 py-1 rounded border font-bold">✓ PASS ({packVoltage.toFixed(1)}V)</span> :
+                            <span className="ui-status-fail px-2 py-1 rounded border font-bold">✗ FAIL ({packVoltage.toFixed(1)}V)</span>}
                         </td>
                       </tr>
-                      <tr className="hover:bg-slate-800/50">
-                        <td className="px-4 py-3.5 font-mono text-cyan-400">REQ-002</td>
-                        <td className="px-4 py-3.5 font-medium text-slate-200">Thermal Safety @ Stated 1C Discharge (25°C Ambient)</td>
+                      <tr>
+                        <td className="px-4 py-3.5 font-mono font-semibold" style={{ color: 'var(--accent-text)' }}>REQ-002</td>
+                        <td className="px-4 py-3.5 font-medium" style={{ color: 'var(--text-primary)' }}>Thermal Safety @ Stated 1C Discharge (25°C Ambient)</td>
                         <td className="px-4 py-3.5 font-mono">≤ {appProfile.maxTemp1CCelsius.toFixed(0)}°C</td>
-                        <td className="px-4 py-3.5 text-slate-400">Size-scaled R_th ({rTh.toFixed(2)} K/W), τ={Math.round(tauSec)}s ({config.cooling})</td>
+                        <td className="px-4 py-3.5">Size-scaled R_th ({rTh.toFixed(2)} K/W), τ={Math.round(tauSec)}s ({config.cooling})</td>
                         <td className="px-4 py-3.5 font-mono">
                           {tempAtStated1C <= appProfile.maxTemp1CCelsius ?
-                            <span className="bg-emerald-900/50 text-emerald-400 px-2 py-1 rounded border border-emerald-800 font-bold">✓ PASS ({tempAtStated1C.toFixed(1)}°C @1C)</span> :
-                            <span className="bg-red-900/50 text-red-400 px-2 py-1 rounded border border-red-800 font-bold">✗ FAIL ({tempAtStated1C.toFixed(1)}°C @1C)</span>}
+                            <span className="ui-status-pass px-2 py-1 rounded border font-bold">✓ PASS ({tempAtStated1C.toFixed(1)}°C @1C)</span> :
+                            <span className="ui-status-fail px-2 py-1 rounded border font-bold">✗ FAIL ({tempAtStated1C.toFixed(1)}°C @1C)</span>}
                         </td>
                       </tr>
-                      <tr className="hover:bg-slate-800/50">
-                        <td className="px-4 py-3.5 font-mono text-cyan-400">REQ-003</td>
-                        <td className="px-4 py-3.5 font-medium text-slate-200">Minimum Usable Energy @ 1C (Net of DoD, Sag & Cutoff)</td>
+                      <tr>
+                        <td className="px-4 py-3.5 font-mono font-semibold" style={{ color: 'var(--accent-text)' }}>REQ-003</td>
+                        <td className="px-4 py-3.5 font-medium" style={{ color: 'var(--text-primary)' }}>Minimum Usable Energy @ 1C (Net of DoD, Sag &amp; Cutoff)</td>
                         <td className="px-4 py-3.5 font-mono">≥ {appProfile.usableEnergyMinWh} Wh</td>
-                        <td className="px-4 py-3.5 text-slate-400">{packEnergyWh.toFixed(0)}Wh gross × {(currentEval.bms.dodWindow*100).toFixed(0)}% DoD × η_discharge</td>
+                        <td className="px-4 py-3.5">{packEnergyWh.toFixed(0)}Wh gross × {(currentEval.bms.dodWindow * 100).toFixed(0)}% DoD × η_discharge</td>
                         <td className="px-4 py-3.5 font-mono">
                           {usableEnergyAt1CWh >= appProfile.usableEnergyMinWh ?
-                            <span className="bg-emerald-900/50 text-emerald-400 px-2 py-1 rounded border border-emerald-800 font-bold">✓ PASS ({usableEnergyAt1CWh.toFixed(0)}Wh)</span> :
-                            <span className="bg-red-900/50 text-red-400 px-2 py-1 rounded border border-red-800 font-bold">✗ FAIL ({usableEnergyAt1CWh.toFixed(0)}Wh)</span>}
+                            <span className="ui-status-pass px-2 py-1 rounded border font-bold">✓ PASS ({usableEnergyAt1CWh.toFixed(0)}Wh)</span> :
+                            <span className="ui-status-fail px-2 py-1 rounded border font-bold">✗ FAIL ({usableEnergyAt1CWh.toFixed(0)}Wh)</span>}
                         </td>
                       </tr>
-                      <tr className="hover:bg-slate-800/50">
-                        <td className="px-4 py-3.5 font-mono text-cyan-400">REQ-004</td>
-                        <td className="px-4 py-3.5 font-medium text-slate-200">Module Mass & Packaging Envelope</td>
+                      <tr>
+                        <td className="px-4 py-3.5 font-mono font-semibold" style={{ color: 'var(--accent-text)' }}>REQ-004</td>
+                        <td className="px-4 py-3.5 font-medium" style={{ color: 'var(--text-primary)' }}>Module Mass &amp; Packaging Envelope</td>
                         <td className="px-4 py-3.5 font-mono">≤ {appProfile.maxMassKg} kg</td>
-                        <td className="px-4 py-3.5 text-slate-400">Bottom-up BOM mass ({packVolumeLiters.toFixed(1)} L · {lengthMm}×{widthMm}×{heightMm} mm)</td>
+                        <td className="px-4 py-3.5">Bottom-up BOM mass ({packVolumeLiters.toFixed(1)} L · {lengthMm}×{widthMm}×{heightMm} mm)</td>
                         <td className="px-4 py-3.5 font-mono">
                           {totalMassEst <= appProfile.maxMassKg ?
-                            <span className="bg-emerald-900/50 text-emerald-400 px-2 py-1 rounded border border-emerald-800 font-bold">✓ PASS ({totalMassEst.toFixed(2)}kg)</span> :
-                            <span className="bg-red-900/50 text-red-400 px-2 py-1 rounded border border-red-800 font-bold">✗ FAIL ({totalMassEst.toFixed(2)}kg)</span>}
+                            <span className="ui-status-pass px-2 py-1 rounded border font-bold">✓ PASS ({totalMassEst.toFixed(2)}kg)</span> :
+                            <span className="ui-status-fail px-2 py-1 rounded border font-bold">✗ FAIL ({totalMassEst.toFixed(2)}kg)</span>}
                         </td>
                       </tr>
-                      <tr className="hover:bg-slate-800/50">
-                        <td className="px-4 py-3.5 font-mono text-cyan-400">REQ-005</td>
-                        <td className="px-4 py-3.5 font-medium text-slate-200">CC-CV Fast-Charge Time (10–90% SOC Without Plating)</td>
+                      <tr>
+                        <td className="px-4 py-3.5 font-mono font-semibold" style={{ color: 'var(--accent-text)' }}>REQ-005</td>
+                        <td className="px-4 py-3.5 font-medium" style={{ color: 'var(--text-primary)' }}>CC-CV Fast-Charge Time (10–90% SOC Without Plating)</td>
                         <td className="px-4 py-3.5 font-mono">≤ {appProfile.maxChargeTimeMin} min</td>
-                        <td className="px-4 py-3.5 text-slate-400">Datasheet Max Charge {cell.maxChargeA}A/cell ({currentEval.maxSafeChargeC.toFixed(2)}C)</td>
+                        <td className="px-4 py-3.5">Datasheet Max Charge {cell.maxChargeA}A/cell ({currentEval.maxSafeChargeC.toFixed(2)}C)</td>
                         <td className="px-4 py-3.5 font-mono">
                           {chargeTimeMinutes <= appProfile.maxChargeTimeMin ?
-                            <span className="bg-emerald-900/50 text-emerald-400 px-2 py-1 rounded border border-emerald-800 font-bold">✓ PASS ({chargeTimeMinutes} min)</span> :
-                            <span className="bg-red-900/50 text-red-400 px-2 py-1 rounded border border-red-800 font-bold">✗ FAIL ({chargeTimeMinutes} min)</span>}
+                            <span className="ui-status-pass px-2 py-1 rounded border font-bold">✓ PASS ({chargeTimeMinutes} min)</span> :
+                            <span className="ui-status-fail px-2 py-1 rounded border font-bold">✗ FAIL ({chargeTimeMinutes} min)</span>}
                         </td>
                       </tr>
-                      <tr className="hover:bg-slate-800/50">
-                        <td className="px-4 py-3.5 font-mono text-cyan-400">REQ-006</td>
-                        <td className="px-4 py-3.5 font-medium text-slate-200">AIS-156 Rev 3 Thermal Gap & Multi-NTC BMS Protection</td>
-                        <td className="px-4 py-3.5 font-mono">≥ 2mm gap & ≥ 4 NTC</td>
-                        <td className="px-4 py-3.5 text-slate-400">{config.spacing} + {config.bmsTier}</td>
+                      <tr>
+                        <td className="px-4 py-3.5 font-mono font-semibold" style={{ color: 'var(--accent-text)' }}>REQ-006</td>
+                        <td className="px-4 py-3.5 font-medium" style={{ color: 'var(--text-primary)' }}>AIS-156 Rev 3 Thermal Gap &amp; Multi-NTC BMS Protection</td>
+                        <td className="px-4 py-3.5 font-mono">≥ 2mm gap &amp; ≥ 4 NTC</td>
+                        <td className="px-4 py-3.5">{config.spacing} + {config.bmsTier}</td>
                         <td className="px-4 py-3.5 font-mono">
                           {currentEval.spacing.ais156Pass && currentEval.bms.ais156Compliant ?
-                            <span className="bg-emerald-900/50 text-emerald-400 px-2 py-1 rounded border border-emerald-800 font-bold">✓ PASS (AIS-156 Aligned)</span> :
-                            <span className="bg-amber-900/50 text-amber-300 px-2 py-1 rounded border border-amber-800 font-bold">⚠ NON-COMPLIANT</span>}
+                            <span className="ui-status-pass px-2 py-1 rounded border font-bold">✓ PASS (AIS-156 Aligned)</span> :
+                            <span className="ui-status-warn px-2 py-1 rounded border font-bold">⚠ NON-COMPLIANT</span>}
                         </td>
                       </tr>
                     </tbody>
@@ -3846,34 +3620,35 @@ const t = i * dt;
                 </div>
               </div>
 
-              {/* Reconciled Manufacturer Cell Datasheet Table (Fixes "Tab is titled Datasheets but shows none") */}
-              <div className="bg-slate-900 rounded-md border border-slate-800 shadow-sm overflow-hidden">
-                <div className="px-6 py-4 border-b border-slate-800 bg-slate-800/50">
-                  <h2 className="text-base font-semibold text-slate-100">Reconciled Cell Datasheet Register & Provenance (Stage 3 Audit)</h2>
+              <div className="ui-card rounded-xl overflow-hidden">
+                <div className="px-6 py-4 border-b ui-divider ui-well">
+                  <h2 className="text-base font-semibold" style={{ color: 'var(--text-primary)' }}>
+                    Reconciled Cell Datasheet Register &amp; Provenance
+                  </h2>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs text-left">
-                    <thead className="text-slate-400 uppercase bg-slate-950 border-b border-slate-800">
+                    <thead className="uppercase ui-well border-b ui-divider" style={{ color: 'var(--text-secondary)' }}>
                       <tr>
                         <th className="px-4 py-2.5">Cell Model</th>
                         <th className="px-4 py-2.5">Nom V / Ah</th>
                         <th className="px-4 py-2.5">AC IR (1kHz) vs DCIR</th>
                         <th className="px-4 py-2.5">Cont. Discharge / Max Chg</th>
-                        <th className="px-4 py-2.5">Mass & Dimensions</th>
+                        <th className="px-4 py-2.5">Mass &amp; Dimensions</th>
                         <th className="px-4 py-2.5">Volume vs Retail ({currencySymbol})</th>
-                        <th className="px-4 py-2.5">Datasheet Provenance & Test Basis</th>
+                        <th className="px-4 py-2.5">Datasheet Provenance &amp; Test Basis</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-800 text-slate-300 font-mono">
+                    <tbody className="divide-y ui-divider font-mono" style={{ color: 'var(--text-secondary)' }}>
                       {Object.values(CELL_LIBRARY).map(c => (
-                        <tr key={c.id} className={c.id === config.cellChemistry ? 'bg-cyan-950/30' : 'hover:bg-slate-800/40'}>
-                          <td className="px-4 py-2.5 font-sans font-bold text-white">{c.fullName}</td>
+                        <tr key={c.id} style={c.id === config.cellChemistry ? { backgroundColor: 'var(--accent-tint)' } : undefined}>
+                          <td className="px-4 py-2.5 font-sans font-bold" style={{ color: 'var(--text-primary)' }}>{c.fullName}</td>
                           <td className="px-4 py-2.5">{c.voltage}V · {c.capacity}Ah</td>
-                          <td className="px-4 py-2.5">{c.irAcMohm}mΩ AC / <strong className="text-cyan-300">{c.irDcMohm}mΩ DC</strong></td>
+                          <td className="px-4 py-2.5">{c.irAcMohm}mΩ AC / <strong style={{ color: 'var(--accent-text)' }}>{c.irDcMohm}mΩ DC</strong></td>
                           <td className="px-4 py-2.5">{c.maxContDischargeA}A dchg / {c.maxChargeA}A chg</td>
                           <td className="px-4 py-2.5">{(c.mass * 1000).toFixed(0)}g ({c.diameterMm}×{c.heightMm}mm)</td>
                           <td className="px-4 py-2.5">{money(c.costVolume, 2, 0)} vol / {money(c.costRetail, 2, 0)} ret</td>
-                          <td className="px-4 py-2.5 font-sans text-slate-400">{c.provenance}</td>
+                          <td className="px-4 py-2.5 font-sans">{c.provenance}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -3881,59 +3656,55 @@ const t = i * dt;
                 </div>
               </div>
 
-              {/* Economics, Governing Physics, Assumptions Register & Low-Voltage Lab Protocol */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="bg-slate-900 rounded-md border border-slate-800 shadow-sm p-6 space-y-4">
-                  <h2 className="text-base font-semibold text-slate-100 flex items-center border-b border-slate-800 pb-2">
-                    {currency === 'INR' ? <IndianRupee className="w-5 h-5 mr-2 text-emerald-500"/> : <DollarSign className="w-5 h-5 mr-2 text-emerald-500"/>} Throughput Cost & Full LCOS Breakdown (Fixes D8, D12)
+                <div className="ui-card rounded-xl p-6 space-y-4">
+                  <h2 className="text-base font-semibold flex items-center border-b ui-divider pb-2" style={{ color: 'var(--text-primary)' }}>
+                    {currency === 'INR'
+                      ? <IndianRupee className="w-5 h-5 mr-2" style={{ color: 'var(--pass-text)' }} />
+                      : <DollarSign className="w-5 h-5 mr-2" style={{ color: 'var(--pass-text)' }} />}
+                    Throughput Cost &amp; Full LCOS Breakdown
                   </h2>
-                  <div className="bg-slate-950 p-3.5 rounded border border-slate-800 text-xs text-slate-300 font-mono space-y-1">
+                  <div className="ui-well p-3.5 rounded-lg text-xs font-mono space-y-1" style={{ color: 'var(--text-secondary)' }}>
                     <div>CapEx_throughput = BOM_Cost / (E_usable_1C × Cycles_eff × η_disch)</div>
-                    <div>Full_LCOS = (BOM_Cost × 1.08_O&M) / Throughput_kWh + ({money(0.09, 2, 1)}_tariff / 0.90_RTE)</div>
+                    <div>Full_LCOS = (BOM_Cost × 1.08_O&amp;M) / Throughput_kWh + ({money(0.09, 2, 1)}_tariff / 0.90_RTE)</div>
                   </div>
-                  
-<ul className="space-y-2 text-xs text-slate-400">
-  <li className="flex justify-between"><span>Pack BOM Cost ({costBasis} basis):</span> <strong className="text-slate-200 font-mono">{money(totalCostEst, 2, 0)} ({money(packCostPerKWh)}/kWh)</strong></li>
-  <li className="flex justify-between"><span>Usable Energy @ 1C ({(currentEval.bms.dodWindow*100).toFixed(0)}% DoD):</span> <strong className="text-slate-200 font-mono">{(usableEnergyAt1CWh / 1000).toFixed(3)} kWh</strong></li>
-  <li className="flex justify-between"><span>Temp-Adjusted Cycle Life (to 80% SOH):</span> <strong className="text-slate-200 font-mono">{effectiveCycles} cycles</strong></li>
-  <li className="flex justify-between border-t border-slate-800 pt-2">
-    <span className="text-cyan-400">CapEx per kWh Throughput:</span>
-    <strong className="text-cyan-400 font-mono text-sm">{money(lcos, 4, 2)} / kWh</strong>
-  </li>
-  <li className="flex justify-between">
-    <span className="text-emerald-400">Full Levelized Cost (incl. Electricity & O&M):</span>
-    <strong className="text-emerald-400 font-mono text-sm">{money(fullLcosPerKWh, 4, 2)} / kWh</strong>
-  </li>
-</ul>
+                  <ul className="space-y-2 text-xs" style={{ color: 'var(--text-secondary)' }}>
+                    <li className="flex justify-between"><span>Pack BOM Cost ({costBasis} basis):</span> <strong className="font-mono" style={{ color: 'var(--text-primary)' }}>{money(totalCostEst, 2, 0)} ({money(packCostPerKWh)}/kWh)</strong></li>
+                    <li className="flex justify-between"><span>Usable Energy @ 1C ({(currentEval.bms.dodWindow * 100).toFixed(0)}% DoD):</span> <strong className="font-mono" style={{ color: 'var(--text-primary)' }}>{(usableEnergyAt1CWh / 1000).toFixed(3)} kWh</strong></li>
+                    <li className="flex justify-between"><span>Temp-Adjusted Cycle Life (to 80% SOH):</span> <strong className="font-mono" style={{ color: 'var(--text-primary)' }}>{effectiveCycles} cycles</strong></li>
+                    <li className="flex justify-between border-t ui-divider pt-2">
+                      <span style={{ color: 'var(--accent-text)' }}>CapEx per kWh Throughput:</span>
+                      <strong className="font-mono text-sm" style={{ color: 'var(--accent-text)' }}>{money(lcos, 4, 2)} / kWh</strong>
+                    </li>
+                    <li className="flex justify-between">
+                      <span style={{ color: 'var(--pass-text)' }}>Full Levelized Cost (incl. Electricity &amp; O&amp;M):</span>
+                      <strong className="font-mono text-sm" style={{ color: 'var(--pass-text)' }}>{money(fullLcosPerKWh, 4, 2)} / kWh</strong>
+                    </li>
+                  </ul>
                 </div>
 
-                <div className="bg-slate-900 rounded-md border border-slate-800 shadow-sm p-6 space-y-4">
-                  <h2 className="text-base font-semibold text-slate-100 border-b border-slate-800 pb-2">
-                    Assumptions Register, Limitations & Safe Bench Protocol (C6 / H3)
+                <div className="ui-card rounded-xl p-6 space-y-4">
+                  <h2 className="text-base font-semibold border-b ui-divider pb-2" style={{ color: 'var(--text-primary)' }}>
+                    Assumptions Register, Limitations &amp; Safe Bench Protocol
                   </h2>
-                  <ul className="space-y-2 text-xs text-slate-300 leading-relaxed">
-  <li><strong className="text-cyan-400">Thermal Assumptions:</strong> Lumped thermal capacitance C_th = m · c_p (c_p ≈ 910–980 J/kg·K). Convection coefficients h between 6.5 and 145 W/m²K are textbook engineering values requiring empirical calibration.</li>
-  <li><strong className="text-amber-400">External Reference Datasets:</strong> Single-cell fade and thermal rise shape benchmarked against <span className="underline">NASA Ames PCoE 18650 Dataset</span> and <span className="underline">Sandia Battery Archive</span>; ambient range anchored to <span className="underline">IMD Gridded Daily Max Temperature</span>; regulatory rules mapped to <span className="underline">AIS-156 Amendment 3</span>.</li>
-  <li><strong className="text-emerald-400">Recommended Next Step (Safe Low-Voltage Bench Experiment):</strong> Assemble a scaled <strong>4S2P (≤16.8V)</strong> sub-module inside a vermiculite/sand fireproof tray with a 15A inline blade fuse, 4× 10kΩ NTC thermistors (center vs edge cells), and a current-limited electronic load at 0.5C/1C to measure empirical R_th and τ within a strict 0–45°C attended window.</li>
-</ul>
+                  <ul className="space-y-2.5 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                    <li><strong style={{ color: 'var(--accent-text)' }}>Thermal Assumptions:</strong> Lumped thermal capacitance C_th = m · c_p (c_p ≈ 910–980 J/kg·K). Convection coefficients h between 6.5 and 145 W/m²K are textbook engineering values requiring empirical calibration.</li>
+                    <li><strong style={{ color: 'var(--warn-text)' }}>External Reference Datasets:</strong> Single-cell fade and thermal rise shape benchmarked against <span className="underline">NASA Ames PCoE 18650 Dataset</span> and <span className="underline">Sandia Battery Archive</span>; ambient range anchored to <span className="underline">IMD Gridded Daily Max Temperature</span>; regulatory rules mapped to <span className="underline">AIS-156 Amendment 3</span>.</li>
+                    <li><strong style={{ color: 'var(--pass-text)' }}>Recommended Next Step (Safe Low-Voltage Bench Experiment):</strong> Assemble a scaled <strong>4S2P (≤16.8V)</strong> sub-module inside a vermiculite/sand fireproof tray with a 15A inline blade fuse, 4× 10kΩ NTC thermistors (center vs edge cells), and a current-limited electronic load at 0.5C/1C to measure empirical R_th and τ within a strict 0–45°C attended window.</li>
+                  </ul>
                 </div>
               </div>
             </div>
           )}
 
           {/* =====================================================================
-              TAB 5: BATTERY CYCLE LIFE & SWAPPING FLEET ECONOMICS
+              TAB 5: BATTERY CYCLE LIFE & FLEET ECONOMICS
              ===================================================================== */}
           {activeTab === 'lifecycle' && (() => {
-   
-  const m = appMetrics;
-  const u = m.u;
-  const usableKwh = m.usableKwh;
+            const m = appMetrics;
+            const u = m.u;
+            const usableKwh = m.usableKwh;
 
-  
-            
-
-            // SOH degradation curve comparing Baseline, Option A, and Option B
             const maxCycPlot = Math.max(
               evalBaseline.effectiveCycles,
               evalOptionA.effectiveCycles,
@@ -3954,45 +3725,50 @@ const t = i * dt;
 
             return (
               <div className="space-y-6">
-                {/* Top KPI Strip */}
-                <div className="bg-slate-900 rounded-xl border border-slate-800 shadow-sm grid grid-cols-2 md:grid-cols-4 divide-x divide-slate-800">
+                <div className="ui-card rounded-xl grid grid-cols-2 md:grid-cols-4 divide-x ui-divider">
                   <div className="p-5">
-                    <p className="text-xs text-slate-500">Temp-adjusted cycle life</p>
-                    <p className="text-2xl font-bold text-slate-100 mt-1">{effectiveCycles.toLocaleString()} cycles</p>
-                    <p className="text-xs text-slate-500 mt-1">To 80% SOH @ {steadyPeakTemp.toFixed(1)} °C peak</p>
+                    <p className="text-xs" style={{ color: 'var(--text-muted)' }}>Temp-adjusted cycle life</p>
+                    <p className="text-2xl font-bold mt-1" style={{ color: 'var(--text-primary)' }}>{effectiveCycles.toLocaleString()} cycles</p>
+                    <p className="text-xs mt-1" style={{ color: 'var(--text-muted)' }}>To 80% SOH @ {steadyPeakTemp.toFixed(1)} °C peak</p>
                   </div>
                   <div className="p-5">
-                    <p className="text-xs text-slate-500">Service lifetime</p>
-                    <p className="text-2xl font-bold text-emerald-400 mt-1">{m.lifeYears.toFixed(1)} years</p>
-                    <p className="text-xs text-slate-500 mt-1">At {swapsPerDay.toFixed(1)} {u.perDayUnit} ({m.annualUsage})</p>
+                    <p className="text-xs" style={{ color: 'var(--text-muted)' }}>Service lifetime</p>
+                    <p className="text-2xl font-bold mt-1" style={{ color: 'var(--pass-text)' }}>{m.lifeYears.toFixed(1)} years</p>
+                    <p className="text-xs mt-1" style={{ color: 'var(--text-muted)' }}>At {swapsPerDay.toFixed(1)} {u.perDayUnit} ({m.annualUsage})</p>
                   </div>
                   <div className="p-5">
-                    <p className="text-xs text-slate-500">{m.costPerCycleLabel}</p>
-                    <p className="text-2xl font-bold text-cyan-400 mt-1">{money(m.costPerCycleUsd, 2, 1)}</p>
-                    <p className="text-xs text-slate-500 mt-1">{m.costPerCycleSub}</p>
+                    <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{m.costPerCycleLabel}</p>
+                    <p className="text-2xl font-bold mt-1" style={{ color: 'var(--accent-text)' }}>{money(m.costPerCycleUsd, 2, 1)}</p>
+                    <p className="text-xs mt-1" style={{ color: 'var(--text-muted)' }}>{m.costPerCycleSub}</p>
                   </div>
                   <div className="p-5">
-                    <p className="text-xs text-slate-500">{m.card4.label}</p>
-                    <p className="text-2xl font-bold text-slate-100 mt-1">{m.card4.value}</p>
-                    <p className={`text-xs mt-1 ${
-                      m.card4.tone === 'good' ? 'text-emerald-400' : m.card4.tone === 'bad' ? 'text-rose-400' : 'text-slate-500'
-                    }`}>
+                    <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{m.card4.label}</p>
+                    <p className="text-2xl font-bold mt-1" style={{ color: 'var(--text-primary)' }}>{m.card4.value}</p>
+                    <p
+                      className="text-xs mt-1"
+                      style={{
+                        color: m.card4.tone === 'good'
+                          ? 'var(--pass-text)'
+                          : m.card4.tone === 'bad'
+                          ? 'var(--fail-text)'
+                          : 'var(--text-muted)'
+                      }}
+                    >
                       {m.card4.sub}
                     </p>
                   </div>
                 </div>
 
-                {/* Duty Intensity Control + SOH Degradation Chart */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                  <div className="lg:col-span-4 bg-slate-900 rounded-md border border-slate-800 shadow-sm p-6 space-y-5">
-                    <h2 className="text-base font-semibold text-slate-100 border-b border-slate-800 pb-2">
-                      Duty & Lifecycle Parameters
+                  <div className="lg:col-span-4 ui-card rounded-xl p-6 space-y-5">
+                    <h2 className="text-base font-semibold border-b ui-divider pb-2" style={{ color: 'var(--text-primary)' }}>
+                      Duty &amp; Lifecycle Parameters
                     </h2>
 
                     <div>
-                      <label htmlFor="slider-swapsPerDay" className="block text-sm font-medium text-slate-400 mb-1 flex justify-between">
+                      <label htmlFor="slider-swapsPerDay" className="block text-sm font-medium mb-1 flex justify-between" style={{ color: 'var(--text-secondary)' }}>
                         <span>{u.perDayLabel}</span>
-                        <span className="text-emerald-400 font-mono font-bold">{swapsPerDay.toFixed(1)} {u.perDayUnit}</span>
+                        <span className="font-mono font-bold" style={{ color: 'var(--pass-text)' }}>{swapsPerDay.toFixed(1)} {u.perDayUnit}</span>
                       </label>
                       <input
                         id="slider-swapsPerDay"
@@ -4002,87 +3778,86 @@ const t = i * dt;
                         step={u.step}
                         value={swapsPerDay}
                         onChange={(e) => setSwapsPerDay(parseFloat(e.target.value))}
-                        className="w-full cursor-pointer accent-emerald-500 h-2 bg-slate-700 rounded-lg appearance-none"
+                        className="w-full cursor-pointer h-2 rounded-lg"
                       />
-                      <p className="text-xs text-slate-500 mt-1">{u.hint}</p>
+                      <p className="text-xs mt-1.5" style={{ color: 'var(--text-muted)' }}>{u.hint}</p>
                     </div>
 
-                    <div className="bg-slate-950 p-4 rounded border border-slate-800 space-y-2 text-xs">
+                    <div className="ui-well p-4 rounded-lg space-y-2 text-xs">
                       <div className="flex justify-between">
-                        <span className="text-slate-400">Active Chemistry:</span>
-                        <span className="font-mono text-slate-200">{cell.fullName}</span>
+                        <span style={{ color: 'var(--text-muted)' }}>Active Chemistry:</span>
+                        <span className="font-mono" style={{ color: 'var(--text-primary)' }}>{cell.fullName}</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-slate-400">Datasheet Base Cycles:</span>
-                        <span className="font-mono text-slate-200">{cell.cycles.toLocaleString()} cycles</span>
+                        <span style={{ color: 'var(--text-muted)' }}>Datasheet Base Cycles:</span>
+                        <span className="font-mono" style={{ color: 'var(--text-primary)' }}>{cell.cycles.toLocaleString()} cycles</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-slate-400">Thermal Ageing Derating:</span>
-                        <span className="font-mono text-amber-400">
+                        <span style={{ color: 'var(--text-muted)' }}>Thermal Ageing Derating:</span>
+                        <span className="font-mono" style={{ color: 'var(--warn-text)' }}>
                           -{Math.round((1 - effectiveCycles / Math.max(1, cell.cycles)) * 100)}% (@ {steadyPeakTemp.toFixed(1)}°C)
                         </span>
                       </div>
-                      <div className="flex justify-between border-t border-slate-800 pt-2">
-                        <span className="text-slate-400">Lifetime Energy Delivered:</span>
-                        <span className="font-mono text-cyan-400 font-bold">
+                      <div className="flex justify-between border-t ui-divider pt-2">
+                        <span style={{ color: 'var(--text-muted)' }}>Lifetime Energy Delivered:</span>
+                        <span className="font-mono font-bold" style={{ color: 'var(--accent-text)' }}>
                           {Math.round(usableKwh * effectiveCycles * 0.95).toLocaleString()} kWh
                         </span>
                       </div>
                     </div>
                   </div>
 
-                  <div className="lg:col-span-8 bg-slate-900 rounded-md border border-slate-800 shadow-sm p-6">
-                    <h2 className="text-base font-semibold text-slate-100 mb-1">
+                  <div className="lg:col-span-8 ui-card rounded-xl p-6">
+                    <h2 className="text-base font-semibold mb-1" style={{ color: 'var(--text-primary)' }}>
                       State-of-Health (SOH) Cycle Retention Comparison
                     </h2>
-                    <p className="text-xs text-slate-400 mb-3">
+                    <p className="text-xs mb-3" style={{ color: 'var(--text-muted)' }}>
                       Projected capacity retention down to the 80% end-of-first-life retirement threshold
                     </p>
                     <div className="h-72 w-full">
                       <ResponsiveContainer width="100%" height="100%">
                         <LineChart data={sohCurve} margin={{ top: 10, right: 20, left: 0, bottom: 15 }}>
-                          <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
+                          <CartesianGrid strokeDasharray="3 3" stroke={chartPalette.grid} />
                           <XAxis
                             dataKey="cycles"
-                            tick={{ fill: '#94a3b8', fontSize: 11 }}
-                            label={{ value: 'Charge / Discharge Cycles', position: 'insideBottom', offset: -8, fill: '#64748b', fontSize: 11 }}
+                            tick={{ fill: chartPalette.tick, fontSize: 11 }}
+                            label={{ value: 'Charge / Discharge Cycles', position: 'insideBottom', offset: -8, fill: chartPalette.tick, fontSize: 11 }}
                           />
                           <YAxis
                             domain={[70, 100]}
                             unit="%"
-                            tick={{ fill: '#94a3b8', fontSize: 11 }}
+                            tick={{ fill: chartPalette.tick, fontSize: 11 }}
                           />
                           <Tooltip
-                            contentStyle={{ backgroundColor: '#020617', border: '1px solid #1e293b', color: '#f8fafc', fontSize: '12px' }}
+                            contentStyle={{ backgroundColor: chartPalette.tooltipBg, border: `1px solid ${chartPalette.tooltipBorder}`, color: chartPalette.tooltipText, fontSize: '12px', borderRadius: '8px' }}
                             formatter={(val) => [`${val}% SOH`, '']}
                             labelFormatter={(c) => `${c} Cycles`}
                           />
                           <Legend verticalAlign="top" height={30} wrapperStyle={{ fontSize: '12px' }} />
                           <ReferenceLine
                             y={80}
-                            stroke="#f43f5e"
+                            stroke={chartPalette.rust}
                             strokeDasharray="5 4"
-                            label={{ value: '80% SOH Retirement Limit', position: 'insideBottomLeft', fill: '#f43f5e', fontSize: 11 }}
+                            label={{ value: '80% SOH Retirement Limit', position: 'insideBottomLeft', fill: chartPalette.rust, fontSize: 11 }}
                           />
-                          <Line type="monotone" dataKey="Baseline" name={`Baseline (${evalBaseline.design.cellChemistry})`} stroke="#94a3b8" strokeWidth={2} dot={false} />
-                          <Line type="monotone" dataKey="OptionA" name={`Option A (${evalOptionA.design.cellChemistry})`} stroke="#0ea5e9" strokeWidth={2} dot={false} />
-                          <Line type="monotone" dataKey="OptionB" name={`Option B (${evalOptionB.design.cellChemistry})`} stroke="#10b981" strokeWidth={2.5} dot={false} />
+                          <Line type="monotone" dataKey="Baseline" name={`Baseline (${evalBaseline.design.cellChemistry})`} stroke={chartPalette.slate} strokeWidth={2} dot={false} />
+                          <Line type="monotone" dataKey="OptionA" name={`Option A (${evalOptionA.design.cellChemistry})`} stroke={chartPalette.steel} strokeWidth={2} dot={false} />
+                          <Line type="monotone" dataKey="OptionB" name={`Option B (${evalOptionB.design.cellChemistry})`} stroke={chartPalette.pine} strokeWidth={2.5} dot={false} />
                         </LineChart>
                       </ResponsiveContainer>
                     </div>
                   </div>
                 </div>
 
-                {/* Side-by-Side Fleet Lifecycle Comparison Table */}
-                <div className="bg-slate-900 rounded-md border border-slate-800 shadow-sm overflow-hidden">
-                  <div className="px-6 py-4 border-b border-slate-800 bg-slate-800/50">
-                    <h2 className="text-base font-semibold text-slate-100">
-                      Side-by-Side Lifecycle & Economics ({swapsPerDay.toFixed(1)} {u.perDayUnit})
+                <div className="ui-card rounded-xl overflow-hidden">
+                  <div className="px-6 py-4 border-b ui-divider ui-well">
+                    <h2 className="text-base font-semibold" style={{ color: 'var(--text-primary)' }}>
+                      Side-by-Side Lifecycle &amp; Economics ({swapsPerDay.toFixed(1)} {u.perDayUnit})
                     </h2>
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-xs text-left">
-                      <thead className="text-slate-400 uppercase bg-slate-950 border-b border-slate-800">
+                      <thead className="uppercase ui-well border-b ui-divider" style={{ color: 'var(--text-secondary)' }}>
                         <tr>
                           <th className="px-4 py-3">Design Option</th>
                           <th className="px-4 py-3">Effective Cycles</th>
@@ -4092,7 +3867,7 @@ const t = i * dt;
                           <th className="px-4 py-3">{m.unitCost.label}</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-800 text-slate-300 font-mono">
+                      <tbody className="divide-y ui-divider font-mono" style={{ color: 'var(--text-secondary)' }}>
                         {[
                           { label: 'Baseline', ev: evalBaseline },
                           { label: 'Option A', ev: evalOptionA },
@@ -4100,14 +3875,14 @@ const t = i * dt;
                         ].map(({ label, ev }) => {
                           const mm = getAppMetrics(application, ev, swapsPerDay, money);
                           return (
-                            <tr key={label} className="hover:bg-slate-800/40">
-                              <td className="px-4 py-3 font-sans font-bold text-slate-100">
+                            <tr key={label}>
+                              <td className="px-4 py-3 font-sans font-bold" style={{ color: 'var(--text-primary)' }}>
                                 {label} ({ev.seriesCount}S{ev.parallelCount}P {ev.design.cellChemistry})
                               </td>
                               <td className="px-4 py-3">{ev.effectiveCycles.toLocaleString()} cyc</td>
-                              <td className="px-4 py-3 text-emerald-400 font-bold">{mm.lifeYears.toFixed(1)} yrs</td>
+                              <td className="px-4 py-3 font-bold" style={{ color: 'var(--pass-text)' }}>{mm.lifeYears.toFixed(1)} yrs</td>
                               <td className="px-4 py-3">{mm.perf.value}</td>
-                              <td className="px-4 py-3 text-cyan-400">{money(mm.costPerCycleUsd, 2, 1)}</td>
+                              <td className="px-4 py-3 font-bold" style={{ color: 'var(--accent-text)' }}>{money(mm.costPerCycleUsd, 2, 1)}</td>
                               <td className="px-4 py-3">{mm.unitCost.value}</td>
                             </tr>
                           );
@@ -4120,27 +3895,27 @@ const t = i * dt;
             );
           })()}
 
-          {/* ITEM 4: ASPEN-STYLE GUIDED NEXT STEP BAR */}
+          {/* GUIDED NEXT STEP BAR */}
           {(() => {
             const nextSteps = {
-              workbench: { nextId: 'tradeoff', label: 'Next: compare your options →', hint: 'See how Baseline, Option A, and Option B trade off mass, cost, and safety.' },
-              tradeoff: { nextId: 'bms', label: 'Next: run transient simulation →', hint: 'Test voltage sag and temperature rise under constant C-rate, WMTC, or fast-charge.' },
-              bms: { nextId: 'traceability', label: 'Next: verify requirements & datasheets →', hint: 'Review compliance matrix, cell provenance, and safe bench validation steps.' },
-              traceability: { nextId: 'lifecycle', label: 'Next: check cycle life & economics →', hint: 'Estimate SOH degradation, service lifetime, and operating cost.' },
-              lifecycle: { nextId: 'workbench', label: 'Back to Design workbench →', hint: 'Refine your configuration or export the final engineering report.' }
+              workbench: { nextId: 'tradeoff', label: 'Next: Compare options →', hint: 'See how Baseline, Option A, and Option B trade off mass, cost, and safety.' },
+              tradeoff: { nextId: 'bms', label: 'Next: Run simulation →', hint: 'Test voltage sag and temperature rise under constant C-rate, WMTC, or fast-charge.' },
+              bms: { nextId: 'traceability', label: 'Next: Review evidence →', hint: 'Inspect requirements matrix, cell provenance, and safe bench validation steps.' },
+              traceability: { nextId: 'lifecycle', label: 'Next: Check cycle life →', hint: 'Estimate SOH degradation, service lifetime, and operating cost.' },
+              lifecycle: { nextId: 'workbench', label: 'Back to Design →', hint: 'Refine your configuration or export the final engineering report.' }
             };
             const step = nextSteps[activeTab];
             if (!step) return null;
             return (
-              <div className="bg-slate-900 border border-slate-800 rounded-xl px-6 py-4 flex flex-wrap items-center justify-between gap-4">
-                <p className="text-xs text-slate-400">{step.hint}</p>
+              <div className="ui-card rounded-xl px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+                <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>{step.hint}</p>
                 <button
                   type="button"
                   onClick={() => {
                     setActiveTab(step.nextId);
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className="px-4 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-bold text-xs transition shrink-0"
+                  className="ui-btn-primary px-4 py-2 rounded-lg text-xs shrink-0"
                 >
                   {step.label}
                 </button>
@@ -4151,7 +3926,7 @@ const t = i * dt;
       </main>
 
       {/* FOOTER */}
-      <footer className="px-6 py-4 text-center text-[11px] text-slate-500 border-t border-slate-800">
+      <footer className="px-6 py-4 text-center text-[11px] border-t ui-divider" style={{ color: 'var(--text-muted)' }}>
         Estimates from a simplified model; not a substitute for {/scooter/i.test(config.application) ? 'AIS-156' : appProfile.safetyStandard} testing.
         {currency === 'INR' ? ` Costs converted at ₹${USD_TO_INR} per US$.` : ''}
       </footer>
@@ -4159,7 +3934,7 @@ const t = i * dt;
       {/* LEGACY MODE INFO POP-UP */}
       {showLegacyInfo && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
           onClick={() => setShowLegacyInfo(false)}
         >
           <div
@@ -4167,35 +3942,37 @@ const t = i * dt;
             aria-modal="true"
             aria-labelledby="legacy-title"
             onClick={(e) => e.stopPropagation()}
-            className="bg-slate-900 border border-slate-700 rounded-lg max-w-lg w-full p-6 space-y-4 shadow-2xl"
+            className="ui-card rounded-xl max-w-lg w-full p-6 space-y-4 shadow-2xl"
           >
             <div>
-              <span className="px-2 py-0.5 rounded bg-amber-500 text-slate-950 text-[11px] font-bold uppercase">Legacy mode</span>
-              <h3 id="legacy-title" className="text-lg font-bold text-slate-100 mt-2">Quick, simplified estimates</h3>
+              <span className="px-2 py-0.5 rounded text-[11px] font-bold uppercase ui-badge-warn">Legacy mode</span>
+              <h3 id="legacy-title" className="text-lg font-bold mt-2" style={{ color: 'var(--text-primary)' }}>
+                Quick, simplified estimates
+              </h3>
             </div>
-            <p className="text-sm text-slate-300">
-              Legacy mode is ideal for fast first-pass sizing, and for comparing against the Physics-Corrected results to see how much the detailed model changes the answer.
+            <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
+              Legacy mode is useful for fast first-pass sizing and comparing against the Physics-Corrected model.
             </p>
-            <ul className="text-xs text-slate-400 space-y-1.5 list-disc pl-5">
+            <ul className="text-xs space-y-1.5 list-disc pl-5" style={{ color: 'var(--text-secondary)' }}>
               <li>Heat flow uses one fixed value per cooling type, not the pack's size.</li>
-              <li>Usable energy equals the full nominal energy (no depth-of-discharge window, voltage sag or cut-off loss).</li>
+              <li>Usable energy equals full nominal energy (no DoD window, voltage sag, or cut-off loss).</li>
               <li>Mass = cells × 1.35. Cost = retail cell prices plus a flat {money(150)}.</li>
             </ul>
-            <p className="text-xs font-semibold text-slate-200">
+            <p className="text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
               Numbers are usually optimistic. Use Physics-Corrected for final design decisions.
             </p>
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => { setModelMode('physics'); setShowLegacyInfo(false); }}
-                className="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-300"
+                className="ui-btn-secondary px-3 py-1.5 rounded-lg text-xs"
               >
-                Switch back to Physics-Corrected
+                Switch back to Physics
               </button>
               <button
                 type="button"
                 onClick={() => setShowLegacyInfo(false)}
-                className="px-3 py-1.5 rounded bg-cyan-600 hover:bg-cyan-500 text-slate-950 text-xs font-bold"
+                className="ui-btn-primary px-3.5 py-1.5 rounded-lg text-xs"
               >
                 Got it
               </button>
@@ -4204,70 +3981,49 @@ const t = i * dt;
         </div>
       )}
 
-      {/* STRUCTURED REPORT & JSON EXPORT MODAL */}
+      {/* STRUCTURED REPORT MODAL */}
       {showReportModal && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-700 rounded-lg max-w-3xl w-full p-6 space-y-4 max-h-[85vh] flex flex-col shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="ui-card rounded-xl max-w-3xl w-full p-6 space-y-4 max-h-[85vh] flex flex-col shadow-2xl">
+            <div className="flex items-center justify-between border-b ui-divider pb-3">
               <div>
-                <h3 className="text-base font-bold text-white">Traceable Engineering Report</h3>
-                <p className="text-xs text-slate-400">Copied to clipboard </p>
+                <h3 className="text-base font-bold" style={{ color: 'var(--text-primary)' }}>Traceable Engineering Report</h3>
+                <p className="text-xs" style={{ color: 'var(--text-muted)' }}>Structured specification summary</p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowReportModal(false)}
-                className="px-3 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs text-slate-300"
+                className="ui-btn-secondary px-3 py-1 rounded-lg text-xs"
               >
                 Close
               </button>
             </div>
-            <pre className="flex-1 overflow-y-auto bg-slate-950 border border-slate-800 rounded p-4 text-xs font-mono text-slate-200 whitespace-pre-wrap">
+            <pre className="flex-1 overflow-y-auto ui-well rounded-lg p-4 text-xs font-mono whitespace-pre-wrap" style={{ color: 'var(--text-primary)' }}>
               {buildStructuredReportText()}
             </pre>
           </div>
         </div>
       )}
-    {showWelcomeGuide && (
+
+      {/* QUICK START GUIDE MODAL */}
+      {showWelcomeGuide && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-md p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
           onClick={closeWelcomeGuide}
         >
           <div
-            className={`w-full max-w-2xl rounded-2xl border shadow-2xl overflow-hidden ${
-              lightMode
-                ? 'border-stone-200 bg-[#FAF8F5] text-stone-900'
-                : 'border-slate-700 bg-slate-900 text-slate-100'
-            }`}
+            className="ui-card w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Header */}
-            <div
-              className={`flex items-start justify-between gap-4 px-6 py-5 border-b ${
-                lightMode
-                  ? 'border-stone-200 bg-white'
-                  : 'border-slate-800 bg-slate-900'
-              }`}
-            >
+            <div className="flex items-start justify-between gap-4 px-6 py-5 border-b ui-divider">
               <div>
-                <span
-                  className={`inline-block text-[11px] font-semibold uppercase tracking-wider ${
-                    lightMode ? 'text-teal-700' : 'text-cyan-400'
-                  }`}
-                >
-                  AlchoCells • Quick Start Guide
+                <span className="inline-block text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--accent-text)' }}>
+                  AlchoCells · Quick Start Guide
                 </span>
-                <h2
-                  className={`mt-1 text-xl font-bold ${
-                    lightMode ? 'text-stone-900' : 'text-white'
-                  }`}
-                >
+                <h2 className="mt-1 text-xl font-bold" style={{ color: 'var(--text-primary)' }}>
                   How to Design &amp; Validate Your Battery Pack
                 </h2>
-                <p
-                  className={`mt-1 text-xs ${
-                    lightMode ? 'text-stone-500' : 'text-slate-400'
-                  }`}
-                >
+                <p className="mt-1 text-xs" style={{ color: 'var(--text-muted)' }}>
                   Follow the 5 tabs from left to right to configure, compare, simulate, and export a compliant pack.
                 </p>
               </div>
@@ -4275,23 +4031,18 @@ const t = i * dt;
                 type="button"
                 onClick={closeWelcomeGuide}
                 aria-label="Close guide"
-                className={`rounded-lg px-2.5 py-1 text-sm font-medium transition ${
-                  lightMode
-                    ? 'text-stone-500 hover:bg-stone-100'
-                    : 'text-slate-400 hover:bg-slate-800 hover:text-white'
-                }`}
+                className="ui-btn-secondary rounded-lg px-2.5 py-1 text-sm font-medium"
               >
                 ✕
               </button>
             </div>
 
-            {/* Body: 5-Tab Workflow */}
             <div className="px-6 py-5 space-y-3 max-h-[65vh] overflow-y-auto text-sm">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {[
                   [
                     '1. Design — Build & Fix Rules',
-                    'Pick your target vehicle, cell chemistry, Series/Parallel count, busbars, cooling, and BMS. Watch the top KPI strip and fix any red/amber rule alerts.',
+                    'Pick your target vehicle, cell chemistry, Series/Parallel count, busbars, cooling, and BMS. Watch the top KPI strip and fix any flagged rule alerts.',
                   ],
                   [
                     '2. Compare — Trade-Offs & Pareto',
@@ -4306,84 +4057,34 @@ const t = i * dt;
                     'Inspect the AIS-156 / NITI Aayog compliance matrix, cell datasheet parameters, and physics assumptions behind every calculation.',
                   ],
                 ].map(([title, body]) => (
-                  <div
-                    key={title}
-                    className={`p-3.5 rounded-xl border ${
-                      lightMode
-                        ? 'border-stone-200 bg-white'
-                        : 'border-slate-800 bg-slate-950/70'
-                    }`}
-                  >
-                    <div
-                      className={`font-semibold ${
-                        lightMode ? 'text-stone-900' : 'text-slate-100'
-                      }`}
-                    >
-                      {title}
-                    </div>
-                    <p
-                      className={`mt-1 text-xs leading-relaxed ${
-                        lightMode ? 'text-stone-600' : 'text-slate-400'
-                      }`}
-                    >
-                      {body}
-                    </p>
+                  <div key={title} className="ui-well p-3.5 rounded-xl">
+                    <div className="font-semibold" style={{ color: 'var(--text-primary)' }}>{title}</div>
+                    <p className="mt-1 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{body}</p>
                   </div>
                 ))}
 
-                <div
-                  className={`sm:col-span-2 p-3.5 rounded-xl border ${
-                    lightMode
-                      ? 'border-stone-200 bg-white'
-                      : 'border-slate-800 bg-slate-950/70'
-                  }`}
-                >
-                  <div
-                    className={`font-semibold ${
-                      lightMode ? 'text-stone-900' : 'text-slate-100'
-                    }`}
-                  >
+                <div className="sm:col-span-2 ui-well p-3.5 rounded-xl">
+                  <div className="font-semibold" style={{ color: 'var(--text-primary)' }}>
                     5. Lifetime — Degradation &amp; Fleet Economics
                   </div>
-                  <p
-                    className={`mt-1 text-xs leading-relaxed ${
-                      lightMode ? 'text-stone-600' : 'text-slate-400'
-                    }`}
-                  >
+                  <p className="mt-1 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
                     Adjust daily swaps/cycles to project State-of-Health (SOH) fade, cycle life, and total cost per kWh over fleet operation.
                   </p>
                 </div>
               </div>
 
-              <div
-                className={`p-3 rounded-xl border text-xs ${
-                  lightMode
-                    ? 'bg-teal-50/80 border-teal-200 text-teal-900'
-                    : 'bg-cyan-950/40 border-cyan-800/60 text-cyan-200'
-                }`}
-              >
-                <strong>Tip:</strong> Use the top bar to switch between <strong>Physics-Corrected</strong> vs. <strong>Legacy</strong> models, toggle <strong>INR / $ USD</strong>, or click <strong>Export Report</strong> anytime to download a full PDF engineering summary.
+              <div className="p-3 rounded-xl border text-xs ui-status-info">
+                <strong>Tip:</strong> Use the top bar to switch between <strong>Physics</strong> vs. <strong>Legacy</strong> models, toggle <strong>₹ INR / $ USD</strong>, or click <strong>Export PDF</strong> anytime to download a specification sheet.
               </div>
             </div>
 
-            {/* Footer */}
-            <div
-              className={`flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-t ${
-                lightMode
-                  ? 'border-stone-200 bg-white'
-                  : 'border-slate-800 bg-slate-900'
-              }`}
-            >
-              <label
-                className={`flex items-center gap-2 text-xs cursor-pointer select-none ${
-                  lightMode ? 'text-stone-600' : 'text-slate-400'
-                }`}
-              >
+            <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-t ui-divider">
+              <label className="flex items-center gap-2 text-xs cursor-pointer select-none" style={{ color: 'var(--text-secondary)' }}>
                 <input
                   type="checkbox"
                   checked={dontShowAgain}
                   onChange={(e) => setDontShowAgain(e.target.checked)}
-                  className="rounded border-slate-600 text-cyan-600 focus:ring-cyan-500"
+                  className="rounded"
                 />
                 Don&apos;t show automatically on startup
               </label>
@@ -4394,7 +4095,7 @@ const t = i * dt;
                   setActiveTab('workbench');
                   closeWelcomeGuide();
                 }}
-                className="px-4 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-slate-950 text-xs font-bold transition"
+                className="ui-btn-primary px-4 py-2 rounded-lg text-xs"
               >
                 Start Designing →
               </button>
