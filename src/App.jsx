@@ -1252,15 +1252,15 @@ export default function App() {
         </div>
         <div className="font-mono lg:w-52 shrink-0" style={{ color: 'var(--text-primary)' }}>{rule.measured}</div>
         <div className="font-mono lg:w-60 shrink-0 lg:text-right" style={{ color: 'var(--text-muted)' }}>{rule.limit}</div>
-        {!rule.passed && rule.fixPatch && (
-          <button
-            type="button"
-            onClick={() => applyRuleFix(rule)}
-            className="ui-btn-primary inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs shrink-0"
-          >
-            <Check className="w-3.5 h-3.5" /> Apply fix
-          </button>
-        )}
+      {!rule.passed && rule.fixPatch && (
+  <button
+    type="button"
+    onClick={() => applyRuleFix(rule)}
+    className="ui-btn-danger inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs shrink-0"
+  >
+    <Check className="w-3.5 h-3.5" /> Apply fix
+  </button>
+)}
       </div>
     );
   };
