@@ -3348,14 +3348,6 @@ export default function App() {
                     </div>
                   </div>
 
-                  <button
-                    onClick={() => runSimulation()}
-                    disabled={isSimulating}
-                    className="mt-5 w-full ui-btn-primary py-3 px-4 rounded-lg flex items-center justify-center disabled:opacity-50"
-                  >
-                    {isSimulating ? <Activity className="w-5 h-5 mr-2 animate-spin" /> : <PlayCircle className="w-5 h-5 mr-2" />}
-                    {isSimulating ? 'Simulating...' : 'Run Transient Simulation'}
-                  </button>
                 </div>
 
                 {/* Simulation Outputs (Span 8) */}
