@@ -1902,9 +1902,9 @@ let nextTemp = currentTemp + (netHeatJ / activeEval.cThJK);
         nextTemp = Math.max(activeEval.cooling.pcmMeltTempC, nextTemp - (absorbedJ / activeEval.cThJK));
       }
 
-      currentTemp = modelMode === 'legacy'
-        ? currentParams.ambientTemp + (Q_step * R<sub>th</sub>) * (1 - Math.exp(-t / tau))
-        : nextTemp;
+     currentTemp = modelMode === 'legacy'
+  ? currentParams.ambientTemp + (Q_step * R_th) * (1 - Math.exp(-t / tau))
+  : nextTemp;
 
       const cellOcv = modelMode === 'legacy'
         ? (currentParams.bmsVoltCutoff + ((activeEval.cell.voltage * 1.15 - currentParams.bmsVoltCutoff) * Math.pow(Math.max(0, currentSoc) / 100, 0.5)))
