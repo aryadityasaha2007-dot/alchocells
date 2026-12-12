@@ -2246,21 +2246,29 @@ export default function App() {
                     <h2 className="text-2xl sm:text-3xl font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
                       {seriesCount}S{parallelCount}P {config.cellChemistry}
                     </h2>
-                    <span
-                      className={`px-2.5 py-1 rounded-full text-xs font-semibold border ${
-                        contracts.criticalCount > 0
-                          ? 'ui-status-fail'
-                          : contracts.warningCount > 0
-                          ? 'ui-status-warn'
-                          : 'ui-status-pass'
-                      }`}
-                    >
-                      {contracts.criticalCount > 0
-                        ? `${contracts.criticalCount} critical issue${contracts.criticalCount > 1 ? 's' : ''}`
-                        : contracts.warningCount > 0
-                        ? `${contracts.warningCount} warning${contracts.warningCount > 1 ? 's' : ''}`
-                        : 'All rules satisfied'}
-                    </span>
+                   {(() => {
+                      const activeContracts =
+                        designSlotsMeta.find((s) => s.key === designSelection)?.ev?.contracts ||
+                        contracts;
+                      const totalViolations = activeContracts.violations?.length || 0;
+                      return (
+                        <span
+                          className={`px-2.5 py-1 rounded-full text-xs font-semibold border ${
+                            activeContracts.criticalCount > 0
+                              ? 'ui-status-fail'
+                              : totalViolations > 0
+                              ? 'ui-status-warn'
+                              : 'ui-status-pass'
+                          }`}
+                        >
+                          {activeContracts.criticalCount > 0
+                            ? `${activeContracts.criticalCount} critical issue${activeContracts.criticalCount > 1 ? 's' : ''}`
+                            : totalViolations > 0
+                            ? `${totalViolations} rule violation${totalViolations > 1 ? 's' : ''}`
+                            : 'All rules satisfied'}
+                        </span>
+                      );
+                    })()}
                   </div>
                 </div>
 
