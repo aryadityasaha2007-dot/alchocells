@@ -212,6 +212,22 @@ input[type="range"] {
   transform: translateY(1px);
 }
 
+.ui-btn-danger {
+  background-color: var(--fail-badge-bg);
+  color: var(--fail-badge-ink);
+  border: 1px solid transparent;
+  font-weight: 600;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.ui-btn-danger:hover {
+  background-color: var(--fail-text);
+}
+
+.ui-btn-danger:active {
+  transform: translateY(1px);
+}
+
 .ui-btn-secondary {
   background-color: var(--bg-well);
   color: var(--text-primary);
