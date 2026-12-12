@@ -481,7 +481,7 @@ function evaluatePack(design, conditions, options = {}) {
   const heightMm = Math.round(cell.heightMm + 34);
   const packVolumeLiters = ((lengthMm * widthMm * heightMm) / 1e6) * cooling.volumeMultiplier;
 
-  // Effective heat transfer area A_eff (m^2): external casing + internal ventilated cell surfaces
+  // Effective heat transfer area A<sub>eff</sub> (m^2): external casing + internal ventilated cell surfaces
   const casingAreaM2 = 2 * ((lengthMm * widthMm) + (lengthMm * heightMm) + (widthMm * heightMm)) / 1e6;
   const singleCellLateralAreaM2 = Math.PI * (cell.diameterMm / 1000) * (cell.heightMm / 1000);
   const internalFinFactor = design.cooling === 'Passive (Natural Convection)' ? 0.22 : 0.58;
@@ -522,7 +522,7 @@ function evaluatePack(design, conditions, options = {}) {
   const I_1C = 1.0 * packCapacity;
   const qGen1C = Math.pow(I_1C, 2) * (totalResistance / 1000);
 
-  // Thermal Resistance R_th & Time Constant tau (Fixes D2, D3)
+  // Thermal Resistance R<sub>th</sub> & Time Constant tau (Fixes D2, D3)
   const rTh = modelMode === 'legacy'
     ? cooling.legacyRth
     : 1.0 / Math.max(0.4, cooling.hCoeff * aEffM2);
@@ -1570,7 +1570,7 @@ export default function App() {
 1. SCOPE & TARGET APPLICATION
    Application:        ${config.application} (${appProfile.roleBadge})
    Active Design Slot: ${config.designSelection}
-   Physics Engine:     ${modelMode === 'physics' ? 'Physics-Corrected (Size-scaled R_th, tau=R_th*C_th, OCV Table, DCIR)' : 'Legacy Simplified'}
+   Physics Engine:     ${modelMode === 'physics' ? 'Physics-Corrected (Size-scaled R<sub>th</sub>, tau=R<sub>th</sub>*C<sub>th</sub>, OCV Table, DCIR)' : 'Legacy Simplified'}
    Cost Basis:         ${costBasis === 'volume' ? `OEM Volume Pricing (BNEF ${money(133)}/kWh 2W/3W benchmark aligned)` : 'Single-Unit Distributor Retail'}
 
 2. ACTIVE CONFIGURATION (${seriesCount}S ${parallelCount}P — ${totalCells} Cells)
@@ -1584,7 +1584,7 @@ export default function App() {
    Nominal Voltage:    ${packVoltage.toFixed(1)} V (Window: ${appProfile.vMinReq}–${appProfile.vMaxReq} V)
    Nominal / Usable:   ${packEnergyWh.toFixed(0)} Wh gross | ${usableEnergyAt1CWh.toFixed(0)} Wh usable @ 1C (${(currentEval.bms.dodWindow * 100).toFixed(0)}% DoD)
    Mass & Volume:      ${totalMassEst.toFixed(2)} kg | ${packVolumeLiters.toFixed(2)} L (${lengthMm}×${widthMm}×${heightMm} mm)
-   Thermal @ 1C:       ${tempAtStated1C.toFixed(1)} °C (R_th = ${rTh.toFixed(3)} K/W, tau = ${Math.round(tauSec)} s, Q_1C = ${currentEval.qGen1C.toFixed(1)} W)
+   Thermal @ 1C:       ${tempAtStated1C.toFixed(1)} °C (R<sub>th</sub> = ${rTh.toFixed(3)} K/W, tau = ${Math.round(tauSec)} s, Q_1C = ${currentEval.qGen1C.toFixed(1)} W)
    Fast-Charge Time:   ${chargeTimeMinutes} mins (10–90% CC-CV @ max ${cell.maxChargeA}A/cell)
    Pack BOM Cost:      ${money(totalCostEst)} (${money(packCostPerKWh)}/kWh) | CapEx Throughput: ${money(lcos, 3, 2)}/kWh | Full LCOS: ${money(fullLcosPerKWh, 3, 2)}/kWh
 
@@ -1596,7 +1596,7 @@ export default function App() {
 5. DESIGN CONTRACT AUDIT & STATED LIMITATIONS
    Contract Status:    ${contracts.criticalCount} Critical Violation(s), ${contracts.warningCount} Warning(s)
    Stated Limitations: Lumped-capacitance thermal model (Bi < 0.1 assumption); convection coefficients h are textbook engineering estimates; does not replace physical AIS-156 thermal propagation nail-penetration testing.
-   Recommended Next Step: Construct a safe 4S2P (<16.8V) low-voltage bench sub-module with a 15A blade fuse, 4x NTC thermistors, and fireproof containment to empirically calibrate R_th and tau.`;
+   Recommended Next Step: Construct a safe 4S2P (<16.8V) low-voltage bench sub-module with a 15A blade fuse, 4x NTC thermistors, and fireproof containment to empirically calibrate R<sub>th</sub> and tau.`;
   };
 
   const exportSummary = () => {
@@ -1711,7 +1711,7 @@ export default function App() {
       const bomRows = [
         ['Cell Chemistry', `${cell?.fullName || config.cellChemistry}  -  ${cell?.voltage ?? ''} V nominal, ${cell?.capacity ?? ''} Ah${rIntVal ? `, ${rIntVal} mOhm DCIR` : ''}`],
         ['Interconnect Busbars', `${config.busbars}${ev.busbar?.ampLimitPerBranch ? `  (Continuous branch rating: ${ev.busbar.ampLimitPerBranch} A)` : ''}`],
-        ['Thermal Management', `${config.cooling}${ev.rTh ? `  (R_th = ${Number(ev.rTh).toFixed(2)} K/W, thermal time constant tau = ${Math.round(ev.tauSec || 0)} s)` : ''}`],
+        ['Thermal Management', `${config.cooling}${ev.rTh ? `  (R<sub>th</sub> = ${Number(ev.rTh).toFixed(2)} K/W, thermal time constant tau = ${Math.round(ev.tauSec || 0)} s)` : ''}`],
         ['Cell Spacing & Housing', `${config.spacing}${ev.spacing?.gapMm != null ? `  (${ev.spacing.gapMm} mm inter-cell propagation gap)` : ''}`],
         ['BMS Protection Tier', `${config.bmsTier}  (UV cutoff: ${params.bmsVoltCutoff} V/cell, OT trip: ${params.bmsTempTrip}°C)`]
       ];
@@ -1856,7 +1856,7 @@ export default function App() {
     const data = [];
     const cRateActive = Math.max(0.1, currentParams.cRate || 0.1);
     const R_tot_ohms = activeEval.totalResistance / 1000;
-    const R_th = activeEval.rTh;
+    const R<sub>th</sub> = activeEval.rTh;
     const tau = activeEval.tauSec;
     const mode = currentParams.simMode || 'constant';
 
@@ -1887,7 +1887,7 @@ export default function App() {
       }
 
       const Q_step = Math.pow(I_step, 2) * R_tot_ohms;
-      const heatLossW = (currentTemp - currentParams.ambientTemp) / R_th;
+      const heatLossW = (currentTemp - currentParams.ambientTemp) / R<sub>th</sub>;
       const netHeatJ = (Q_step - heatLossW) * dt;
       let nextTemp = currentTemp + (netHeatJ / activeEval.cThJK);
 
@@ -1904,7 +1904,7 @@ export default function App() {
       }
 
       currentTemp = modelMode === 'legacy'
-        ? currentParams.ambientTemp + (Q_step * R_th) * (1 - Math.exp(-t / tau))
+        ? currentParams.ambientTemp + (Q_step * R<sub>th</sub>) * (1 - Math.exp(-t / tau))
         : nextTemp;
 
       const cellOcv = modelMode === 'legacy'
@@ -2657,7 +2657,7 @@ export default function App() {
                     <div className="ui-well p-3 rounded-lg flex items-start gap-2.5">
                       <Zap className="w-4 h-4 shrink-0 mt-0.5" style={{ color: 'var(--accent)' }} />
                       <div className="min-w-0">
-                        <span className="text-[11px] block" style={{ color: 'var(--text-muted)' }}>Thermal R_th &amp; τ</span>
+                        <span className="text-[11px] block" style={{ color: 'var(--text-muted)' }}>Thermal R<sub>th</sub> &amp; τ</span>
                         <span className="text-xs font-mono font-bold" style={{ color: 'var(--text-primary)' }}>
                           {rTh.toFixed(2)} K/W · τ = {Math.round(tauSec)} s
                         </span>
@@ -2831,7 +2831,7 @@ export default function App() {
                             {tempMargin >= 0 ? `+${tempMargin.toFixed(1)} °C` : `${tempMargin.toFixed(1)} °C`}
                           </p>
                           <p className="text-[11px] mt-0.5" style={{ color: 'var(--text-muted)' }}>
-                            R_th {rTh.toFixed(2)} K/W · τ {Math.round(tauSec)} s
+                            R<sub>th</sub> {rTh.toFixed(2)} K/W · τ {Math.round(tauSec)} s
                           </p>
                         </div>
 
@@ -3016,7 +3016,7 @@ export default function App() {
                       <tr>
                         <td className="px-4 py-3 font-sans font-medium" style={{ color: 'var(--text-primary)' }}>
                           Peak Temp @ 1C (°C)
-                          <span className="block text-[11px] font-normal" style={{ color: 'var(--text-muted)' }}>Size-scaled R_th = 1/(h·A_eff), τ = R_th·C_th</span>
+                          <span className="block text-[11px] font-normal" style={{ color: 'var(--text-muted)' }}>Size-scaled R<sub>th</sub> = 1/(h·A<sub>eff</sub>), τ = R<sub>th</sub>·C<sub>th</sub></span>
                         </td>
                         <td className="px-4 py-3">≤ {appProfile.maxTemp1CCelsius}°C</td>
                         <td className="px-4 py-3 font-bold" style={{ color: evalBaseline.tempAtStated1C > appProfile.maxTemp1CCelsius ? 'var(--fail-text)' : 'var(--text-primary)' }}>{evalBaseline.tempAtStated1C.toFixed(1)}°C</td>
@@ -3290,7 +3290,7 @@ export default function App() {
 
                     <div>
                       <label htmlFor="slider-busbarRes" className="block text-xs font-medium mb-1 flex justify-between" style={{ color: 'var(--text-secondary)' }}>
-                        <span>Harness / Contactor R_ext</span>
+                        <span>Harness / Contactor R<sub>ext</sub></span>
                         <span className="font-mono font-bold" style={{ color: 'var(--steel)' }}>{params.busbarResistance.toFixed(1)} mΩ</span>
                       </label>
                       <input
@@ -3350,7 +3350,7 @@ export default function App() {
                         <span className="font-mono font-semibold" style={{ color: 'var(--fail-text)' }}>{qGen.toFixed(1)} W</span>
                       </div>
                       <div className="flex justify-between">
-                        <span style={{ color: 'var(--text-muted)' }}>Thermal R_th &amp; τ:</span>
+                        <span style={{ color: 'var(--text-muted)' }}>Thermal R<sub>th</sub> &amp; τ:</span>
                         <span className="font-mono" style={{ color: 'var(--accent-text)' }}>{rTh.toFixed(2)} K/W · {Math.round(tauSec)} s</span>
                       </div>
                     </div>
@@ -3564,7 +3564,7 @@ export default function App() {
                         <td className="px-4 py-3.5 font-mono font-semibold" style={{ color: 'var(--accent-text)' }}>REQ-002</td>
                         <td className="px-4 py-3.5 font-medium" style={{ color: 'var(--text-primary)' }}>Thermal Safety @ Stated 1C Discharge (25°C Ambient)</td>
                         <td className="px-4 py-3.5 font-mono">≤ {appProfile.maxTemp1CCelsius.toFixed(0)}°C</td>
-                        <td className="px-4 py-3.5">Size-scaled R_th ({rTh.toFixed(2)} K/W), τ={Math.round(tauSec)}s ({config.cooling})</td>
+                        <td className="px-4 py-3.5">Size-scaled R<sub>th</sub> ({rTh.toFixed(2)} K/W), τ={Math.round(tauSec)}s ({config.cooling})</td>
                         <td className="px-4 py-3.5 font-mono">
                           {tempAtStated1C <= appProfile.maxTemp1CCelsius ?
                             <span className="ui-status-pass px-2 py-1 rounded border font-bold">✓ PASS ({tempAtStated1C.toFixed(1)}°C @1C)</span> :
@@ -3575,7 +3575,7 @@ export default function App() {
                         <td className="px-4 py-3.5 font-mono font-semibold" style={{ color: 'var(--accent-text)' }}>REQ-003</td>
                         <td className="px-4 py-3.5 font-medium" style={{ color: 'var(--text-primary)' }}>Minimum Usable Energy @ 1C (Net of DoD, Sag &amp; Cutoff)</td>
                         <td className="px-4 py-3.5 font-mono">≥ {appProfile.usableEnergyMinWh} Wh</td>
-                        <td className="px-4 py-3.5">{packEnergyWh.toFixed(0)}Wh gross × {(currentEval.bms.dodWindow * 100).toFixed(0)}% DoD × η_discharge</td>
+                        <td className="px-4 py-3.5">{packEnergyWh.toFixed(0)}Wh gross × {(currentEval.bms.dodWindow * 100).toFixed(0)}% DoD × η<sub>disch</sub>arge</td>
                         <td className="px-4 py-3.5 font-mono">
                           {usableEnergyAt1CWh >= appProfile.usableEnergyMinWh ?
                             <span className="ui-status-pass px-2 py-1 rounded border font-bold">✓ PASS ({usableEnergyAt1CWh.toFixed(0)}Wh)</span> :
@@ -3665,8 +3665,8 @@ export default function App() {
                     Throughput Cost &amp; Full LCOS Breakdown
                   </h2>
                   <div className="ui-well p-3.5 rounded-lg text-xs font-mono space-y-1" style={{ color: 'var(--text-secondary)' }}>
-                    <div>CapEx_throughput = BOM_Cost / (E_usable_1C × Cycles_eff × η_disch)</div>
-                    <div>Full_LCOS = (BOM_Cost × 1.08_O&amp;M) / Throughput_kWh + ({money(0.09, 2, 1)}_tariff / 0.90_RTE)</div>
+                    <div>CapEx<sub>throughput</sub> = BOM_Cost / (E<sub>usable,1C</sub> × Cycles<sub>eff</sub> × η<sub>disch</sub>)</div>
+                    <div>LCOS<sub>full</sub> = (BOM_Cost × 1.08_O&amp;M) / E<sub>throughput</sub> + ({money(0.09, 2, 1)}C<sub>tariff</sub> / η<sub>RTE</sub>)</div>
                   </div>
                   <ul className="space-y-2 text-xs" style={{ color: 'var(--text-secondary)' }}>
                     <li className="flex justify-between"><span>Pack BOM Cost ({costBasis} basis):</span> <strong className="font-mono" style={{ color: 'var(--text-primary)' }}>{money(totalCostEst, 2, 0)} ({money(packCostPerKWh)}/kWh)</strong></li>
@@ -3688,9 +3688,9 @@ export default function App() {
                     Assumptions Register, Limitations &amp; Safe Bench Protocol
                   </h2>
                   <ul className="space-y-2.5 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                    <li><strong style={{ color: 'var(--accent-text)' }}>Thermal Assumptions:</strong> Lumped thermal capacitance C_th = m · c_p (c_p ≈ 910–980 J/kg·K). Convection coefficients h between 6.5 and 145 W/m²K are textbook engineering values requiring empirical calibration.</li>
+                    <li><strong style={{ color: 'var(--accent-text)' }}>Thermal Assumptions:</strong> Lumped thermal capacitance C<sub>th</sub> = m · c<sub>p</sub> (c<sub>p</sub> ≈ 910–980 J/kg·K). Convection coefficients h between 6.5 and 145 W/m²K are textbook engineering values requiring empirical calibration.</li>
                     <li><strong style={{ color: 'var(--warn-text)' }}>External Reference Datasets:</strong> Single-cell fade and thermal rise shape benchmarked against <span className="underline">NASA Ames PCoE 18650 Dataset</span> and <span className="underline">Sandia Battery Archive</span>; ambient range anchored to <span className="underline">IMD Gridded Daily Max Temperature</span>; regulatory rules mapped to <span className="underline">AIS-156 Amendment 3</span>.</li>
-                    <li><strong style={{ color: 'var(--pass-text)' }}>Recommended Next Step (Safe Low-Voltage Bench Experiment):</strong> Assemble a scaled <strong>4S2P (≤16.8V)</strong> sub-module inside a vermiculite/sand fireproof tray with a 15A inline blade fuse, 4× 10kΩ NTC thermistors (center vs edge cells), and a current-limited electronic load at 0.5C/1C to measure empirical R_th and τ within a strict 0–45°C attended window.</li>
+                    <li><strong style={{ color: 'var(--pass-text)' }}>Recommended Next Step (Safe Low-Voltage Bench Experiment):</strong> Assemble a scaled <strong>4S2P (≤16.8V)</strong> sub-module inside a vermiculite/sand fireproof tray with a 15A inline blade fuse, 4× 10kΩ NTC thermistors (center vs edge cells), and a current-limited electronic load at 0.5C/1C to measure empirical R<sub>th</sub> and τ within a strict 0–45°C attended window.</li>
                   </ul>
                 </div>
               </div>
