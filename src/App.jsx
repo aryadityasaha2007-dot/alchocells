@@ -1854,11 +1854,11 @@ export default function App() {
 
     const activeEval = evaluatePack(config, currentParams, evalOptions);
     const data = [];
-    const cRateActive = Math.max(0.1, currentParams.cRate || 0.1);
-    const R_tot_ohms = activeEval.totalResistance / 1000;
-    const R<sub>th</sub> = activeEval.rTh;
-    const tau = activeEval.tauSec;
-    const mode = currentParams.simMode || 'constant';
+   const cRateActive = Math.max(0.1, currentParams.cRate || 0.1);
+const R_tot_ohms = activeEval.totalResistance / 1000;
+const R_th = activeEval.rTh;
+const tau = activeEval.tauSec;
+const mode = currentParams.simMode || 'constant';
 
     const maxSimMinutes = 150;
     const totalTimeSec = mode === 'charge'
