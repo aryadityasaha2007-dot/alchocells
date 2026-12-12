@@ -3,9 +3,9 @@
 @tailwind utilities;
 
 /* ==========================================================================
-   ALCHOCELLS DESIGN TOKENS — NON-AI INDUSTRIAL DRAFTING PALETTE
-   Light mode (default): Warm Drafting Paper + Charcoal Ink + Burnt Copper + Pine
-   Dark mode:            Obsidian Graphite + Off-White Ink + Warm Copper + Sage
+   ALCHOCELLS DESIGN TOKENS — DEEP PETROL TEAL PALETTE
+   Light (Paper): Warm Sand Canvas + Crisp White Surfaces + Deep Petrol Teal
+   Dark (Graphite): Obsidian Graphite + Slate Surfaces + Petrol Teal
    ========================================================================== */
 
 :root {
@@ -24,12 +24,12 @@
   --text-secondary: #A6ACB8;
   --text-muted: #767D8A;
 
-  --accent: #D98245;
-  --accent-hover: #E5945A;
-  --accent-ink: #141210;
-  --accent-tint: rgba(217, 130, 69, 0.14);
-  --accent-border: #8C532A;
-  --accent-text: #EEA36D;
+  --accent: #1B6B73;
+  --accent-hover: #24828B;
+  --accent-ink: #F2FAFB;
+  --accent-tint: rgba(27, 107, 115, 0.18);
+  --accent-border: #2D6F76;
+  --accent-text: #5BB8C2;
 
   --steel: #6B9AC4;
   --steel-tint: rgba(107, 154, 196, 0.14);
@@ -65,45 +65,45 @@
 html.light {
   color-scheme: light;
 
-  --bg-canvas: #F4F2ED;
+  --bg-canvas: #F5F2EA;
   --bg-header: #FFFFFF;
   --bg-surface: #FFFFFF;
-  --bg-well: #EFECE4;
-  --bg-hover: #E5E1D6;
+  --bg-well: #EFECE3;
+  --bg-hover: #E6E2D6;
 
   --border-subtle: #E1DDD3;
   --border-strong: #C6C0B2;
 
   --text-primary: #18191B;
-  --text-secondary: #4D5158;
-  --text-muted: #737780;
+  --text-secondary: #4B5058;
+  --text-muted: #6C727C;
 
-  --accent: #B8532A;
-  --accent-hover: #9D431E;
+  --accent: #0F5257;
+  --accent-hover: #0B3E42;
   --accent-ink: #FFFFFF;
-  --accent-tint: #FDF1EC;
-  --accent-border: #E2B39F;
-  --accent-text: #9D431E;
+  --accent-tint: rgba(15, 82, 87, 0.08);
+  --accent-border: #9CC2C5;
+  --accent-text: #0F5257;
 
   --steel: #2F5D8A;
   --steel-tint: #EDF3F8;
   --steel-border: #ADC4DA;
 
-  --pass-bg: #EDF6F1;
-  --pass-border: #A8D2BA;
-  --pass-text: #1E5B3A;
-  --pass-badge-bg: #236B44;
+  --pass-bg: #F1F8F4;
+  --pass-border: #B8DEC9;
+  --pass-text: #1B6B43;
+  --pass-badge-bg: #1E6B45;
   --pass-badge-ink: #FFFFFF;
 
-  --warn-bg: #FDF6E8;
-  --warn-border: #E5C682;
-  --warn-text: #85560F;
+  --warn-bg: #FDF8EE;
+  --warn-border: #E8D2A6;
+  --warn-text: #8F5B0C;
   --warn-badge-bg: #B37412;
   --warn-badge-ink: #FFFFFF;
 
-  --fail-bg: #FCEDEC;
+  --fail-bg: #FDF3F2;
   --fail-border: #E5ABA7;
-  --fail-text: #9B2C27;
+  --fail-text: #A82823;
   --fail-badge-bg: #BD3832;
   --fail-badge-ink: #FFFFFF;
 
@@ -113,7 +113,7 @@ html.light {
   --chart-tooltip-border: #C6C0B2;
   --chart-tooltip-text: #18191B;
 
-  --card-shadow: 0 1px 3px rgba(24, 25, 27, 0.05), 0 1px 2px rgba(24, 25, 27, 0.03);
+  --card-shadow: 0 1px 4px rgba(24, 25, 27, 0.06);
 }
 
 /* ==========================================================================
@@ -307,7 +307,6 @@ input[type="range"] {
 
 /* ==========================================================================
    LEGACY UTILITY SHIMS FOR SECONDARY TABS (TRACEABILITY / MODALS / TABLES)
-   Keeps any remaining slate/cyan utility classes aligned with the drafting theme
    ========================================================================== */
 
 .bg-slate-950,
