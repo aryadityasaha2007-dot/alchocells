@@ -1886,11 +1886,10 @@ const mode = currentParams.simMode || 'constant';
         I_step = activeEval.maxSafeChargeC * activeEval.packCapacity * taper;
       }
 
-      const Q_step = Math.pow(I_step, 2) * R_tot_ohms;
-      const heatLossW = (currentTemp - currentParams.ambientTemp) / R<sub>th</sub>;
-      const netHeatJ = (Q_step - heatLossW) * dt;
-      let nextTemp = currentTemp + (netHeatJ / activeEval.cThJK);
-
+     const Q_step = Math.pow(I_step, 2) * R_tot_ohms;
+const heatLossW = (currentTemp - currentParams.ambientTemp) / R_th;
+const netHeatJ = (Q_step - heatLossW) * dt;
+let nextTemp = currentTemp + (netHeatJ / activeEval.cThJK);
       if (
         modelMode !== 'legacy' &&
         activeEval.cooling.isPcm &&
