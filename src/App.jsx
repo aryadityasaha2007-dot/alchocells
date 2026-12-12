@@ -2869,45 +2869,45 @@ let nextTemp = currentTemp + (netHeatJ / activeEval.cThJK);
                 </div>
               </div>
 
-              {/* DESIGN CONTRACT CHECKS */}
-              <div ref={contractSectionRef} className="ui-card rounded-xl overflow-hidden">
-                <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
-                  <div>
-                    <p className="text-xs uppercase tracking-widest font-bold" style={{ color: 'var(--text-secondary)' }}>
-                      Design Contract Checks
-                    </p>
-                    <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
-                      {failingRules.length > 0
-                        ? `${failingRules.length} check${failingRules.length === 1 ? '' : 's'} need attention before building`
-                        : 'All safety, thermal, and datasheet checks pass'}
-                    </p>
-                  </div>
-                  {fixableCount > 1 && (
-                    <button
-                      type="button"
-                      onClick={applyAllFixes}
-                      className="ui-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs"
-                    >
-                      <Wrench className="w-3.5 h-3.5" />
-                      Apply all {fixableCount} fixes
-                    </button>
-                  )}
-                </div>
-                {failingRules.map(renderRuleRow)}
-                {passingRules.length > 0 && (
-                  <button
-                    type="button"
-                    aria-expanded={showPassing}
-                    onClick={() => setShowPassing(s => !s)}
-                    className="w-full flex items-center justify-between px-5 py-3 border-t ui-divider text-xs font-semibold transition"
-                    style={{ color: 'var(--accent-text)' }}
-                  >
-                    <span>{showPassing ? 'Hide' : 'Show'} {passingRules.length} passing check{passingRules.length === 1 ? '' : 's'}</span>
-                    <span aria-hidden="true">{showPassing ? '▲' : '▼'}</span>
-                  </button>
-                )}
-                {showPassing && passingRules.map(renderRuleRow)}
-              </div>
+          {/* DESIGN CONTRACT CHECKS */}
+<div ref={contractSectionRef} className="ui-card rounded-xl overflow-hidden">
+  <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+    <div>
+      <p className="text-xs uppercase tracking-widest font-bold" style={{ color: 'var(--text-secondary)' }}>
+        Design Contract Checks
+      </p>
+      <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
+        {failingRules.length > 0
+          ? `${failingRules.length} check${failingRules.length === 1 ? '' : 's'} need attention before building`
+          : 'All safety, thermal, and datasheet checks pass'}
+      </p>
+    </div>
+    {fixableCount > 1 && (
+      <button
+        type="button"
+        onClick={applyAllFixes}
+        className="ui-btn-danger inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs"
+      >
+        <Wrench className="w-3.5 h-3.5" />
+        Apply all {fixableCount} fixes
+      </button>
+    )}
+  </div>
+  {failingRules.map(renderRuleRow)}
+  {passingRules.length > 0 && (
+    <button
+      type="button"
+      aria-expanded={showPassing}
+      onClick={() => setShowPassing(s => !s)}
+      className="w-full flex items-center justify-between px-5 py-3 border-t ui-divider text-xs font-semibold transition"
+      style={{ color: 'var(--accent-text)' }}
+    >
+      <span>{showPassing ? 'Hide' : 'Show'} {passingRules.length} passing check{passingRules.length === 1 ? '' : 's'}</span>
+      <span aria-hidden="true">{showPassing ? '▲' : '▼'}</span>
+    </button>
+  )}
+  {showPassing && passingRules.map(renderRuleRow)}
+</div>
             </div>
           )}
 
